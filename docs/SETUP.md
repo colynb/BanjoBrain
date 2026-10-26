@@ -1,0 +1,124 @@
+# Development setup
+
+## Current architecture
+
+Expo/React Native + Clerk authentication + Supabase Postgres/Data API for progress. No separate API server. Do not enable a second Supabase Auth login flow. Resend remains the selected email provider where needed, but the former Supabase SMTP instructions are superseded: Clerk now owns authentication emails. Its production email configuration still needs verification.
+
+## Mobile
+
+Use Node 24 and npm. In `apps/mobile`, run `npm ci`. Supply these values in the ignored local environment file, using `.env.example` as the template:
+
+- `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`: from the selected Clerk application.
+- `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: from the intended Supabase project.
+
+Only public configuration belongs in `EXPO_PUBLIC_` variables. Clerk secret keys, Supabase service-role keys, database passwords and Resend credentials must never enter the app bundle.
+
+Run `npm run typecheck` and `npm test`. Start Metro with `npm start`. Sign-in uses Clerk hosted authentication (`useHostedAuth`), which supports Expo Go and native builds. Expo Go supplies a development callback; production requires registered iOS/Android identifiers and callback verification. Generate native builds with `npx expo run:ios` or `npx expo run:android` after selecting app identifiers and configuring platform tooling. Generated Expo icons are temporary scaffolding.
+
+## Link the existing Clerk application
+
+The selected application is `app_3LEp8Y4gFNfIgvzsMNi5ywT93og`. Do not create an accountless application or select another one.
+
+1. The user runs `npx -y clerk@latest auth login` in their host terminal, as required by the supplied setup instructions.
+2. Since Clerk is now installed locally, skip `init`. From `apps/mobile`, run `npx -y clerk@latest link --app app_3LEp8Y4gFNfIgvzsMNi5ywT93og`, then `npx -y clerk@latest env pull` for missing development keys. Preserve other environment configuration and never print existing environment files. Do not put any pulled secret key in client code.
+3. Enable Clerk's Native API. Preserve the approved email/password strategy, email verification and recovery. Do not enable unapproved social providers. Register real iOS/Android identifiers before native/store testing.
+4. Run `npx -y clerk@latest doctor`. Its generic recommendation for a secret key is not a reason to expose one in Expo.
+
+CLI login and linking are complete for the selected application. Development keys were retrieved into the ignored `apps/mobile/.env.local` file. This change installed the SDK manually following the official Expo quickstart; it did not run `init` or create a Clerk application. Optional global Clerk agent skills were not installed.
+
+## Connect Supabase to Clerk
+
+1. In the selected Clerk application, enable the Supabase integration so session tokens include `role: authenticated`.
+2. Add that Clerk instance as a Third-Party Auth integration in the intended Supabase project. Production and development issuers must be configured separately for their respective projects.
+3. Apply the repository's SQL migrations in order. The second migration replaces UUID/auth.users ownership with Clerk subject IDs and uses `auth.jwt()->>'sub'` in RLS. No deprecated JWT template is needed.
+4. Verify with two Clerk users and an unauthenticated client: each user can insert/read only their own records, anonymous access fails, updates/deletes fail, and expired/untrusted tokens fail.
+
+Sources: https://clerk.com/docs/expo/getting-started/quickstart and https://supabase.com/docs/guides/auth/third-party/clerk
+
+## Existing users and cutover
+
+No remote user inventory or data changes have been performed. The Clerk migration intentionally aborts if completed sessions exist. Before deploying over existing accounts:
+
+- Inventory Supabase users and progress; take a recoverable backup.
+- Import users through Clerk's Backend API, preserving the Supabase UUID as `external_id`. Confirm supported password hashes before import; use an explicit reset plan if incompatible. Preserve verified identifiers and any OAuth account continuity if those exist.
+- Prepare and review an explicit old UUID -> Clerk subject mapping. Do not infer identity ownership from client-supplied IDs or blindly match email strings.
+- Coordinate rollout and session cutover: old Supabase sessions cannot authenticate the new app; users must sign in through Clerk. Avoid old/new clients writing against incompatible schemas simultaneously.
+- Keep the old release/database backup recoverable until the new flow passes device and ownership tests. Do not apply the guarded migration to occupied data until a separate reviewed data migration is ready.
+
+## Release boundaries
+
+Account deletion must coordinate Clerk deletion and Supabase progress cleanup on the server, with verified requests and retry/reconciliation. Removing the old `auth.users` foreign key means deletion no longer cascades automatically. Do not expose a client-only deletion control that leaves cloud history behind. This remains a release blocker.
+
+The starter lessons remain empty pending independent review and explicit approval. Practice, local persistence/upload queue, full deletion flow, landing page and store configuration remain unfinished. Auth SDK wiring and progress reads still require live configuration and native device QA.
+
+## Verification
+
+2026-10-23 baseline: typecheck, four progress logic tests, and iOS/Android JS exports passed. Exports are not native builds or device tests.
+
+2026-10-26 migration:
+
+- TypeScript and all four progress tests passed.
+- Both iOS and Android JavaScript/Hermes exports passed with the Clerk plugins.
+- Clerk doctor verified login, selected application access, link and development keys. Production instance setup and optional shell completion remain outstanding; doctor exits nonzero for its remaining warnings.
+- Metro started on port 8089 and its status endpoint returned `packager-status:running`.
+- `python3 supabase/tests/check_migrations.py` passed against a temporary local database using the local `postgres` role. It verifies fresh migrations, owner reads, account isolation, rejected cross-account inserts, denied updates/deletes, anonymous denial and the legacy-data cutover guard. Temporary database and temporary role changes are cleaned up. Its auth helpers emulate verified claims; it does not test token verification.
+- Live Clerk sign-in, Supabase issuer integration and native-device UI remain unverified. No remote users, schemas or data were changed.
+
+Dependency audit findings remain open. The original install reported five high-severity entries through Expo tooling; installing Clerk reported seven. Review compatible upstream fixes before release; no forced major downgrade or unverified override was applied.
+
+## React renderer compatibility fix (2026-10-26)
+
+Clerk installation allowed npm to resolve `react-dom` to 19.3.1 while Expo's React version remained 19.3.0. Loading `react-dom/server` reproduced the exact runtime mismatch. `react-dom` is now a direct dependency pinned to 19.3.0, matching React; the lockfile records the resolved pair. `src/react-versions.test.mts` loads the real renderer and renders a minimal element, so the mismatch is caught by `npm test` before bundling. Typecheck and all five tests pass after the fix. Metro was restarted with its cache cleared.
+
+## Remote development setup progress (2026-10-26)
+
+- Supabase CLI linked to the existing active BanjoBrain project `lrtcwwxpitewiwoozwgj`.
+- Read-only preflight found one existing Supabase Auth account, no public tables and no progress records. The account was preserved; no users were imported, created or deleted.
+- Clerk development session claims updated and read back as `role: authenticated`, with the existing default lifetime and clock skew preserved.
+- Both repository migrations applied through `supabase db push` after a dry run. Remote verification confirms a text Clerk owner ID, RLS enabled, subject-based SELECT/INSERT policies, zero progress records, and both migration versions recorded.
+- The original Supabase Auth account remains separate from Clerk identity; its continuity/import has not been resolved. There was no legacy progress to map.
+- Supabase provider configuration and real-token/device verification are tracked in the current task report. Do not treat migration application alone as end-to-end authentication verification.
+
+### Remote connection completed
+
+The BanjoBrain Supabase dashboard now lists Clerk as **ENABLED** with issuer `https://singular-tick-4907.clerk.accounts.dev`. The user approved creating this trust connection at the save step. Local `supabase/config.toml` records the matching development domain; do not push its scaffold defaults over remote settings wholesale.
+
+Read-only HTTP checks passed: anonymous progress requests and deliberately forged JWTs both receive HTTP 401. Re-run from the repository root with `node --env-file=apps/mobile/.env apps/mobile/scripts/check-progress-access.mjs` (adjust the env-file path if public configuration moves). No secrets are printed and no data is written.
+
+Still required: real Clerk sign-in on devices, legitimate-token progress reads/writes, two-user isolation through the public API, restart/sign-out/recovery checks and cross-device progress. The database has no practice records yet. Migration application and forged-token denial do not establish successful legitimate access. Account creation is left to the user; no Clerk test users were silently created.
+
+## Expo Go sign-in compatibility fix (2026-10-26)
+
+The native `AuthView` was unavailable in Expo Go and displayed “unimplemented component.” Replaced it with Clerk hosted authentication using `expo-auth-session`, `expo-crypto`, and `expo-web-browser`; removed the native-components dependency/plugin and modal. The SDK handles PKCE, callback validation and session activation. Sign-in shows busy, cancellation and retryable error feedback. Clerk/Supabase identity and progress policies are unchanged. Typecheck, existing tests and both platform bundles are checked; actual phone sign-in/callback still requires user verification.
+
+## Development progress save check (2026-10-26)
+
+Reload Expo Go, then on Today find **Development sync check**. Select **Save one test session**. The app writes locally before contacting Supabase and should show **Synced**, with one test session and no added practice sessions. **Refresh / retry sync** reuses pending IDs rather than creating a new session. The test save button disables once any test session is present in that account's local/cloud history.
+
+For offline verification, load/sync first, disable connectivity, save the test if none exists, and close/reopen the app. The record should remain local. Reconnect, then retry or foreground the app; sync also retries every 30 seconds while the signed-in screen is mounted. Same-account sign-in on a second device followed by refresh should retrieve the test result. Do not treat this as verified until observed on real devices.
+
+Each account has a separate AsyncStorage document containing cached sessions and pending IDs. No tokens are stored in this cache. Sign-out retains the document for that account's recovery; a different signed-in account uses a different key. Per-account serialized operations prevent overlapping saves/controllers from overwriting a pending completion. Upload uses `ON CONFLICT DO NOTHING` and verifies the returned owner's stored result before clearing its pending ID. The cloud table remains immutable to clients.
+
+Verification completed: TypeScript, all 14 tests, local SQL policy checks including duplicate inserts, and iOS/Android JS/Hermes exports pass. Tests cover disk failure/corruption, lost acknowledgements, offline restart, separate account queues, concurrent saves, simulated second-device recovery and actual Supabase query-builder semantics with controlled HTTP responses. Live uploads/cross-device recovery still need the phone test. Existing dependency-audit findings remain open.
+
+## Account deletion (development deployment, 2026-10-26)
+
+Account > Delete account presents an irreversible-deletion explanation and requires typing `DELETE`. Submitting erases this device's cached progress and pending queue, retains only a local deletion/upload-block marker, and sends a Clerk bearer token with explicit confirmation. The endpoint derives identity from verified claims; the expected-user field only guards against account switching and cannot select a different account.
+
+The Edge Function verifies RS256 signature against the configured Clerk issuer's JWKS, token expiry/required claims and the live Clerk session's active status/owner. It rejects missing confirmation and identity mismatches. The Supabase legacy gateway JWT check is disabled for these two functions only; authentication is performed by the function. The worker uses a separate server-only secret.
+
+Server sequence: persist a private deletion request (blocking further progress reads/inserts), purge progress, delete the Clerk user, purge again and mark complete. A database advisory lock coordinates upload insertion with request registration. A five-minute pg_cron/pg_net worker retries pending operations; no client session is needed after registration. Progress cleanup and Clerk 404 responses are idempotent. Pending jobs are never expired automatically. Completed job identifiers remain as upload-blocking tombstones for seven days, then the worker removes them. This exceeds the currently configured 60-second Clerk token lifetime. Privacy/backup retention wording still needs approval before release; do not lengthen token lifetimes beyond this blocking window.
+
+`node --env-file=apps/mobile/.env --env-file=apps/mobile/.env.local scripts/deploy-account-deletion.mjs` deploys this development setup. It requires existing backend credentials, writes a restricted temporary secrets file, deletes that file afterward, stores the retry credential in Supabase Vault, and never prints credential values. It does not request deletion of any account. It targets the selected development project and rejects a production Clerk secret. Do not run `supabase config push` with scaffold defaults.
+
+Verified: both Edge Functions type-check; six handler/coordinator tests pass; mobile typecheck and sixteen tests pass; local SQL tests confirm stale-token progress blocks and prevent arbitrary client queueing. Deployment smoke checks deny anonymous and invalid-token deletion, verify an empty worker run and an active retry schedule. The existing cloud test record and original Supabase Auth account remain untouched. Real destructive end-to-end testing is intentionally pending a disposable Clerk account and explicit user action.
+
+Remaining release work: test deletion on a disposable account including another signed-in device, interrupted responses and server retries; provide the external deletion-request website required for Google Play; approve privacy/retention/support wording. Other devices cannot have offline files remotely wiped; deleted Clerk sessions prevent online access, and the app must not expose old-account data after sign-out. Previously preserved legacy Supabase Auth identities have not been mapped to Clerk and must be reviewed before release, not deleted by guessing email matches.
+
+## Keyboard visibility adjustment (2026-10-26)
+
+The authenticated screen now wraps its scroll area in React Native KeyboardAvoidingView (iOS padding / Android height), accounts for the top safe area, and scrolls the focused input above the keyboard with extra space for its primary action. Scrolling can dismiss the keyboard; taps on controls remain usable. The deletion field's Done key dismisses/blurs without submitting deletion. TypeScript and both platform exports were checked; visibility must still be confirmed on a phone. Hosted Clerk/browser fields are controlled by Clerk and the system browser, outside this native screen layout.
+
+### User device verification update (2026-10-26)
+
+The user confirmed keyboard visibility and account deletion work on their phone. No destructive agent test was performed. Separate verification of the Clerk identity/cloud-row outcome, interrupted-deletion retry, and behavior on the other previously signed-in device remains to be documented before release.
