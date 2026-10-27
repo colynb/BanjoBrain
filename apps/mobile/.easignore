@@ -1,0 +1,9 @@
+node_modules/
+.expo/
+dist/
+ios/
+android/
+.env
+.env.*
+*.log
+assets/audio/metronome/source-*.mp3

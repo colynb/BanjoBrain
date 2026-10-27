@@ -1,16 +1,11 @@
-export type Exercise = {
-  id: string;
-  prompt: string;
-  choices: readonly string[];
-  answerIndex: number;
-  explanation: string;
-};
+import content from './content/starter-v1.json';
+export type Exercise = { id: string; prompt: string; choices: readonly string[]; answerIndex: number; explanation: string };
+export type Voicing = { id: string; name: string; root: string; frets: readonly (number | null)[]; notes: readonly string[]; fingering: string };
 export type ApprovedLesson = {
-  id: string;
-  version: number;
-  title: string;
+  id: string; version: number; title: string; objective: string;
   approval: { reviewer: string; approvedAt: string };
-  exercises: readonly Exercise[];
+  teaching: readonly string[]; practice: string; voicings: readonly string[]; exercises: readonly Exercise[];
 };
-// Intentionally empty until independent music review and explicit content approval.
-export const lessons: readonly ApprovedLesson[] = [];
+if (content.status !== 'approved-for-integration' || !content.approval.reviewer) throw new Error('Lesson approval is required');
+export const lessons: readonly ApprovedLesson[] = content.lessons.map(lesson => ({ ...lesson, approval: content.approval }));
+export const voicings: readonly Voicing[] = content.voicings;

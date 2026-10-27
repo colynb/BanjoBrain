@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { ProgressStore, type ProgressSnapshot } from './progress-store';
 import { createProgressRemote } from './progress-remote';
 import type { CompletedSession } from './progress';
+import type { Workout } from './workout';
 
 export function useProgress(userId: string, client: SupabaseClient | null) {
   const store = useMemo(() => new ProgressStore(userId, AsyncStorage, createProgressRemote(client)), [userId, client]);
@@ -45,6 +46,18 @@ export function useProgress(userId: string, client: SupabaseClient | null) {
     const listener = AppState.addEventListener('change', state => { if (state === 'active') void sync(); });
     return () => { mounted.current = false; clearInterval(timer); listener.remove(); };
   }, [sync]);
+  async function saveWorkout(workout: Workout) {
+    if (running.current) throw new Error('Wait for the current save to finish, then try again.');
+    running.current = true;
+    if (mounted.current) setBusy(true);
+    try {
+      const result = await store.saveWorkout(workout);
+      if (mounted.current) setSnapshot(result);
+    } finally {
+      running.current = false;
+      if (mounted.current) setBusy(false);
+    }
+  }
   async function pauseForDeletion() {
     const result = await store.pauseForDeletion();
     if (mounted.current) setSnapshot(result);
@@ -53,5 +66,5 @@ export function useProgress(userId: string, client: SupabaseClient | null) {
     const result = await store.clearDeleted();
     if (mounted.current) setSnapshot(result);
   }
-  return { snapshot, ready, status, busy, sync, pauseForDeletion, clearDeleted };
+  return { snapshot, ready, status, busy, sync, pauseForDeletion, clearDeleted, saveWorkout };
 }

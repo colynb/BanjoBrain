@@ -97,3 +97,15 @@ test('deleting one account does not clear a different account cache', async () =
   await a.pauseForDeletion(); await a.clearDeleted();
   assert.equal((await b.load()).sessions.length, 1);
 });
+test('unfinished workout resumes on this device and completes atomically once', async () => {
+  const disk=memory(); const server=cloud();
+  const store=new ProgressStore('user_A',disk,server.remote);
+  await store.saveWorkout({sessionId:result.id,userId:result.userId,lessonId:result.lessonId,version:1,phase:'quiz',questionIndex:0,answers:[0]});
+  const restarted=new ProgressStore('user_A',disk,server.remote);
+  assert.deepEqual((await restarted.load()).workout?.answers,[0]);
+  await restarted.complete(result); await restarted.complete(result);
+  const saved=await restarted.load();
+  assert.equal(saved.workout,undefined);assert.equal(saved.sessions.length,1);assert.equal(saved.pending.length,1);
+  const other=new ProgressStore('user_B',disk,server.remote);
+  assert.equal((await other.load()).workout,undefined);
+});

@@ -1,0 +1,17 @@
+# Spoken count-in
+
+User supplied the ElevenLabs Hope voice recording on 2026-10-26 and requested its use as a tempo-aligned “1, 2, 3, 4” count-in. source-count-in.mp3 is a preserved project copy; the Downloads original is unchanged. No new voice was synthesized or uploaded.
+
+prepare-count-in.py splits the four detected speech regions into mono 22,050Hz PCM WAVs. Each count has a short edge fade. Fast variants use FFmpeg atempo=1.85 (pitch preserving), so each word fits inside the shortest proposed 160 BPM beat. Normal variants are for slower tempos. Tempo matching means placing the four independent clips at the selected beat times, not playing the original recording faster as one unit.
+
+manifest.json records source hash, cut boundaries, processing and derived hashes. Verify word starts/ends and intelligibility by ear on a device before release. Original source/manifest are not runtime assets unless explicitly referenced. The user's ElevenLabs usage rights for public distribution should be included in the release asset review; no licensing entitlement is inferred from the filename.
+
+Count-off pattern updated 2026-10-26: reuse clips in the order 1,2,1,2,3,4 at zero-based beat positions 0,4,8,10,12,14. The four-bar 4/4 lead-in is 16 quarter-note beats; playing begins at position 16. Each star in `1 * * * | 2 * * * | 1 * 2 * | 3 * 4 *` is an unspoken click. Clicks also accompany voice cues.
+
+Tempo convention updated: BPM counts half-note foot taps, two per measure. Count-off offsets above are quarter-note slots, each 30/BPM seconds. The full count-off lasts 8*60/BPM seconds. Voice spacing at the end remains one BPM pulse, so existing normal/fast clip selection still fits.
+
+Active voice trial (2026-10-26): user supplied Nichalia Schwartz — Bright and Friendly. The current source-count-in.mp3 and manifest.json refer to this recording. Normal/fast count WAVs have been regenerated using its own detected boundaries; the tempo convention and spoken cue pattern are unchanged. source-count-in-hope.mp3 and manifest-hope.json preserve the previous source and processing boundaries for a possible revert (the old manifest hashes describe the old generated clips, not the current WAVs). Both Downloads originals are unchanged. Reload the development app to pick up the new bundled-asset hashes; no native rebuild is needed.
+
+Active voice trial updated 2026-10-26: Hope — Professional, Clear and Natural (the user-supplied recording whose filename ends sp100_s50_sb75_v4.mp3). Current source-count-in.mp3, manifest.json and count WAVs now use this recording and fresh cuts; script metadata identifies the voice. The preceding Nichalia recording and its cut metadata are preserved as source-count-in-nichalia.mp3 / manifest-nichalia.json. Other previous sources remain available. No tempo or spoken-pattern changes. Reload the development app to refresh asset hashes; no native rebuild required.
+
+Active trial updated 2026-10-26: Music teacher (user-supplied filename ends Music teacher_gen_sp100_s50_sb75_v4.mp3). The active source, manifest and WAVs now use this recording, split at newly detected word boundaries. The previous Hope Professional/Clear/Natural source and metadata are preserved as source-count-in-hope-natural.mp3 and manifest-hope-natural.json. Downloads originals remain unchanged. Existing four-bar count-off and bluegrass tempo behavior are unchanged. All clips fit their supported pulse spacing; reload the app to try the updated assets.

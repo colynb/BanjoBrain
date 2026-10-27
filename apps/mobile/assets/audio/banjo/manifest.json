@@ -1,0 +1,79 @@
+{
+  "repository": "https://github.com/gleitz/midi-js-soundfonts",
+  "commit": "044fab8e1456bfafc5776e86dfd6bb8697149aef",
+  "directory": "FluidR3_GM/banjo-mp3",
+  "sampleLicense": "CC BY 3.0 US (as stated by repository README)",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/",
+  "samples": [
+    {
+      "note": "D3",
+      "file": "D3.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/D3.mp3",
+      "sha256": "5f4a54c1d5a42b230211e7fdd056a086439d20972618255044a2e105215db9d3",
+      "bytes": 14613
+    },
+    {
+      "note": "G3",
+      "file": "G3.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/G3.mp3",
+      "sha256": "9d89e279993b61ba68746e12528f81f5b2282bb84bc137f13b87f8e4e44e28d2",
+      "bytes": 17317
+    },
+    {
+      "note": "B3",
+      "file": "B3.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/B3.mp3",
+      "sha256": "313d877544ab9a54521415ad025be30551be7437b198682ea5feec6cd97dbe90",
+      "bytes": 17681
+    },
+    {
+      "note": "D4",
+      "file": "D4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/D4.mp3",
+      "sha256": "c209c4e04d3eed6ac33e156b56bc44c734431e0f56a0ed7b08ae07fbf262b1f3",
+      "bytes": 17733
+    },
+    {
+      "note": "G4",
+      "file": "G4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/G4.mp3",
+      "sha256": "d5bdad4796eede7b445f5d01d199050a86314599f486b4ba8b2da153b0aedbfa",
+      "bytes": 16303
+    },
+    {
+      "note": "C4",
+      "file": "C4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/C4.mp3",
+      "sha256": "9a391f430fe6250fab2114aaa7e6ba6689308678d5fd70f8838b37a1b53e37b7",
+      "bytes": 17629
+    },
+    {
+      "note": "E4",
+      "file": "E4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/E4.mp3",
+      "sha256": "bc1ee530ac0125ee8979881db42d2ffc1ce158681bcb227522eb498cfe1bfca1",
+      "bytes": 16251
+    },
+    {
+      "note": "A3",
+      "file": "A3.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/A3.mp3",
+      "sha256": "28c5c9f1ca284c23dcd0c7029591352e50e849d5867937fc8b383c210f28dec7",
+      "bytes": 17837
+    },
+    {
+      "note": "F#4",
+      "file": "Gb4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/Gb4.mp3",
+      "sha256": "f73b70020e0e1d2718025c11e00e73c2c55968eac6354d8ce641c0c705302961",
+      "bytes": 16537
+    },
+    {
+      "note": "A4",
+      "file": "A4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/A4.mp3",
+      "sha256": "332c612ffc973fe25e9158c18677aa294ff31e84e8432245f74cdfcaed13fcb0",
+      "bytes": 16381
+    }
+  ]
+}

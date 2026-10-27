@@ -1,0 +1,73 @@
+{
+  "source": "User-supplied ElevenLabs recording",
+  "voice": "Hope - Professional, Clear and Natural",
+  "sourceSha256": "3e49d8f6bb45c95260fe54a2e206c91cd7d45275cdc31428978fcf408d372a3c",
+  "sampleRate": 22050,
+  "channels": 1,
+  "files": [
+    {
+      "file": "count-1.wav",
+      "word": "1",
+      "sourceStart": 0.032,
+      "sourceEnd": 0.6,
+      "tempoFactor": 1,
+      "sha256": "3f5dedc43b1cb1a414ea692049d778ce4aab6f460c895befe341470d3d5c9298"
+    },
+    {
+      "file": "count-1-fast.wav",
+      "word": "1",
+      "sourceStart": 0.032,
+      "sourceEnd": 0.6,
+      "tempoFactor": 1.85,
+      "sha256": "bfa39886613ace254600d61dcee3900cd3ce1f3a94f409009d2887cf22232ef6"
+    },
+    {
+      "file": "count-2.wav",
+      "word": "2",
+      "sourceStart": 0.675,
+      "sourceEnd": 1.2,
+      "tempoFactor": 1,
+      "sha256": "5ea923a92b7aed89799460526e28f5d91002509b24b8ccb81d449d05968ae29b"
+    },
+    {
+      "file": "count-2-fast.wav",
+      "word": "2",
+      "sourceStart": 0.675,
+      "sourceEnd": 1.2,
+      "tempoFactor": 1.85,
+      "sha256": "21c4650dc1774ea398cab628669d15ff1bebc84be06f54bf1a6bd0fe6eecf9b4"
+    },
+    {
+      "file": "count-3.wav",
+      "word": "3",
+      "sourceStart": 1.377,
+      "sourceEnd": 1.9,
+      "tempoFactor": 1,
+      "sha256": "c34ab69618403f386760879e09c4fdcf84b0e2a34d01014dd2e9630f6ff99fb4"
+    },
+    {
+      "file": "count-3-fast.wav",
+      "word": "3",
+      "sourceStart": 1.377,
+      "sourceEnd": 1.9,
+      "tempoFactor": 1.85,
+      "sha256": "ca55e998f1e0b745e0bba6adf5faf7a9c09e24f17b193afd2a47c4d93de0be14"
+    },
+    {
+      "file": "count-4.wav",
+      "word": "4",
+      "sourceStart": 2.0,
+      "sourceEnd": 2.615,
+      "tempoFactor": 1,
+      "sha256": "94fb332e5e6876f9de53135056e72090ff1e33cc3ad4891bb8dd96f1f4c5a83c"
+    },
+    {
+      "file": "count-4-fast.wav",
+      "word": "4",
+      "sourceStart": 2.0,
+      "sourceEnd": 2.615,
+      "tempoFactor": 1.85,
+      "sha256": "80241f68ee06ceff9bdb09926782b5b373ba92313b7eb48e80f52a45f88dd0c7"
+    }
+  ]
+}

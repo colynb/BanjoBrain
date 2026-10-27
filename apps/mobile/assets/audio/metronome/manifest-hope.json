@@ -1,0 +1,72 @@
+{
+  "source": "User-supplied ElevenLabs recording",
+  "sourceSha256": "6f9f0a54ff9a7993d2daee13d473175597d238527258002c73398fc91fa87b7c",
+  "sampleRate": 22050,
+  "channels": 1,
+  "files": [
+    {
+      "file": "count-1.wav",
+      "word": "1",
+      "sourceStart": 0.085,
+      "sourceEnd": 0.67,
+      "tempoFactor": 1,
+      "sha256": "3a6dbc55b5bd1a59591110efd85947e969efc5730eac7a18006814250b5f1e68"
+    },
+    {
+      "file": "count-1-fast.wav",
+      "word": "1",
+      "sourceStart": 0.085,
+      "sourceEnd": 0.67,
+      "tempoFactor": 1.85,
+      "sha256": "4b3dc3d42b903001f979143f84169fef53e48a003df7d0142c951a2224c56e6e"
+    },
+    {
+      "file": "count-2.wav",
+      "word": "2",
+      "sourceStart": 1.21,
+      "sourceEnd": 1.79,
+      "tempoFactor": 1,
+      "sha256": "cfd94590e84f4a69d731ea3606a769bc385a80a84f51cc3c1bf1e064d3a3e4dd"
+    },
+    {
+      "file": "count-2-fast.wav",
+      "word": "2",
+      "sourceStart": 1.21,
+      "sourceEnd": 1.79,
+      "tempoFactor": 1.85,
+      "sha256": "40b95ce660a54183ddf8dfddb89741ae7a8fd507df10f7d07781a70f05c43d52"
+    },
+    {
+      "file": "count-3.wav",
+      "word": "3",
+      "sourceStart": 2.28,
+      "sourceEnd": 2.9,
+      "tempoFactor": 1,
+      "sha256": "2840b3aaa3278db6126353e9350ac9b5bf93e4de2eb9754e1a180a077ca5bac2"
+    },
+    {
+      "file": "count-3-fast.wav",
+      "word": "3",
+      "sourceStart": 2.28,
+      "sourceEnd": 2.9,
+      "tempoFactor": 1.85,
+      "sha256": "8c7ebf42489c07201ad8604b8830c83edf71aeba316c854d089360c417ec5df4"
+    },
+    {
+      "file": "count-4.wav",
+      "word": "4",
+      "sourceStart": 3.285,
+      "sourceEnd": 3.82,
+      "tempoFactor": 1,
+      "sha256": "5913835be9466ecabebe15271454d6c3281163a7685fb6c1684b13fe2f9b8cee"
+    },
+    {
+      "file": "count-4-fast.wav",
+      "word": "4",
+      "sourceStart": 3.285,
+      "sourceEnd": 3.82,
+      "tempoFactor": 1.85,
+      "sha256": "e98b5ee0552ca1319ef7f44e32d6ec51c6d414b253386ca035c668de4940c17a"
+    }
+  ]
+}

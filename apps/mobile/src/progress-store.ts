@@ -1,4 +1,5 @@
 import { mergeSessions, type CompletedSession } from './progress.ts';
+import type { Workout } from './workout';
 
 export const TEST_LESSON_ID = '__development_sync_check__';
 export interface ProgressStorage {
@@ -9,7 +10,7 @@ export interface ProgressRemote {
   save(session: CompletedSession): Promise<void>;
   list(userId: string): Promise<CompletedSession[]>;
 }
-export type ProgressSnapshot = { sessions: CompletedSession[]; pending: string[]; deleting?: boolean };
+export type ProgressSnapshot = { sessions: CompletedSession[]; pending: string[]; deleting?: boolean; workout?: Workout };
 // One lock per account across remounts; never let a late network response overwrite
 // a newly queued completion or a newer controller's cache.
 const locks = new Map<string, Promise<unknown>>();
@@ -40,12 +41,23 @@ export class ProgressStore {
       throw new Error('Invalid pending progress');
     }
     if (data.deleting !== undefined && typeof data.deleting !== 'boolean') throw new Error('Invalid deletion state');
-    return { sessions, pending: [...new Set<string>(data.pending)], ...(data.deleting ? { deleting: true } : {}) };
+    if (data.workout && (data.workout.userId !== this.userId || !data.workout.sessionId || !data.workout.lessonId)) throw new Error('Invalid saved workout');
+    return { ...(data.workout ? { workout: data.workout } : {}), sessions, pending: [...new Set<string>(data.pending)], ...(data.deleting ? { deleting: true } : {}) };
   }
   private async write(snapshot: ProgressSnapshot) {
     await this.storage.setItem(this.key, JSON.stringify(snapshot));
   }
   load() { return this.serial(() => this.read()); }
+  saveWorkout(workout: Workout) {
+    return this.serial(async () => {
+      const snapshot = await this.read();
+      if (snapshot.deleting || workout.userId !== this.userId) throw new Error('Workout is unavailable for this account');
+      if (snapshot.workout && snapshot.workout.sessionId !== workout.sessionId) throw new Error('Resume the unfinished workout first');
+      snapshot.workout = workout;
+      await this.write(snapshot);
+      return snapshot;
+    });
+  }
   pauseForDeletion() {
     return this.serial(async () => {
       // Explicit permanent-deletion confirmation authorizes local erasure even
@@ -70,6 +82,7 @@ export class ProgressStore {
       const exists = snapshot.sessions.some(item => item.id === session.id);
       snapshot.sessions = mergeSessions(this.userId, snapshot.sessions, [session]);
       if (!exists) snapshot.pending.push(session.id);
+      if (snapshot.workout?.sessionId === session.id) delete snapshot.workout;
       await this.write(snapshot); // No network upload before durable local save.
       return snapshot;
     });

@@ -1,0 +1,297 @@
+{
+  "status": "approved-for-integration",
+  "scope": "Standard five-string banjo, open G, no capo or fifth-string spikes; no long-neck or alternate tuning.",
+  "stringOrder": [
+    5,
+    4,
+    3,
+    2,
+    1
+  ],
+  "openMidi": {
+    "5": 67,
+    "4": 50,
+    "3": 55,
+    "2": 59,
+    "1": 62
+  },
+  "fifthStringStartFret": 5,
+  "voicings": [
+    {
+      "id": "g-open",
+      "name": "G major",
+      "root": "G",
+      "frets": [
+        null,
+        0,
+        0,
+        0,
+        0
+      ],
+      "notes": [
+        "D3",
+        "G3",
+        "B3",
+        "D4"
+      ],
+      "inversion": "second",
+      "fingering": "Leave strings 4–1 open. Do not play string 5."
+    },
+    {
+      "id": "c-barre-5",
+      "name": "C major",
+      "root": "C",
+      "frets": [
+        null,
+        5,
+        5,
+        5,
+        5
+      ],
+      "notes": [
+        "G3",
+        "C4",
+        "E4",
+        "G4"
+      ],
+      "inversion": "second",
+      "fingering": "Suggested: barre strings 4–1 at fret 5 with the index finger. Do not play string 5."
+    },
+    {
+      "id": "d-barre-7",
+      "name": "D major",
+      "root": "D",
+      "frets": [
+        null,
+        7,
+        7,
+        7,
+        7
+      ],
+      "notes": [
+        "A3",
+        "D4",
+        "F#4",
+        "A4"
+      ],
+      "inversion": "second",
+      "fingering": "Suggested: barre strings 4–1 at fret 7 with the index finger. Do not play string 5."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "read-open-g",
+      "version": 1,
+      "title": "Find the chord inside open G",
+      "objective": "Connect the long-string notes to G major and locate its root.",
+      "voicings": [
+        "g-open"
+      ],
+      "teaching": [
+        "In open G tuning, strings 5 through 1 are g, D, G, B, D. The lowercase g marks the high, short fifth string; the order is string number, not pitch order.",
+        "For this workout, play only the four long strings, 4 through 1. Open means no fretting finger: the frets are 0–0–0–0. Think of the nut as a fixed barre at fret zero: it gives those open strings a common starting point. You are not making a fingered barre yet.",
+        "These notes are D, G, B, D. They contain the G-major chord tones G, B and D. The root G is on string 3; the lowest sounding note here is D. A chord does not have to put its root on the bottom."
+      ],
+      "practice": "Slowly pick strings 4, 3, 2, 1 once. Say D, G, B, D as you play. Leave the short fifth string out. The app does not listen to or grade your playing.",
+      "exercises": [
+        {
+          "id": "g-name",
+          "prompt": "Which chord do the open long strings D–G–B–D form?",
+          "choices": [
+            "G major",
+            "C major",
+            "D major",
+            "E minor"
+          ],
+          "answerIndex": 0,
+          "explanation": "G major contains G, B and D. Repeating D does not change the chord.",
+          "check": {
+            "type": "chord",
+            "voicing": "g-open"
+          }
+        },
+        {
+          "id": "g-root",
+          "prompt": "In this open G voicing, which string plays the root G?",
+          "choices": [
+            "String 4",
+            "String 3",
+            "String 2",
+            "String 1"
+          ],
+          "answerIndex": 1,
+          "explanation": "The long strings are 4:D, 3:G, 2:B, 1:D. String 3 plays G.",
+          "check": {
+            "type": "rootString",
+            "voicing": "g-open"
+          }
+        },
+        {
+          "id": "g-second",
+          "prompt": "What note is the open second string in this tuning?",
+          "choices": [
+            "D",
+            "G",
+            "B",
+            "A"
+          ],
+          "answerIndex": 2,
+          "explanation": "Open G tuning has B on the second string.",
+          "check": {
+            "type": "note",
+            "string": 2,
+            "fret": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "move-a-major-barre",
+      "version": 1,
+      "title": "Move one shape to C and D",
+      "objective": "Use a four-string barre and the third-string root to name a movable major chord.",
+      "voicings": [
+        "c-barre-5",
+        "d-barre-7"
+      ],
+      "teaching": [
+        "A fingered barre uses one finger to hold several strings at the same fret. The nut did a similar job at fret zero; now your finger sets a new starting point for the vibrating strings. Here, hold only the four long strings, 4 through 1.",
+        "At fret 5 the notes are G, C, E, G: C major. At fret 7 they are A, D, F-sharp, A: D major. The root stays on string 3.",
+        "Moving the four-string shape from fret 5 to fret 7 raises each of its notes by two semitones. Do not include the short fifth string in these examples."
+      ],
+      "practice": "Try an index-finger barre across strings 4–1 at fret 5, then at fret 7. Pick the long strings individually and check that each rings clearly. Move slowly; no speed target. The app does not grade your technique.",
+      "exercises": [
+        {
+          "id": "barre-c",
+          "prompt": "Barre the four long strings at fret 5. Which major chord is this?",
+          "choices": [
+            "G major",
+            "C major",
+            "D major",
+            "E minor"
+          ],
+          "answerIndex": 1,
+          "explanation": "The notes G–C–E–G contain C, E and G: C major.",
+          "check": {
+            "type": "chord",
+            "voicing": "c-barre-5"
+          }
+        },
+        {
+          "id": "barre-d",
+          "prompt": "Barre the four long strings at fret 7. Which major chord is this?",
+          "choices": [
+            "C major",
+            "D major",
+            "G major",
+            "A minor"
+          ],
+          "answerIndex": 1,
+          "explanation": "The notes A–D–F-sharp–A contain D, F-sharp and A: D major.",
+          "check": {
+            "type": "chord",
+            "voicing": "d-barre-7"
+          }
+        },
+        {
+          "id": "barre-shift",
+          "prompt": "How many frets toward the pot do you move from this C barre to this D barre?",
+          "choices": [
+            "1",
+            "2",
+            "3",
+            "5"
+          ],
+          "answerIndex": 1,
+          "explanation": "Move from fret 5 to fret 7: two frets toward the pot.",
+          "check": {
+            "type": "shift",
+            "from": "c-barre-5",
+            "to": "d-barre-7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "use-g-c-d",
+      "version": 1,
+      "title": "Put G, C and D to work",
+      "objective": "Connect the I, IV and V labels in G major to a repeatable four-string workout.",
+      "voicings": [
+        "g-open",
+        "c-barre-5",
+        "d-barre-7"
+      ],
+      "teaching": [
+        "In the key of G major, the major chords built on scale degrees 1, 4 and 5 are G, C and D. Roman numerals label them I, IV and V.",
+        "Play G → C → D → G using open long strings, barre 5, barre 7, then open again. This uses D major, not D7.",
+        "Keep the fifth string out for the whole workout. Its open G is not one of the D-major chord tones D, F-sharp and A."
+      ],
+      "practice": "Play one gentle brush across strings 4–1 for each chord: G, C, D, G. Play that sequence twice at a comfortable pace. Keep the fifth string silent. There is no automatic timing or performance assessment.",
+      "exercises": [
+        {
+          "id": "progression-iv",
+          "prompt": "In G major, which chord is IV?",
+          "choices": [
+            "G major",
+            "C major",
+            "D major",
+            "E minor"
+          ],
+          "answerIndex": 1,
+          "explanation": "The fourth note of the G-major scale is C. Its diatonic triad is C major.",
+          "check": {
+            "type": "degree",
+            "key": "G",
+            "degree": 4
+          }
+        },
+        {
+          "id": "progression-v",
+          "prompt": "In G major, which chord is V?",
+          "choices": [
+            "C major",
+            "G major",
+            "D major",
+            "E minor"
+          ],
+          "answerIndex": 2,
+          "explanation": "The fifth note of the G-major scale is D. Its diatonic triad is D major.",
+          "check": {
+            "type": "degree",
+            "key": "G",
+            "degree": 5
+          }
+        },
+        {
+          "id": "progression-fifth",
+          "prompt": "Which note is NOT a chord tone of D major?",
+          "choices": [
+            "G",
+            "D",
+            "F#",
+            "A"
+          ],
+          "answerIndex": 0,
+          "explanation": "D major contains D, F-sharp and A. That is why we leave the open fifth-string G out of this workout.",
+          "check": {
+            "type": "nonChordTone",
+            "voicing": "d-barre-7"
+          }
+        }
+      ]
+    }
+  ],
+  "approval": {
+    "reviewer": "User",
+    "approvedAt": "2026-10-26",
+    "scope": "Reviewed starter set plus requested nut-as-fixed-barre clarification. User requested tab-style diagrams with string 5 at the bottom."
+  },
+  "diagramStringOrderTopToBottom": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ]
+}

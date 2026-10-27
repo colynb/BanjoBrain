@@ -1,0 +1,73 @@
+{
+  "source": "User-supplied ElevenLabs recording",
+  "voice": "Nichalia Schwartz - Bright and Friendly",
+  "sourceSha256": "05deac6641055927c5e710efe1e0004f678a623db68edb93f4e8b5f6ea714f4f",
+  "sampleRate": 22050,
+  "channels": 1,
+  "files": [
+    {
+      "file": "count-1.wav",
+      "word": "1",
+      "sourceStart": 0.105,
+      "sourceEnd": 0.71,
+      "tempoFactor": 1,
+      "sha256": "f11b3c91289d0caaa0322facaad376035b653e70aa9eb5818381811fbee71187"
+    },
+    {
+      "file": "count-1-fast.wav",
+      "word": "1",
+      "sourceStart": 0.105,
+      "sourceEnd": 0.71,
+      "tempoFactor": 1.85,
+      "sha256": "82711d3259ba5a03234589c17c3202f684dc271c11f94875e560145b69d2d42c"
+    },
+    {
+      "file": "count-2.wav",
+      "word": "2",
+      "sourceStart": 1.148,
+      "sourceEnd": 1.725,
+      "tempoFactor": 1,
+      "sha256": "e9ccf7dcc7921b3aa4c76e92cf1a8ed7b77b077c28db377895ee7c41784b72bd"
+    },
+    {
+      "file": "count-2-fast.wav",
+      "word": "2",
+      "sourceStart": 1.148,
+      "sourceEnd": 1.725,
+      "tempoFactor": 1.85,
+      "sha256": "7aa2771a353255151c84971749aebde66a6ac23eb1ff7a8db7a26a286706a6d0"
+    },
+    {
+      "file": "count-3.wav",
+      "word": "3",
+      "sourceStart": 2.265,
+      "sourceEnd": 2.795,
+      "tempoFactor": 1,
+      "sha256": "da3e15f579fb876e5ba9422b2f12c68f7cf9ff6b5e649f6ad649bb5283ea16a3"
+    },
+    {
+      "file": "count-3-fast.wav",
+      "word": "3",
+      "sourceStart": 2.265,
+      "sourceEnd": 2.795,
+      "tempoFactor": 1.85,
+      "sha256": "5c8876b4c22d7bfba6a03da2105a09641b21f2c8451eec64b75f6ec518377354"
+    },
+    {
+      "file": "count-4.wav",
+      "word": "4",
+      "sourceStart": 3.255,
+      "sourceEnd": 3.79,
+      "tempoFactor": 1,
+      "sha256": "4d9cdb949a00006b6ad09a3939d563f7c09185426a9a5eed5fa0a5765bf90778"
+    },
+    {
+      "file": "count-4-fast.wav",
+      "word": "4",
+      "sourceStart": 3.255,
+      "sourceEnd": 3.79,
+      "tempoFactor": 1.85,
+      "sha256": "887141ca1a42d570c5bce8c5d37eebf3e2cb89d17c41abcbbbb3963fbc98a04e"
+    }
+  ]
+}

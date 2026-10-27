@@ -18,6 +18,10 @@ Screen concepts explored: home/today's drill, focused interactive fretboard less
 
 Mascot: anthropomorphic **banjo thumb pick**, not a guitar flatpick. Preserve believable physical anatomy: wraparound band with visible thumb opening, coherent blade and attachment/rivet, consistent silhouette. Simplify for small sizes. Mascot should be helpful and expressive but not repeated unnecessarily during focused practice. **Moving/walking mascot faces its direction of travel**; face, body and legs align unless intentionally looking back. Mascot further refinement must not block the release.
 
+## Content hierarchy (user-confirmed 2026-10-26)
+
+Primary: daily playing drills that build practical muscle memory and on-demand chord/key/scale fluency for jams. Secondary: music theory for banjo players, linked to the drills and useful to beginners and experienced players needing a refresher. Comprehensive coverage is a long-term goal, not the v1 content commitment. Proposed navigation, drill structure and curriculum work are documented in `docs/content/CONTENT-ARCHITECTURE.md`; those details remain proposals pending review. User reports the approved visual implementation works on mobile; content coherence is the next priority.
+
 ## MVP scope
 - iOS and Android app-store-ready applications.
 - Entire first release free. No payment processing.
@@ -34,7 +38,7 @@ Exact lesson counts and final curriculum structure remain undecided. Architectur
 Banjo Allstar Jam integration, creator dashboards, tiered memberships, subscriptions, payments, celebrity video tips, AI coaches, social networks, leaderboards, elaborate rewards systems, a complex content management platform or speculative architecture for future projects.
 
 ## Engineering direction (updated 2026-10-26)
-React Native + Expo + TypeScript is approved for the shared iOS/Android codebase, with Clerk for authentication and Supabase Postgres/Data API for cloud progress. Clerk replaces the earlier Supabase Auth choice. Resend remains the selected email provider where needed, with its Clerk role still to be configured. Because sign-in and sync are requirements, the earlier idea of local-only progress/no backend is superseded. Prefer the smallest reliable auth/data backend. Versioned lessons bundled with the app are an option. Validate present-day package APIs and store submission requirements, particularly sign-in and account deletion. Focus on actual builds, testing and public release.
+React Native + Expo + TypeScript is approved for the shared iOS/Android codebase, with Clerk for authentication and Supabase Postgres/Data API for cloud progress. Clerk replaces the earlier Supabase Auth choice. Resend remains the selected email provider where needed, with its Clerk role still to be configured. Because sign-in and sync are requirements, the earlier idea of local-only progress/no backend is superseded. Prefer the smallest reliable auth/data backend. Versioned lessons bundled with the app are an option. Validate present-day package APIs and store submission requirements, particularly sign-in and account deletion. Focus on actual builds, testing and public release. User approved custom Expo development builds on 2026-10-26 to support React Native Audio API and a continuous metronome with a spoken four-beat count-in. Expo remains the framework; Expo Go is no longer the main test runtime. See `docs/builds/DEVELOPMENT.md` for the installed iPhone build and Android APK.
 
 ## Business strategy after v1
 Free first release. Future subscription ~$5/month or $49/year was hypothesized using Strum Machine as a price anchor; this is **not agreed pricing**. Learn from student retention/engagement first. Goal is an ongoing practice companion, not a course that loses value after completion.

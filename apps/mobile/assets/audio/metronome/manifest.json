@@ -1,0 +1,73 @@
+{
+  "source": "User-supplied ElevenLabs recording",
+  "voice": "Music teacher",
+  "sourceSha256": "35784f5188b11e859e8a432498713d62ff74690767c986b4e6451b9a00635119",
+  "sampleRate": 22050,
+  "channels": 1,
+  "files": [
+    {
+      "file": "count-1.wav",
+      "word": "1",
+      "sourceStart": 0.027,
+      "sourceEnd": 0.646,
+      "tempoFactor": 1,
+      "sha256": "1872bf6ad32baf79c6e73751aeeb3d259b8fc522ee07e0781af990d0969e88b5"
+    },
+    {
+      "file": "count-1-fast.wav",
+      "word": "1",
+      "sourceStart": 0.027,
+      "sourceEnd": 0.646,
+      "tempoFactor": 1.85,
+      "sha256": "5470c765e7aa179db67ac6d40d1fb5386b1b7170cd1ff0eb9143169f59480b5c"
+    },
+    {
+      "file": "count-2.wav",
+      "word": "2",
+      "sourceStart": 0.761,
+      "sourceEnd": 1.397,
+      "tempoFactor": 1,
+      "sha256": "9154a4c7526eb0814f18fabaa7dcdbe885b2a58e5d328dda2cfa093c0d1ad54b"
+    },
+    {
+      "file": "count-2-fast.wav",
+      "word": "2",
+      "sourceStart": 0.761,
+      "sourceEnd": 1.397,
+      "tempoFactor": 1.85,
+      "sha256": "71cb72226b555bc33e3344ec00e3f4712b0a776694fcba03cdf6e3b7841db842"
+    },
+    {
+      "file": "count-3.wav",
+      "word": "3",
+      "sourceStart": 1.51,
+      "sourceEnd": 2.16,
+      "tempoFactor": 1,
+      "sha256": "2940a59fdba241c0c2e3f482b4263b5f806d62a9039e0e34c56fdf1ead07bb93"
+    },
+    {
+      "file": "count-3-fast.wav",
+      "word": "3",
+      "sourceStart": 1.51,
+      "sourceEnd": 2.16,
+      "tempoFactor": 1.85,
+      "sha256": "4d4b7eed6fffb312a3a4efc4433df445f721a06bd33e5eb257151ee346e1d75c"
+    },
+    {
+      "file": "count-4.wav",
+      "word": "4",
+      "sourceStart": 2.295,
+      "sourceEnd": 2.95,
+      "tempoFactor": 1,
+      "sha256": "0003ca1fd77e4fab429af0e52a53722df114f11942cf59a0defbd3bdccb2ad60"
+    },
+    {
+      "file": "count-4-fast.wav",
+      "word": "4",
+      "sourceStart": 2.295,
+      "sourceEnd": 2.95,
+      "tempoFactor": 1.85,
+      "sha256": "5b8b5dcad33a0ecf9a5a259bd12edd3b67a9b91b446ef9767553119e93dc9701"
+    }
+  ]
+}

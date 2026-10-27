@@ -122,3 +122,47 @@ The authenticated screen now wraps its scroll area in React Native KeyboardAvoid
 ### User device verification update (2026-10-26)
 
 The user confirmed keyboard visibility and account deletion work on their phone. No destructive agent test was performed. Separate verification of the Clerk identity/cloud-row outcome, interrupted-deletion retry, and behavior on the other previously signed-in device remains to be documented before release.
+
+## Proposed starter content review (2026-10-26)
+
+The three-lesson draft, source evidence and independently calculated checks live in `docs/curriculum/`. Run `python3 scripts/review-starter-curriculum.py` to validate pitches/answer keys and regenerate the illustrated HTML review. This is review material only: `apps/mobile/src/lessons.ts` remains empty. Explicit content approval and knowledgeable-player review are still required before integrating the exact lesson version. No older concept-image chord examples were reused.
+
+## Approved starter lessons integrated (2026-10-26)
+
+Today now offers the approved three-workout set, in sequence, with repeats after completion. Each workout presents the approved fretboard(s) and teaching text, an ungraded playing prompt, three single-attempt knowledge questions with immediate explanations, then a score summary. Quiz scores do not assess physical playing or claim mastery.
+
+The review generator validates the approved source and writes `apps/mobile/src/content/starter-v1.json`; the app catalogs that bundled version with approval metadata. No instructional examples beyond the approved source are added. Native SVG diagrams use string 1 at top and string 5 at bottom, the fifth-string start at physical fret 5, third-string root markers, and four-long-string barres. The nut/fixed-barre clarification is included.
+
+Workout phases and answers are persisted in the account's existing local progress document before the UI advances. Completion uses a stable session ID/time and atomically clears the unfinished workout while queueing its result. Same-device resume survives sign-out/restart; unfinished work is intentionally not synchronized across devices. Cloud completion unlocks the next lesson on other devices. Deletion clears the unfinished workout along with cached history and pending uploads.
+
+Verification: curriculum validator, TypeScript, 22 mobile tests and both platform bundles passed. Tests use the actual bundled lesson questions for scoring, prevent skipped/changed answers, enforce account/content-version checks, and verify atomic resume/completion without duplication. The new native SVG/player screens still require actual iOS/Android visual, accessibility and interaction QA.
+
+Phone check: reload Expo Go, start lesson 1, inspect diagram orientation and fifth-string geometry, progress through practice/quiz, close/reopen midway and choose Resume, then finish. Confirm the summary score, Today completion, sync status, lesson 2 unlock and same-account completion on another device. Do not infer that the app is grading microphone input or timing; it does neither.
+
+## Shorter interactive lesson presentation (2026-10-26)
+
+The player now defaults to a single diagram, a short prompt and one action. C/D/G diagram tabs replace stacked diagrams. Full approved teaching/fingering text remains under an expandable Why/playing-details control. Quiz prompts act as the single headline, choices use large tiles, and progress is shown across the round. The G-root question accepts fretboard-string taps or large numbered string buttons; both submit the original approved choice index to the same scoring model. Incorrect answers explain immediately; correct answers offer the explanation on demand. Completed results and same-device resume behavior are unchanged. Device layout, touch and accessibility QA still need user confirmation.
+
+## Banjo note playback (2026-10-26)
+
+Fretboards play a single long-string note when tapped, or the four sounding notes together with Hear chord. Numbered string buttons provide the same action with larger accessible touch targets. On the root-note quiz, a string tap also submits the existing answer; sound success/failure never changes scoring. The omitted fifth string has no playback target. No microphone, recording or background-playback permissions are enabled.
+
+Ten unmodified MP3s (168,282 bytes) are bundled from the user-selected `gleitz/midi-js-soundfonts`, `FluidR3_GM/banjo-mp3`, pinned to commit `044fab8e1456bfafc5776e86dfd6bb8697149aef`. The source README identifies FluidR3 as CC BY 3.0 US; its separate MIT repository notice is also included. Account > Sound credits exposes attribution, source/license links, change notice and repository license. Provenance, hashes and source snapshots live alongside the assets. F#4 explicitly maps to the Gb4 file (same equal-tempered pitch), retaining the correct F# spelling for D major.
+
+`python3 scripts/fetch-banjo-samples.py` restores missing/changed files from the pinned manifest; `python3 scripts/verify-banjo-audio.py` verifies hashes, FFmpeg decoding and measured fundamental pitches. All ten estimates are within eight cents of their intended pitches. This is a sample check, not device-audio QA or a tuner feature.
+
+Expo Audio handles player lifecycle. Each chord has four separate voices, including repeated chord tones. Changing the chord remounts voices to prevent playing stale samples; replay seeks to zero, chord playback uses reduced per-voice gain, delayed requests are cancelled on chord/background changes, and players are released when the screen unmounts. Playback is user-initiated, not a sample-accurate metronome. Local bundled assets work offline in installed native builds; Expo Go needs Metro to fetch development assets initially.
+
+TypeScript, all 27 mobile tests and both platform exports pass. Actual iOS/Android playback quality, device volume/silent-switch behavior, rapid replay and sound interruption remain for phone verification. Reload Expo Go after the dependency change and try Hear chord plus individual string buttons on G, C and D.
+
+## Selected visual implementation — 2026-10-26
+
+Implemented the third selected revised practice mockup in the existing Expo app: bundled Caprasimo display font (OFL notice in assets/fonts), transparent pointing mascot, solid app surfaces, segmented progress, circular note controls, outlined sound action and short mascot guidance. Today uses the same palette/type/buttons. The code-rendered fretboard keeps approved pitches and an exact physical-fret-5 neck shoulder; generated image musical marks are not source data. New dependencies: expo-font and Ionicons; react-native-web supports a development-only visual harness at `http://127.0.0.1:8093/?design-preview`. This harness has no account/cloud writes and is guarded by `__DEV__` plus web platform. Normal mobile sign-in remains required.
+
+Browser visual comparison, full lesson interaction, TypeScript, 27 tests and both platform Expo exports passed. See design-qa.md and docs/design for evidence and responsive deviations. Physical-device visual/accessibility validation and native store builds remain outstanding. Mascot generated with the built-in Image Gen tool from the approved concept/reference; project asset assets/mascot-guide.png. Asset prompt: isolate the pointing full-body thumb-pick guide with coherent wraparound opening, blade/rivet, navy arms, gloves and rust boots, transparent background, flat cream/navy/rust/tan palette, no UI or text.
+
+## Custom development clients and metronome — 2026-10-26
+
+User approved moving to custom Expo development builds, both platforms starting with iPhone. Added expo-dev-client, React Native Audio API, Expo Asset and KeepAwake, stable app identifiers and EAS profiles. iOS compiled and installed locally on simulator and physical iPhone; user reported launch after trusting the developer profile. Android development APK finished on EAS (build 44b6caef-0afb-4323-8c9c-c79e505fc853). Full install links and verification boundaries are in docs/builds/DEVELOPMENT.md.
+
+Metronome uses four independently scheduled, split voice samples then a native-looped four-beat PCM click buffer, with no per-beat JS scheduling. 40–160 BPM in five-BPM increments; foreground only; stop/restart for tempo changes. Thirty tests and final exports pass. Device count-in/timing feedback and Android install verification remain outstanding at this entry. This slice does not implement the separately approved new barre practice flow or alter quiz/progress semantics.
