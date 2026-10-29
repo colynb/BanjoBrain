@@ -22,6 +22,12 @@ Mascot: anthropomorphic **banjo thumb pick**, not a guitar flatpick. Preserve be
 
 Primary: daily playing drills that build practical muscle memory and on-demand chord/key/scale fluency for jams. Secondary: music theory for banjo players, linked to the drills and useful to beginners and experienced players needing a refresher. Comprehensive coverage is a long-term goal, not the v1 content commitment. Proposed navigation, drill structure and curriculum work are documented in `docs/content/CONTENT-ARCHITECTURE.md`; those details remain proposals pending review. User reports the approved visual implementation works on mobile; content coherence is the next priority.
 
+## Current mobile experience — 2026-10-27
+
+The updated user handoff supersedes the earlier three-tab shell: **Today / Learn / Practice / Progress**, with account/settings behind the avatar. Today is one specific daily goal. Focused sessions follow **Learn → Play → Check → Complete → Today**, teaching a relationship and testing its application. Daily completion is separate from learning-unit completion. `MESSAGING.md` and `SCREEN_SPEC.md` contain current approved design intent; their example music and marketing wording are not automatically approved content.
+
+The first new slice is a clearly labeled development-only placeholder lesson that applies one movement rule in two directions. It reuses existing diagram/audio primitives and local/cloud progress infrastructure. It cannot appear in the production lesson catalog until content review and approval. Earlier approved starter lessons and their history remain intact. See `docs/implementation/PATTERN-FIRST-SLICE.md` and `docs/design/PATTERN-SLICE-QA.md` for scope and verification.
+
 ## MVP scope
 - iOS and Android app-store-ready applications.
 - Entire first release free. No payment processing.
@@ -68,3 +74,37 @@ Topics are placeholders only. Independently test note names, fret numbers, tunin
 A functioning app is approved and publicly downloadable from both stores, enables secure sign-in, offers a genuinely useful and correct short banjo workout, remembers progress across devices, and has a minimal linked landing page. Teacher/student feedback and repeat practice guide subsequent expansion.
 
 **Decision rule: When choosing between extra ambition and shipping the useful app, prioritize shipping—without sacrificing music accuracy, security, accessibility or app-store compliance.**
+
+## Connected onboarding and screen system — 2026-10-27
+
+The preferred screen-map reference is now applied across the shared React Native experience, including branded Get Started, Why BanjoBrain, account entry, four roots, Account and focused session screens. Signed-out users follow the introduction into existing Clerk sign-in; active accounts go straight to Today. The design preview starts at Get Started on reload and clearly labels simulated account entry. The new placeholder Learn phase has distinct concept and fretboard-example pages. See docs/design/CONNECTED-EXPERIENCE-QA.md for implementation evidence and remaining checks.
+
+## First played vertical slice — 2026-10-28
+
+BANJOBRAIN_CODEX_HANDOFF.md now defines the active implementation target: **Find the Same Note**, with five manual-advance exercises played on a real banjo. Theory/help and fretboard reference audio support physical practice; on-screen answers do not gate it. Daily practice is distinct from long-term goals, and no mastery or acoustic accuracy is inferred. The existing navigation/design/auth remain in use.
+
+The development app now has this independent played-workout route, an active count-up clock, the existing audio-clock metronome, contextual examples, persisted per-attempt state and immutable local completion duration/date. Fresh repeats vary valid note/position parameters. This supersedes the earlier quiz-based development Today prototype. Played-practice cloud sync, content approval and physical hands-on usability/device QA are still open; no release readiness is implied. See docs/implementation/FIND-SAME-NOTE.md for the implementation report, test evidence and assumptions.
+
+## Current product content: fresh Lesson 1 — 2026-10-28 (supersedes earlier outlines)
+
+The user subsequently scrapped all previous lessons/workouts and defined one new first lesson: locating the twelve chromatic note names across every available string. Each part steps from A through G♯/A♭, showing the common sharp/flat aliases. Part 1 covers open through fret 7; user confirmed Part 2 should cover frets 8–12. The app now exposes only this lesson, its practised-part progress, and a standalone reference board. No five-exercise workout contract or chord/quiz catalog applies to this new lesson.
+
+Sound hints are direct fretboard taps. Separate string/fret selectors and selected-position panels are removed. All coordinates and pitches derive from the tested standard-tuning model, including the short fifth string. Existing account/navigation/design remain; old saved data is retained separately. New lesson progress is local per account, and content remains a draft pending final review. See docs/implementation/NOTE-LOCATIONS-LESSON.md.
+
+## Current direction: Learn knowledge base — 2026-10-28 (latest)
+The user scaled back the active product experience to Learn only. This supersedes previous visible workouts, completion gates, daily goals and progress pages. Three accessible categories: Fretboard Fundamentals, Find Your Notes, Building Chords. Fundamentals explains fret spacing and connects each long open-G string to a playable piano starting at that string's exact pitch. Piano and banjo sound together on either input; frets 0–7 and 8–12 cover one octave. Fifth string stays visible but muted in fundamentals. Note reference retains the prior two ranges without completion. Chords introduce major-scale degrees 1–3–5, starting G/C/D then all natural-letter roots; shape names are optional descriptions, never prerequisites. No changes to auth/back-end architecture, no deletion of legacy records, and no new progress tracking. Free native-store goals remain, but release scope/progress requirements must be reconciled after this exploratory content direction is approved. See docs/implementation/LEARN-KNOWLEDGE-BASE.md.
+
+## Scales before chords — user-approved 2026-10-28
+The user confirmed that Understanding Scales comes before Building Chords. Current order: Fretboard Fundamentals → Find Your Notes → Understanding Scales → Building Chords. Introduce half/whole steps, the major-scale pattern W–W–H–W–W–W–H, and numbered scale degrees before deriving 1–3–5. The initial scale example is G major on string 3, open through fret 12, with linked piano/banjo exploration. Freely browsable, no completion gates; new prose remains draft for content review.
+
+## Fundamentals leads with piano — user-approved 2026-10-28
+The Fundamentals index is primarily a review of piano keys and an introduction to banjo strings. Lead with the piano comparison immediately: playable keyboard, white/black keys, adjacent E–F and B–C, then connect one fret to the next key and introduce open-G string starting pitches. The index keyboard starts at first-string D4 and sounds matching piano/banjo pitches together. Detailed fret-spacing mechanics are optional, after the string links. Preserve existing string subpages and flat visual conventions.
+
+## One shared string comparison — user-approved 2026-10-28
+Fundamentals is now one page, not a string index with separate subpages. Default string 1 (D4); tapping any long-string position selects that string, shifts the piano to its actual open pitch (D4/B3/G3/D3), and highlights/sounds the tapped pitch on both instruments. One shared fretboard, no next-string links or separate selector buttons. Fifth string remains visible/muted. Existing two fret ranges and piano-key review remain.
+
+## Separate instrument sounds — user-approved 2026-10-28
+Piano taps play only piano; fretboard taps play only banjo. Highlight/position synchronization and string-dependent keyboard range stay linked. This supersedes paired simultaneous audio. Applies to Fundamentals and Scales; numbered scale-note buttons use piano. LearningSound mounts one player for the requested instrument.
+
+## Continuous fretboard trial — user-approved 2026-10-28
+Fundamentals and Scales use one horizontally scrollable open–12 fretboard, replacing their 0–7 / 8–12 switches. Selecting a piano key brings its corresponding fret into view; visible selections do not recenter unnecessarily. Preserve proportional fret spacing, 5th-string notch/start at fret 5, and separate instrument audio. Flat fretboard styling now matches the keyboard: off-white neck, restrained fret wires/inlays, active-string tint and solid rust selected-note marker. Find Your Notes retains its deliberately separated two reference ranges.
