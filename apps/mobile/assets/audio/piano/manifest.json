@@ -1,0 +1,184 @@
+{
+  "repository": "https://github.com/gleitz/midi-js-soundfonts",
+  "commit": "044fab8e1456bfafc5776e86dfd6bb8697149aef",
+  "directory": "FluidR3_GM/acoustic_grand_piano-mp3",
+  "sampleLicense": "CC BY 3.0 US",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/",
+  "samples": [
+    {
+      "note": "D3",
+      "file": "D3.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/D3.mp3",
+      "sha256": "b8a5ed9cf147e10f484f3ad39930130d487b12045a35cef73f48dab401e6583b",
+      "bytes": 25585
+    },
+    {
+      "note": "D#3",
+      "file": "Eb3.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/Eb3.mp3",
+      "sha256": "bec9944789ef9e7ec3dd7f9fcdf63ed1e5e82e29447c81be3578df9b1269b4b6",
+      "bytes": 25585
+    },
+    {
+      "note": "E3",
+      "file": "E3.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/E3.mp3",
+      "sha256": "5e556a4850b93b1adba6655372c9e58913169864c52a8e6f232f4b1e901ca2dc",
+      "bytes": 25585
+    },
+    {
+      "note": "F3",
+      "file": "F3.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/F3.mp3",
+      "sha256": "ff912c3211f80dc0c4f541ebd39c1db11f21cfda684d54999f9bce87aaf0cf20",
+      "bytes": 25585
+    },
+    {
+      "note": "F#3",
+      "file": "Gb3.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/Gb3.mp3",
+      "sha256": "91605f55bf0265c1e526b966a3901f9c2813473ac890f4b7330ee08874c5d30f",
+      "bytes": 25585
+    },
+    {
+      "note": "G3",
+      "file": "G3.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/G3.mp3",
+      "sha256": "3b75e4dfd657723b3c7a30bca0409dce8013b4083d54e703c8ec513b535cee99",
+      "bytes": 25585
+    },
+    {
+      "note": "G#3",
+      "file": "Ab3.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/Ab3.mp3",
+      "sha256": "843d633061631861c943266b4836573fe8ba8b8a10df9bd94adc380376cdb8ce",
+      "bytes": 25585
+    },
+    {
+      "note": "A3",
+      "file": "A3.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/A3.mp3",
+      "sha256": "02dee2fa184b9b94a5f72886c2370bd076103ebb76fc179982fa503e549dcc10",
+      "bytes": 25585
+    },
+    {
+      "note": "A#3",
+      "file": "Bb3.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/Bb3.mp3",
+      "sha256": "6ac0f67f18e15db35553d4fcd83ceec4473ebe639e31659ce93cf8466cb06644",
+      "bytes": 25585
+    },
+    {
+      "note": "B3",
+      "file": "B3.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/B3.mp3",
+      "sha256": "82c0463af9c9fe51d44aa59b71d2dccefab11c1ea98e2748ee93244f8af9169e",
+      "bytes": 25585
+    },
+    {
+      "note": "C4",
+      "file": "C4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/C4.mp3",
+      "sha256": "b6d32e0d9d0c2e4b88165a2ec27b8787a970f131a03d96d065f28f158640af96",
+      "bytes": 25585
+    },
+    {
+      "note": "C#4",
+      "file": "Db4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/Db4.mp3",
+      "sha256": "f49892c4e935296db1cb785000818e6a04bf0756c4443bffa6245144fdaf3e47",
+      "bytes": 25585
+    },
+    {
+      "note": "D4",
+      "file": "D4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/D4.mp3",
+      "sha256": "90539782bdbbbe714de579bfbbe6f478e07e112c6f78d03e8ee82462fbf2a569",
+      "bytes": 25585
+    },
+    {
+      "note": "D#4",
+      "file": "Eb4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/Eb4.mp3",
+      "sha256": "96586e2865651cfa0469e762f3bd40821f6e45eecf4761a86a37bc59cfebfb2c",
+      "bytes": 25585
+    },
+    {
+      "note": "E4",
+      "file": "E4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/E4.mp3",
+      "sha256": "48bcecf53832988af83f74aa65efd7daa34f1e3ebf10de4679363b89d54f3852",
+      "bytes": 25585
+    },
+    {
+      "note": "F4",
+      "file": "F4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/F4.mp3",
+      "sha256": "a7426425ed95ea8652a888d850c34c4b766c7c7a11c168ed6899c38a6836be0c",
+      "bytes": 25585
+    },
+    {
+      "note": "F#4",
+      "file": "Gb4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/Gb4.mp3",
+      "sha256": "f0db7ee32b9175907ca60cf53e6c7a129ea8e7c8f6562dc7ebe6e5c81dcbdf99",
+      "bytes": 25585
+    },
+    {
+      "note": "G4",
+      "file": "G4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/G4.mp3",
+      "sha256": "37d21e13d5cecc8c0f1645c83bfe82f6032407a3b7de3dde14021c196526664e",
+      "bytes": 25585
+    },
+    {
+      "note": "G#4",
+      "file": "Ab4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/Ab4.mp3",
+      "sha256": "e8612f8602d1c146f9b7f69a441ee518876ccdfa469457366c8064c25d9d3116",
+      "bytes": 25585
+    },
+    {
+      "note": "A4",
+      "file": "A4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/A4.mp3",
+      "sha256": "4f1671ac831bc41c845e67b18e6c9ea200fc9b753bdffe124703b7141aa928c3",
+      "bytes": 25585
+    },
+    {
+      "note": "A#4",
+      "file": "Bb4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/Bb4.mp3",
+      "sha256": "d8f729899595116cb62ca9b7b801b4dfb9322bdf50d1bbfa847010e43a39f8f5",
+      "bytes": 25585
+    },
+    {
+      "note": "B4",
+      "file": "B4.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/B4.mp3",
+      "sha256": "5f09187820410b0f78575f232c3509f367478b7755b6eb5aa46ce6cf4c16a0e8",
+      "bytes": 25585
+    },
+    {
+      "note": "C5",
+      "file": "C5.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/C5.mp3",
+      "sha256": "7a4be6dae323ac5564ad1a617b554fd595e5e0a63f19c3581e3ee94c33ae2e4b",
+      "bytes": 25585
+    },
+    {
+      "note": "C#5",
+      "file": "Db5.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/Db5.mp3",
+      "sha256": "924a70321fe728ff7a69c941029e060f529e6ada507f20357ee74039e270e588",
+      "bytes": 25585
+    },
+    {
+      "note": "D5",
+      "file": "D5.mp3",
+      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/acoustic_grand_piano-mp3/D5.mp3",
+      "sha256": "b25b5e541807af700f4e2272ac4c55a2f9b5cc8f176fcd9961d4456803af2b87",
+      "bytes": 25585
+    }
+  ]
+}

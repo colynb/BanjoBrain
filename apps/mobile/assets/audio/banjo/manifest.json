@@ -1,79 +1,338 @@
 {
-  "repository": "https://github.com/gleitz/midi-js-soundfonts",
-  "commit": "044fab8e1456bfafc5776e86dfd6bb8697149aef",
-  "directory": "FluidR3_GM/banjo-mp3",
-  "sampleLicense": "CC BY 3.0 US (as stated by repository README)",
-  "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/",
+  "provenance": "User-owned recordings supplied 2026-10-29; natural notes copied unchanged, other pitches derived with ffmpeg.",
   "samples": [
+    {
+      "note": "C3",
+      "file": "C3.mp3",
+      "source": "C3.mp3",
+      "semitones": 0,
+      "sourceSha256": "96b8cd3e6cbd057c54907db728132f45e7960391f332198945bcc3d73cd21060",
+      "sha256": "96b8cd3e6cbd057c54907db728132f45e7960391f332198945bcc3d73cd21060",
+      "bytes": 69159
+    },
+    {
+      "note": "C#3",
+      "file": "Db3.mp3",
+      "source": "C3.mp3",
+      "semitones": 1,
+      "sourceSha256": "96b8cd3e6cbd057c54907db728132f45e7960391f332198945bcc3d73cd21060",
+      "sha256": "ef40bf7fcc4a250a706363f7073a8458c5f4b26f1d59e5afb9801300d268fb45",
+      "bytes": 61486
+    },
     {
       "note": "D3",
       "file": "D3.mp3",
-      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/D3.mp3",
-      "sha256": "5f4a54c1d5a42b230211e7fdd056a086439d20972618255044a2e105215db9d3",
-      "bytes": 14613
+      "source": "D3.mp3",
+      "semitones": 0,
+      "sourceSha256": "fcda32cbffc0bca370672ee40b2e67db0ee1f1e7bdc9316495ae2c5d9c57d78c",
+      "sha256": "fcda32cbffc0bca370672ee40b2e67db0ee1f1e7bdc9316495ae2c5d9c57d78c",
+      "bytes": 61059
+    },
+    {
+      "note": "D#3",
+      "file": "Eb3.mp3",
+      "source": "D3.mp3",
+      "semitones": 1,
+      "sourceSha256": "fcda32cbffc0bca370672ee40b2e67db0ee1f1e7bdc9316495ae2c5d9c57d78c",
+      "sha256": "cb95b3412f3ca2f64e42d3a305cf2bb32a00aeb42f7697c4d3e0523c616c3eda",
+      "bytes": 55151
+    },
+    {
+      "note": "E3",
+      "file": "E3.mp3",
+      "source": "E3.mp3",
+      "semitones": 0,
+      "sourceSha256": "4e441d1b074267c9623f74a0e45e0aea671546e9cd497cb06b54499da0696502",
+      "sha256": "4e441d1b074267c9623f74a0e45e0aea671546e9cd497cb06b54499da0696502",
+      "bytes": 61839
+    },
+    {
+      "note": "F3",
+      "file": "F3.mp3",
+      "source": "F3.mp3",
+      "semitones": 0,
+      "sourceSha256": "2ee10e095afa33a4245e2d285f8c842a1e6f818088c80b33a526a0a79abbde99",
+      "sha256": "2ee10e095afa33a4245e2d285f8c842a1e6f818088c80b33a526a0a79abbde99",
+      "bytes": 60900
+    },
+    {
+      "note": "F#3",
+      "file": "Gb3.mp3",
+      "source": "F3.mp3",
+      "semitones": 1,
+      "sourceSha256": "2ee10e095afa33a4245e2d285f8c842a1e6f818088c80b33a526a0a79abbde99",
+      "sha256": "d9ba314dc0e18674aed2c8b6571df2372815ba98d81ae788e23bf5a67fcbe98b",
+      "bytes": 55535
     },
     {
       "note": "G3",
       "file": "G3.mp3",
-      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/G3.mp3",
-      "sha256": "9d89e279993b61ba68746e12528f81f5b2282bb84bc137f13b87f8e4e44e28d2",
-      "bytes": 17317
+      "source": "G3.mp3",
+      "semitones": 0,
+      "sourceSha256": "c59dba6e704d2fbc93ae7a99e06b30d7634aca9e798c7047d2a12852bb0bb0ae",
+      "sha256": "c59dba6e704d2fbc93ae7a99e06b30d7634aca9e798c7047d2a12852bb0bb0ae",
+      "bytes": 58043
     },
     {
-      "note": "B3",
-      "file": "B3.mp3",
-      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/B3.mp3",
-      "sha256": "313d877544ab9a54521415ad025be30551be7437b198682ea5feec6cd97dbe90",
-      "bytes": 17681
-    },
-    {
-      "note": "D4",
-      "file": "D4.mp3",
-      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/D4.mp3",
-      "sha256": "c209c4e04d3eed6ac33e156b56bc44c734431e0f56a0ed7b08ae07fbf262b1f3",
-      "bytes": 17733
-    },
-    {
-      "note": "G4",
-      "file": "G4.mp3",
-      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/G4.mp3",
-      "sha256": "d5bdad4796eede7b445f5d01d199050a86314599f486b4ba8b2da153b0aedbfa",
-      "bytes": 16303
-    },
-    {
-      "note": "C4",
-      "file": "C4.mp3",
-      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/C4.mp3",
-      "sha256": "9a391f430fe6250fab2114aaa7e6ba6689308678d5fd70f8838b37a1b53e37b7",
-      "bytes": 17629
-    },
-    {
-      "note": "E4",
-      "file": "E4.mp3",
-      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/E4.mp3",
-      "sha256": "bc1ee530ac0125ee8979881db42d2ffc1ce158681bcb227522eb498cfe1bfca1",
-      "bytes": 16251
+      "note": "G#3",
+      "file": "Ab3.mp3",
+      "source": "G3.mp3",
+      "semitones": 1,
+      "sourceSha256": "c59dba6e704d2fbc93ae7a99e06b30d7634aca9e798c7047d2a12852bb0bb0ae",
+      "sha256": "2ffc1420dace09e80e0302887331905a0fb1fb65f09eee0defad6e7b17e479bb",
+      "bytes": 53231
     },
     {
       "note": "A3",
       "file": "A3.mp3",
-      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/A3.mp3",
-      "sha256": "28c5c9f1ca284c23dcd0c7029591352e50e849d5867937fc8b383c210f28dec7",
-      "bytes": 17837
+      "source": "A3.mp3",
+      "semitones": 0,
+      "sourceSha256": "cdf65b6918c3e1c98c70954cb4f79586c2f85a5a8ecfcba2a90269221c783aa4",
+      "sha256": "cdf65b6918c3e1c98c70954cb4f79586c2f85a5a8ecfcba2a90269221c783aa4",
+      "bytes": 44281
+    },
+    {
+      "note": "A#3",
+      "file": "Bb3.mp3",
+      "source": "A3.mp3",
+      "semitones": 1,
+      "sourceSha256": "cdf65b6918c3e1c98c70954cb4f79586c2f85a5a8ecfcba2a90269221c783aa4",
+      "sha256": "28d5163e45daf8c6b1af9e8bddf021405b8364725a88f625679b868b9ea37094",
+      "bytes": 41216
+    },
+    {
+      "note": "B3",
+      "file": "B3.mp3",
+      "source": "B3.mp3",
+      "semitones": 0,
+      "sourceSha256": "3a654ab88ad7ecec39302ad9f7e7ee1028780d49c333cdf4e7100605458daf97",
+      "sha256": "3a654ab88ad7ecec39302ad9f7e7ee1028780d49c333cdf4e7100605458daf97",
+      "bytes": 44484
+    },
+    {
+      "note": "C4",
+      "file": "C4.mp3",
+      "source": "C4.mp3",
+      "semitones": 0,
+      "sourceSha256": "5d16ecbc2112322a64c6ee68e84fc90323436905b6c9ea5ddf2e6710ac908776",
+      "sha256": "5d16ecbc2112322a64c6ee68e84fc90323436905b6c9ea5ddf2e6710ac908776",
+      "bytes": 46308
+    },
+    {
+      "note": "C#4",
+      "file": "Db4.mp3",
+      "source": "C4.mp3",
+      "semitones": 1,
+      "sourceSha256": "5d16ecbc2112322a64c6ee68e84fc90323436905b6c9ea5ddf2e6710ac908776",
+      "sha256": "d97d41d8d1dbd516da0ca6f8621a06bbadea295832a14868319c92808783c93c",
+      "bytes": 41134
+    },
+    {
+      "note": "D4",
+      "file": "D4.mp3",
+      "source": "D4.mp3",
+      "semitones": 0,
+      "sourceSha256": "dc6d7c2a398fd8c6f8285377de5e995e75066514cf98250e8f31292f0523dc68",
+      "sha256": "dc6d7c2a398fd8c6f8285377de5e995e75066514cf98250e8f31292f0523dc68",
+      "bytes": 43600
+    },
+    {
+      "note": "D#4",
+      "file": "Eb4.mp3",
+      "source": "D4.mp3",
+      "semitones": 1,
+      "sourceSha256": "dc6d7c2a398fd8c6f8285377de5e995e75066514cf98250e8f31292f0523dc68",
+      "sha256": "faa0e0e35c526790e8da9bc2d392545e20759fcb35d2b7ed666f6e882121d6e2",
+      "bytes": 40175
+    },
+    {
+      "note": "E4",
+      "file": "E4.mp3",
+      "source": "E4.mp3",
+      "semitones": 0,
+      "sourceSha256": "34f0897191073a35879aa79777683a81d9da67e704bd520b04f87d2563a3b3f6",
+      "sha256": "34f0897191073a35879aa79777683a81d9da67e704bd520b04f87d2563a3b3f6",
+      "bytes": 44434
+    },
+    {
+      "note": "F4",
+      "file": "F4.mp3",
+      "source": "F4.mp3",
+      "semitones": 0,
+      "sourceSha256": "41ce6aaef03f3dafcd5d84e49f28c55973d844088efd238b319d8e286914a483",
+      "sha256": "41ce6aaef03f3dafcd5d84e49f28c55973d844088efd238b319d8e286914a483",
+      "bytes": 43756
     },
     {
       "note": "F#4",
       "file": "Gb4.mp3",
-      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/Gb4.mp3",
-      "sha256": "f73b70020e0e1d2718025c11e00e73c2c55968eac6354d8ce641c0c705302961",
-      "bytes": 16537
+      "source": "F4.mp3",
+      "semitones": 1,
+      "sourceSha256": "41ce6aaef03f3dafcd5d84e49f28c55973d844088efd238b319d8e286914a483",
+      "sha256": "b7b4e56e73f9623f061aa11d87b324ba02bbce7d28374646364ca64c69ab8b9e",
+      "bytes": 40031
+    },
+    {
+      "note": "G4",
+      "file": "G4.mp3",
+      "source": "G4.mp3",
+      "semitones": 0,
+      "sourceSha256": "5934aff3256af74901fa15e46f1c8a5e2b430b9ad1b651dea50f949489d9e505",
+      "sha256": "5934aff3256af74901fa15e46f1c8a5e2b430b9ad1b651dea50f949489d9e505",
+      "bytes": 46893
+    },
+    {
+      "note": "G#4",
+      "file": "Ab4.mp3",
+      "source": "G4.mp3",
+      "semitones": 1,
+      "sourceSha256": "5934aff3256af74901fa15e46f1c8a5e2b430b9ad1b651dea50f949489d9e505",
+      "sha256": "45bfafd7efbba95c92e75a088693e6d70bfc595840d177e5f54bfe52d8cc4d70",
+      "bytes": 41039
     },
     {
       "note": "A4",
       "file": "A4.mp3",
-      "source": "https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/banjo-mp3/A4.mp3",
-      "sha256": "332c612ffc973fe25e9158c18677aa294ff31e84e8432245f74cdfcaed13fcb0",
-      "bytes": 16381
+      "source": "A4.mp3",
+      "semitones": 0,
+      "sourceSha256": "b95b42a010cc691889b1e4769a3a20ea5859a1202657ab1f30aa405683af64af",
+      "sha256": "b95b42a010cc691889b1e4769a3a20ea5859a1202657ab1f30aa405683af64af",
+      "bytes": 45163
+    },
+    {
+      "note": "A#4",
+      "file": "Bb4.mp3",
+      "source": "A4.mp3",
+      "semitones": 1,
+      "sourceSha256": "b95b42a010cc691889b1e4769a3a20ea5859a1202657ab1f30aa405683af64af",
+      "sha256": "6387b23fc6edc35c8e6d089a1e8b9df61d247470a01add76c6fb960ca09c9169",
+      "bytes": 41744
+    },
+    {
+      "note": "B4",
+      "file": "B4.mp3",
+      "source": "B4.mp3",
+      "semitones": 0,
+      "sourceSha256": "e969ff09134fd2549367f1e71fb9a5cf8e55f49efc722a6a4fe75447030240e9",
+      "sha256": "e969ff09134fd2549367f1e71fb9a5cf8e55f49efc722a6a4fe75447030240e9",
+      "bytes": 45941
+    },
+    {
+      "note": "C5",
+      "file": "C5.mp3",
+      "source": "C5.mp3",
+      "semitones": 0,
+      "sourceSha256": "f87796de892e7077d353e8e56205ce14271aed87d775a5b7f782672243e5fb4c",
+      "sha256": "f87796de892e7077d353e8e56205ce14271aed87d775a5b7f782672243e5fb4c",
+      "bytes": 30299
+    },
+    {
+      "note": "C#5",
+      "file": "Db5.mp3",
+      "source": "C5.mp3",
+      "semitones": 1,
+      "sourceSha256": "f87796de892e7077d353e8e56205ce14271aed87d775a5b7f782672243e5fb4c",
+      "sha256": "2fea1fb14e08e21495db883948eb19ac8e875e46ada3aae9850c9a95ff282f04",
+      "bytes": 28199
+    },
+    {
+      "note": "D5",
+      "file": "D5.mp3",
+      "source": "D5.mp3",
+      "semitones": 0,
+      "sourceSha256": "d824340d28cdef82d4f3a5833fc324d313f15ea18cad639e3b1a56cf6f594636",
+      "sha256": "d824340d28cdef82d4f3a5833fc324d313f15ea18cad639e3b1a56cf6f594636",
+      "bytes": 31815
+    },
+    {
+      "note": "D#5",
+      "file": "Eb5.mp3",
+      "source": "D5.mp3",
+      "semitones": 1,
+      "sourceSha256": "d824340d28cdef82d4f3a5833fc324d313f15ea18cad639e3b1a56cf6f594636",
+      "sha256": "fe69216e39660026a6282833d058346edea7b8fb8b83d1cdbb5346832cd493c4",
+      "bytes": 28895
+    },
+    {
+      "note": "E5",
+      "file": "E5.mp3",
+      "source": "E5.mp3",
+      "semitones": 0,
+      "sourceSha256": "d43614ee0011aa336f0c5cdf254d9cfefee4944bda31cb5857948ec2cb9037b4",
+      "sha256": "d43614ee0011aa336f0c5cdf254d9cfefee4944bda31cb5857948ec2cb9037b4",
+      "bytes": 32597
+    },
+    {
+      "note": "F5",
+      "file": "F5.mp3",
+      "source": "F5.mp3",
+      "semitones": 0,
+      "sourceSha256": "96db0b63e4a7142d4c05297b1e175eac74b6d9bed15c39ee74737da60fe37747",
+      "sha256": "96db0b63e4a7142d4c05297b1e175eac74b6d9bed15c39ee74737da60fe37747",
+      "bytes": 34694
+    },
+    {
+      "note": "F#5",
+      "file": "Gb5.mp3",
+      "source": "F5.mp3",
+      "semitones": 1,
+      "sourceSha256": "96db0b63e4a7142d4c05297b1e175eac74b6d9bed15c39ee74737da60fe37747",
+      "sha256": "dec458960d9573fd333707e91cbd220a9ee22de1e1967366196d32e1e3b32440",
+      "bytes": 30335
+    },
+    {
+      "note": "G5",
+      "file": "G5.mp3",
+      "source": "G5.mp3",
+      "semitones": 0,
+      "sourceSha256": "cb3f3a53782167c5332e40608660d666d844e41c1cd6e2abd6bb4ed1e3cc4bc0",
+      "sha256": "cb3f3a53782167c5332e40608660d666d844e41c1cd6e2abd6bb4ed1e3cc4bc0",
+      "bytes": 31708
+    },
+    {
+      "note": "G#5",
+      "file": "Ab5.mp3",
+      "source": "G5.mp3",
+      "semitones": 1,
+      "sourceSha256": "cb3f3a53782167c5332e40608660d666d844e41c1cd6e2abd6bb4ed1e3cc4bc0",
+      "sha256": "5db5259164da592ca90dca3e87f75f1d79d4a1d674bdc2cb92a2e841a731f0a8",
+      "bytes": 28535
+    },
+    {
+      "note": "A5",
+      "file": "A5.mp3",
+      "source": "A5.mp3",
+      "semitones": 0,
+      "sourceSha256": "ca290f135ea52efe0a7dacd7cf90df8b1521ff2e63f38f053c244dab7f5f58e4",
+      "sha256": "ca290f135ea52efe0a7dacd7cf90df8b1521ff2e63f38f053c244dab7f5f58e4",
+      "bytes": 25950
+    },
+    {
+      "note": "A#5",
+      "file": "Bb5.mp3",
+      "source": "A5.mp3",
+      "semitones": 1,
+      "sourceSha256": "ca290f135ea52efe0a7dacd7cf90df8b1521ff2e63f38f053c244dab7f5f58e4",
+      "sha256": "c8e90c193cd3ec5aacedd888680b7c04eb28d91f98a94e442511ffc0083e7d6f",
+      "bytes": 23936
+    },
+    {
+      "note": "B5",
+      "file": "B5.mp3",
+      "source": "B5.mp3",
+      "semitones": 0,
+      "sourceSha256": "5828bfc3e5b3303665fa3392d0b5b7d7a46c986fbf035d4a945a7c36a87af4c9",
+      "sha256": "5828bfc3e5b3303665fa3392d0b5b7d7a46c986fbf035d4a945a7c36a87af4c9",
+      "bytes": 16995
+    },
+    {
+      "note": "C6",
+      "file": "C6.mp3",
+      "source": "B5.mp3",
+      "semitones": 1,
+      "sourceSha256": "5828bfc3e5b3303665fa3392d0b5b7d7a46c986fbf035d4a945a7c36a87af4c9",
+      "sha256": "2593e03a2ade50232a901b230778a7b1d1144456297a3660d4e5e7e44f5c0ba7",
+      "bytes": 16294
     }
   ]
 }
