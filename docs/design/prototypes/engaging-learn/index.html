@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BanjoBrain Learn v2</title>
+<!-- Design prototype only. Serve from the repo root so /apps/mobile/assets resolves:
+     python3 -m http.server 8097  →  http://127.0.0.1:8097/docs/design/prototypes/engaging-learn/
+     Note math mirrors apps/mobile/src/pitch-model.ts. Lesson prose is draft. -->
+<style>
+@font-face{font-family:Caprasimo;src:url(/apps/mobile/assets/fonts/Caprasimo-Regular.ttf)}
+:root{--cream:#F6EEDF;--card:#FFFBF3;--ink:#1C3A40;--ink2:#56676A;--forest:#3F6B4C;--rust:#BC4728;--rustd:#8E3519;--mustard:#E5B04A;--navy:#2E4A5E;--sky:#D6E3E3;--sage:#E2EADB;--line:#E6DBC6;--slate:#2E4A5E;
+  --wood:#DCA866;--woodline:#8A5A2C;--fret:#7B4F27;--sb:0px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.display{font-family:Caprasimo,Georgia,serif;font-weight:400;letter-spacing:-.01em;color:var(--ink)}
+#app{position:relative;max-width:430px;height:100dvh;margin:0 auto;background:var(--cream);overflow:hidden}
+.statusbar{display:none}
+/* Desktop preview: show the app inside a phone */
+@media (min-width:560px){
+  html,body{background:#E7DCC8}
+  body{display:grid;place-items:center;padding:24px 0}
+  #app{--sb:46px;width:390px;height:min(844px,calc(100dvh - 48px));border-radius:46px;box-shadow:0 0 0 10px #22302F,0 24px 60px rgba(28,58,64,.25)}
+  .statusbar{display:flex;position:absolute;top:0;left:0;right:0;height:var(--sb);z-index:40;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-weight:700;font-size:15px;pointer-events:none}
+}
+.screen{position:absolute;top:var(--sb);left:0;right:0;bottom:0;display:flex;flex-direction:column;background:var(--cream);transform:translateX(100%);transition:transform .34s cubic-bezier(.2,.8,.2,1)}
+.screen.in{transform:none}.screen.behind{transform:translateX(-25%)}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 16px 28px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.press{transition:transform .12s ease}.press:active{transform:scale(.97)}
+.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 1px 0 rgba(28,58,64,.04)}
+.tile{flex:0 0 48px;width:48px;height:48px;border-radius:12px;display:grid;place-items:center}
+.tile svg{width:28px;height:28px}
+.num{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:14px;font-weight:700;font-size:17px}
+.btn.primary,.pill.rust{background:var(--rust);color:#fff}
+.btn.secondary{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:12px;font-weight:700;font-size:15px}
+.pill.mustard{background:var(--mustard);color:var(--ink)}
+
+/* Home */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px}
+.greet{display:flex;align-items:center;gap:10px}
+.greet small{display:block;font-size:13px;color:var(--ink2)}.greet b{font-size:18px}
+.mascot-av{position:relative;flex:0 0 46px;width:46px;height:46px;border-radius:50%;background:var(--mustard);border:2px solid var(--ink);overflow:hidden}
+.mascot-av img{position:absolute;width:92px;height:92px;max-width:none;left:-30px;top:-14px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;display:grid;place-items:center}
+.home-h{font-size:38px;line-height:1.02;margin:6px 0 8px}
+.lede{margin:0 0 16px;font-size:15px;line-height:1.45;color:var(--ink2)}
+.hero{display:block;width:100%;text-align:left;padding:16px}
+.hero .row{display:flex;align-items:center;gap:12px;margin:10px 0 14px}
+.hero .row b{display:block;font-size:17px}.hero .row span span{display:block;font-size:13.5px;color:var(--ink2);margin-top:2px}
+.section-t{display:flex;justify-content:space-between;align-items:baseline;margin:24px 2px 10px}
+.section-t b{font-size:17px}.section-t span{font-size:13px;color:var(--ink2)}
+.strings{padding:12px;display:flex;gap:8px}
+.strbtn{flex:1;height:66px;border-radius:12px;background:var(--cream);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background .15s,transform .12s}
+.strbtn b{font-size:21px}.strbtn small{font-size:11px;color:var(--ink2)}
+.strbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}.strbtn.on small{color:var(--sky)}
+.path{display:flex;flex-direction:column;gap:10px}
+.chap{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px}
+.chap small{display:block;font-size:12px;color:var(--ink2);font-weight:600}
+.chap b{display:block;font-size:16px;margin-top:1px}.chap .sub{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
+.chap .chev{margin-left:auto;color:var(--ink);font-size:22px;font-weight:600}
+.scene{position:relative;margin-top:20px;border-radius:18px;overflow:hidden;height:190px}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.scene img{position:absolute;left:6px;bottom:4px;width:150px;height:150px;object-fit:contain}
+.bubble{position:absolute;right:14px;top:18px;width:170px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.35}
+.bubble:after{content:"";position:absolute;left:-8px;top:26px;border:8px solid transparent;border-right-color:var(--card);border-left:0}
+
+/* Chapter screens */
+.nav{display:flex;align-items:center;gap:10px;padding:6px 12px 0}
+.back{width:40px;height:40px;display:grid;place-items:center;color:var(--ink)}
+.nav-label{flex:1;text-align:center;font-size:13px;font-weight:700;color:var(--ink)}
+.icon-btn{width:34px;height:34px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);display:grid;place-items:center;flex:0 0 auto;font-weight:800;font-size:14px}
+.page-h{font-size:28px;line-height:1.05;margin:4px 16px 10px}
+.stage{padding:0 12px 10px;border-bottom:1.5px solid var(--line)}
+.boardwrap{background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.boardwrap::-webkit-scrollbar{display:none}
+.boardwrap svg{display:block}
+.hit{fill:transparent;cursor:pointer}
+.mk{animation:pop .32s cubic-bezier(.3,1.6,.5,1) both}
+.mk.pulse circle{animation:pulse .5s ease}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pulse{0%{stroke-width:0}40%{stroke-width:10;stroke-opacity:.35}100%{stroke-width:0}}
+.ring{animation:ring .5s ease-out forwards;fill:none;stroke:#fff;stroke-width:3}
+@keyframes ring{from{r:10;opacity:.95}to{r:30;opacity:0}}
+.caption{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--ink2);min-height:22px}
+.caption b{color:var(--rust);font-size:14px}
+
+.piano{position:relative;height:92px;margin-top:10px;display:flex;border-radius:12px;overflow:hidden;border:1.5px solid var(--ink);background:#FFFDF8}
+.wk{flex:1;background:#FFFDF8;border-right:1px solid #D9CFBC;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:12px;font-weight:700;color:var(--ink2);transition:background .12s}
+.wk:last-child{border-right:0}
+.bk{position:absolute;top:0;height:58%;background:var(--ink);border-radius:0 0 6px 6px;color:#F6EEDF;font-size:9px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;line-height:1.1;text-align:center;transition:background .12s}
+.wk.on,.bk.on{background:var(--rust);color:#fff}
+
+.pager{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -16px 0;padding:2px 16px;scroll-padding:0 16px;scrollbar-width:none}
+.pager::-webkit-scrollbar{display:none}
+.idea{flex:0 0 84%;scroll-snap-align:start;padding:16px;display:flex;flex-direction:column;gap:8px;min-height:180px}
+.idea .head{display:flex;align-items:center;gap:10px}
+.idea b{font-size:17px;line-height:1.25}
+.idea p{margin:0;font-size:14.5px;line-height:1.45;color:#34494D}
+.idea .pill{margin-top:auto;align-self:flex-start}
+.dots{display:flex;justify-content:center;gap:0;margin-top:4px}
+.dots button{padding:10px 3px;display:flex}
+.pager,.notes,.chain,.picks,.boardwrap{user-select:none;-webkit-user-select:none;cursor:grab}
+.dragging{cursor:grabbing;scroll-snap-type:none!important;scroll-behavior:auto}
+.dots i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:width .2s,background .2s}
+.dots i.on{width:20px;background:var(--ink)}
+.row-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:15px 16px;margin-top:12px;font-weight:700;text-align:left}
+.next{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:12px;text-align:left}
+.next small{display:block;font-size:12px;font-weight:700;color:var(--ink2)}
+.next b{font-size:16px}
+.draft{margin-top:16px;font-size:12px;color:var(--ink2);text-align:center}
+
+.seg{display:flex;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;height:34px;border-radius:9px;font-weight:700;font-size:14px;color:var(--ink);transition:background .15s}
+.seg button.on{background:var(--navy);color:#fff}
+.toolbar{display:flex;gap:10px;align-items:center;margin-top:10px}
+.toolbar .seg{flex:1}
+.toggle{height:42px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+.toggle.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.dock{border-top:1.5px solid var(--line);background:var(--cream);padding:10px 0 calc(18px + env(safe-area-inset-bottom))}
+.dock .lbl{padding:0 16px 8px;font-size:13px;color:var(--ink2);display:flex;justify-content:space-between}
+.notes{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+.notes::-webkit-scrollbar{display:none}
+.nb{flex:0 0 56px;height:56px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-weight:800;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;transition:background .15s,transform .12s}
+.nb small{font-size:12px;font-weight:700}
+.nb.acc{font-size:15px}
+.nb.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.bigcount{display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px 16px}
+.bigcount .n{width:52px;height:52px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:24px;display:grid;place-items:center;flex:0 0 auto}
+.bigcount p{margin:0;font-size:15px;line-height:1.4}
+
+.cta{padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:var(--cream)}
+.cta .pill{width:100%;justify-content:center;height:52px;border-radius:14px;font-size:17px}
+.chain{position:relative;display:flex;align-items:center;overflow-x:auto;gap:0;margin:12px -16px 0;padding:8px 16px;scrollbar-width:none}
+.chain::-webkit-scrollbar{display:none}
+.deg{flex:0 0 44px;height:44px;border-radius:50%;background:var(--forest);color:#fff;font-weight:800;font-size:17px;display:grid;place-items:center;transition:transform .15s,box-shadow .15s}
+.deg.root{background:var(--rust)}
+.deg.on{transform:scale(1.12);box-shadow:0 0 0 3px var(--cream),0 0 0 5.5px var(--ink)}
+.step{flex:0 0 auto;margin:0 4px;padding:3px 7px;border-radius:8px;font-size:12px;font-weight:800}
+.step.W{background:var(--mustard)}.step.H{background:var(--sky)}
+.step.on{outline:2px solid var(--ink)}
+.legend{display:flex;gap:14px;margin-top:8px;font-size:13px;color:var(--ink2)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+
+.roots{display:flex;gap:8px;margin-top:4px}
+.rootbtn{flex:1;height:50px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:800;font-size:20px;transition:background .15s,transform .12s}
+.rootbtn.on{background:var(--rust);border-color:var(--rust);color:#fff}
+.rootlbl span:first-child{flex:3}.rootlbl span:last-child{flex:4;padding-left:14px}
+.rootlbl{display:flex;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin:14px 2px 6px}
+.scalestrip{display:flex;gap:5px;margin-top:14px}
+.sc{flex:1;border-radius:12px;padding:8px 0;text-align:center;background:var(--card);border:1.5px solid var(--line);color:#9A9585;transition:all .2s}
+.sc b{display:block;font-size:17px}.sc small{font-size:11px;font-weight:700}
+.sc.d1{background:var(--rust);border-color:var(--rust);color:#fff}
+.sc.d3{background:var(--mustard);border-color:var(--mustard);color:var(--ink)}
+.sc.d5{background:var(--forest);border-color:var(--forest);color:#fff}
+.pickhead{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 6px;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.toggle.sm{height:30px;padding:0 10px;font-size:12.5px;letter-spacing:0;text-transform:none;border-radius:9px}
+.picks{display:flex;gap:8px;overflow-x:auto;margin:0 -12px;padding:0 12px 2px;scrollbar-width:none}
+.picks::-webkit-scrollbar{display:none}
+.pick{flex:0 0 auto;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);text-align:left;transition:background .15s}
+.pick b{display:block;font-size:14px;white-space:nowrap}.pick span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2);margin-top:2px;white-space:nowrap}
+.pick i{width:10px;height:10px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 1.5px #fff}
+.pick.on{border-color:var(--navy);background:var(--navy);color:#fff}.pick.on span{color:var(--sky)}
+.sectlbl{margin:18px 2px 0;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.sc{position:relative}.sc em{position:absolute;top:-9px;right:-5px;background:var(--ink);color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:8px;padding:1px 5px}
+.shapebtn{flex:1;min-width:0;padding:10px 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);text-align:left;transition:background .15s}
+.shapebtn b{display:block;font-size:14px}.shapebtn span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2);margin-top:3px}
+.shapebtn i{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.shapebtn.on{border-color:var(--navy);background:var(--navy);color:#fff}.shapebtn.on span{color:var(--sky)}
+.why{margin-top:12px;padding:16px}
+.why>b{font-size:17px}.why p{margin:8px 0 0;font-size:15px;line-height:1.45}.why .muted{color:var(--ink2);font-size:14px}
+
+/* Scale recipe bar */
+.recipe{position:relative;height:66px;margin-top:12px}
+.rtrack,.rfill{position:absolute;left:14px;top:43px;height:3px;border-radius:2px}
+.rtrack{right:14px;background:#D8CDB6}.rfill{background:var(--forest);transition:width .3s}
+.rbr{position:absolute;top:12px;height:12px;border:2px solid #CFC5B0;border-bottom:0;border-radius:5px 5px 0 0;transition:border-color .2s}
+.rbr span{position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:-11px;min-width:20px;height:18px;padding:0 4px;border-radius:6px;font-size:11px;font-weight:800;display:grid;place-items:center}
+.rbr span.W{background:var(--mustard);color:var(--ink)}.rbr span.H{background:var(--sky);color:var(--ink)}
+.rbr.todo{opacity:.45}
+.rbr.done{border-color:var(--forest)}
+.rbr.now{border-color:var(--ink)}.rbr.now span{background:var(--ink);color:#fff;box-shadow:0 0 0 3px var(--cream);animation:tgt 1.1s ease-in-out infinite}
+.rn{position:absolute;top:32px;width:25px;height:25px;margin-left:-12.5px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:11px;color:#fff;background:var(--forest);box-shadow:0 0 0 2px var(--cream);transition:background .2s}
+.rn.root{background:var(--rust)}
+.rn.todo{background:var(--card);color:#B0A895;border:1.5px dashed #CFC5B0;box-shadow:0 0 0 2px var(--cream)}
+.rn.rnext{border:2px solid var(--ink);color:var(--ink)}
+/* Caption under the fretboard */
+.bcap{margin:6px 4px 0;font-size:13.5px;color:var(--ink2);text-align:center}
+.bcap b{color:var(--ink)}
+.notes.inline{margin:0 -14px;padding:0 14px 2px}
+.xtag{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--mustard);color:var(--ink);font-size:11px;font-weight:800;letter-spacing:.04em}
+#xbody .boardwrap{margin-bottom:0}#xbody .roots{margin-bottom:4px}
+.rbr.still span{animation:none}
+button.rn{border:0;padding:0;cursor:pointer}.rn.rcur{transform:scale(1.2);box-shadow:0 0 0 2px var(--cream),0 0 0 4px var(--ink);z-index:1}
+/* Chord builder */
+.mychord{display:flex;align-items:stretch;gap:6px;margin-top:10px}
+.mc-l{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);text-align:center}
+.slot{flex:1;min-width:0;border-radius:12px;padding:6px 4px;text-align:center;font-weight:800;font-size:17px;background:var(--card);border:1.5px solid var(--line)}
+.slot small{display:block;font-size:10.5px;font-weight:700;opacity:.8;margin-bottom:1px}
+.slot em{font-style:normal;font-size:12px;opacity:.85}
+.slot.empty{color:#B0A895;border-style:dashed}.mc-note{margin:5px 0 0 22px;font-size:12.5px;color:var(--ink2)}
+.slot .opt{display:block;font-size:11px;font-weight:700;margin-top:3px}.slot.off{background:#EDE6D8;color:#8A8577;text-decoration:line-through}
+.toolkit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding:10px;border-radius:14px;background:var(--sky)}
+.tk-l{width:100%;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.tk{font-size:12.5px;font-weight:600;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.65)}
+.tk-c i{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;font-style:normal;font-size:10.5px;font-weight:800;margin:0 3px 0 2px}
+.strum{margin-top:10px;height:44px;font-size:15px}.strum[disabled]{opacity:.45}
+.scalestrip.pick .sc{cursor:pointer;color:var(--ink)}.scalestrip.pick .sc.d1,.scalestrip.pick .sc.d5{color:#fff}
+/* On your banjo */
+.onbanjo{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--ink);color:#F6EEDF;animation:enr .35s cubic-bezier(.2,.8,.2,1)}
+.onbanjo small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mustard)}
+.onbanjo p{margin:3px 0 0;font-size:14.5px;line-height:1.4}
+.bicon{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--mustard);color:var(--ink)}
+.hearbtn{flex:0 0 auto;height:36px;padding:0 12px;border-radius:10px;background:#F6EEDF;color:var(--ink);font-weight:700;font-size:13.5px}
+.keepclose{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;border-radius:14px;background:var(--sky)}
+.keepclose p{margin:0;font-size:14px;line-height:1.4;font-weight:600}
+/* Tuning */
+.tune{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;margin-top:14px}
+.tune b{display:block;font-size:16px}.tune .sub{display:block;font-size:13px;color:var(--ink2);margin-top:2px}.tune .chev{margin-left:auto;font-size:22px;font-weight:600}
+.tunehead{display:flex;align-items:center;gap:12px;margin-bottom:10px}.tunehead h3{margin:0}
+.tunestr{padding:0;margin:4px 0 14px}
+.sheet .muted{color:var(--ink2);font-size:14px}
+.eartip{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--sage)}.eartip b{display:block;font-size:15px}.eartip span{display:block;font-size:14px;line-height:1.4;margin-top:3px}
+/* Home goal */
+.goal{display:flex;align-items:center;gap:12px;padding:12px;border:1.5px dashed var(--ink);border-radius:16px}
+.goal .flag{width:48px;height:48px;border-radius:12px;background:var(--ink);color:var(--mustard);display:grid;place-items:center}
+.goal small{display:block;font-size:12px;color:var(--ink2);font-weight:600}.goal b{font-size:15px}
+/* Guided lessons */
+.lhead{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.nav-label.sm{font-size:12px;color:var(--ink2)}
+.segs{display:flex;gap:4px;width:100%;max-width:220px}
+.segs button{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.segs button.past{background:var(--forest)}.segs button.now{background:var(--navy)}
+.lesson{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 14px 16px;scrollbar-width:none}
+.lesson::-webkit-scrollbar{display:none}
+.enter-r{animation:enr .3s cubic-bezier(.2,.8,.2,1)}.enter-l{animation:enl .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes enr{from{transform:translateX(28px);opacity:0}}@keyframes enl{from{transform:translateX(-28px);opacity:0}}
+.steplbl{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--rust);margin:6px 2px 4px}
+.step-h{font-size:27px;line-height:1.08;margin:0 2px 6px}.step-h.big{font-size:34px;margin-top:8px}
+.stepwhy{margin:0 2px 12px;font-size:15px;line-height:1.45;color:#34494D}
+.lesson .boardwrap{margin-bottom:0}
+.coach{display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);transition:background .2s,border-color .2s}
+.coach p{margin:0;flex:1;font-size:15px;line-height:1.4;font-weight:600}
+.coach .cicon{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff}
+.coach.try .cicon{background:var(--mustard);color:var(--ink)}
+.coach.good{background:#E3EDE0;border-color:#BFD3BA}.coach.good .cicon{background:var(--forest);animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.hintbtn{flex:0 0 auto;height:34px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--cream);font-weight:700;font-size:13.5px}
+.tgt{transform-box:fill-box;transform-origin:center;animation:tgt 1.1s ease-in-out infinite}
+@keyframes tgt{0%,100%{transform:scale(.9);opacity:.75}50%{transform:scale(1.12);opacity:1}}
+.lessonbar{display:flex;gap:10px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));border-top:1.5px solid var(--line);background:var(--cream)}
+.lessonbar .secondary{flex:0 0 38%}
+.btn.soft{background:var(--card);color:var(--rust);border:1.5px solid var(--rust)}
+.btn.ready{animation:ready .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ready{0%{transform:scale(.94)}100%{transform:scale(1)}}
+.outcomes{padding:6px 14px}.outcomes div{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:15px;font-weight:600}
+.outcomes div+div{border-top:1px solid var(--line)}
+.ok{width:24px;height:24px;border-radius:50%;background:var(--forest);color:#fff;display:grid;place-items:center;flex:0 0 auto}.ok svg{width:14px;height:14px}
+.steplist{display:flex;flex-direction:column;gap:8px}
+.steplist button{display:flex;align-items:center;gap:12px;padding:12px;text-align:left;font-size:15.5px}
+.steplist .chev{margin-left:auto;font-size:20px;font-weight:600}
+.recap-top{position:relative;height:120px;margin:4px 0 6px}
+.recap-top img{position:absolute;left:0;top:0;width:120px;height:120px;object-fit:contain}
+.bubble.static{left:130px;right:auto;top:26px;width:auto;max-width:200px}
+.recap{display:flex;flex-direction:column;gap:8px}
+.recap .card{display:flex;gap:12px;align-items:flex-start;padding:14px}
+.recap b{display:block;font-size:16px}.recap .card>span:last-child span{display:block;font-size:14px;color:#34494D;margin-top:3px;line-height:1.4}
+.next small{display:block;font-weight:500;line-height:1.35;margin-top:2px}
+.rowsub{display:block;font-size:13px;font-weight:500;color:var(--ink2);margin-top:2px}
+.chain.mini{margin:10px -14px 0;padding:4px 14px}.chain.mini .deg{flex:0 0 34px;height:34px;font-size:13px}.chain.mini .deg.todo{background:var(--card);color:#B0A895;border:1.5px dashed #CFC5B0}
+.chain.mini .step{margin:0 2px;padding:2px 5px;font-size:11px}
+.playbtn{margin-top:10px}
+#extra .scalestrip{margin-top:10px}
+/* Sheet + toast */
+.scrim{position:absolute;inset:0;background:rgba(28,58,64,.35);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:var(--card);border-radius:26px 26px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);max-height:80%;overflow:auto}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font-size:20px;margin:0 0 8px}
+.sheet p{font-size:15px;line-height:1.5;margin:0 0 12px}
+.sheet .list button{display:block;width:100%;text-align:left;padding:15px 0;border-top:1px solid var(--line);font-weight:600;font-size:16px}
+.toast{position:absolute;left:50%;bottom:110px;z-index:30;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#F6EEDF;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;transition:all .25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ---------- Pitch model (mirrors apps/mobile/src/pitch-model.ts) ----------
+const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FLAT={'C#':'Db','D#':'Eb','F#':'Gb','G#':'Ab','A#':'Bb'};
+const TUNING={1:{midi:62,start:0},2:{midi:59,start:0},3:{midi:55,start:0},4:{midi:50,start:0},5:{midi:67,start:5}};
+const pitch=(s,f)=>{const t=TUNING[s];if(f<t.start)return null;const m=t.midi+f-t.start;return{midi:m,name:NAMES[m%12],oct:Math.floor(m/12)-1}};
+const sharp=n=>n.replace('#','♯');
+const flat=n=>FLAT[n]?FLAT[n][0]+'♭':n;
+const alias=n=>n.includes('#')?`${sharp(n)}/${flat(n)}`:n;
+const MAJOR={G:['G','A','B','C','D','E','F#'],C:['C','D','E','F','G','A','B'],D:['D','E','F#','G','A','B','C#'],A:['A','B','C#','D','E','F#','G#'],B:['B','C#','D#','E','F#','G#','A#'],E:['E','F#','G#','A','B','C#','D#'],F:['F','G','A','A#','C','D','E']};
+const spell=(root,n)=>root==='F'&&n==='A#'?'B♭':sharp(n);
+const STEPS=[2,2,1,2,2,2,1];
+const MAX_FRET=22,NECK_L=1150; // scrolling boards: open–22
+const SCALE_FRETS=STEPS.reduce((a,s)=>[...a,a[a.length-1]+s],[0]); // string 3: 0 2 4 5 7 9 11 12
+
+// ---------- Audio (user-owned banjo recordings; separate piano samples) ----------
+const cache={};
+// Banjo has bundled pitches through C6. Piano retains its octave fallback above D5.
+const AUDIO_V='2026-10-29'; // bump when sample files change so browsers refetch them
+// Sample file for a pitch. Piano samples stop at D5, so higher piano notes use the octave below at double speed.
+function sampleFor(kind,midi){const up=kind==='piano'&&midi>74,src=up?midi-12:midi,n=NAMES[src%12];return {url:`/apps/mobile/assets/audio/${kind}/${FLAT[n]||n}${Math.floor(src/12)-1}.mp3?v=${AUDIO_V}`,rate:up?2:1};}
+// Strums use Web Audio so every string starts exactly on time and rings over the others.
+let actx=null;const buffers={};
+function audioCtx(){if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}
+function loadSample(url){return buffers[url]||(buffers[url]=fetch(url).then(r=>r.arrayBuffer()).then(b=>audioCtx().decodeAudioData(b)));}
+const STRUM_GAP=45; // ms between strings in a strum
+async function strumNotes(midis,gap=STRUM_GAP,kind='banjo'){const ctx=audioCtx(),items=midis.map(m=>sampleFor(kind,m)),bufs=await Promise.all(items.map(i=>loadSample(i.url)));
+  const master=ctx.createGain();master.gain.value=.6;const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
+  const t0=ctx.currentTime+.03;bufs.forEach((b,i)=>{const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=b;src.playbackRate.value=items[i].rate;
+    g.gain.value=1-i*.05;src.connect(g);g.connect(master);src.start(t0+i*gap/1000);});
+  return t0;}
+function play(kind,midi){const {url,rate}=sampleFor(kind,midi),up=rate!==1;
+  const base=cache[url]||(cache[url]=new Audio(url));const a=base.paused?base:base.cloneNode();
+  a.preservesPitch=a.webkitPreservesPitch=a.mozPreservesPitch=false;a.playbackRate=up?2:1;a.currentTime=0;a.play().catch(()=>{});
+  if(navigator.vibrate&&navigator.userActivation?.hasBeenActive)navigator.vibrate(6);}
+// Pause between notes whenever the app plays a sequence for the student (Hear it, Play the scale, etc.).
+// Long enough to hear and take in each note. Chords strummed together keep their quick strum.
+const NOTE_GAP=800,TUNE_GAP=1200;
+let seqToken=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ---------- State ----------
+const CH=[
+  {id:'fundamentals',title:'Fretboard Fundamentals',sub:'What the frets on your banjo do',bg:'var(--forest)',icon:'keys'},
+  {id:'notes',title:'Find Your Notes',sub:'Name any note on any string',bg:'var(--navy)',icon:'pin'},
+  {id:'scales',title:'Understanding Scales',sub:'How notes fit together',bg:'var(--mustard)',icon:'steps'},
+  {id:'chords',title:'Building Chords',sub:'Build any chord, anywhere',bg:'var(--rust)',icon:'triad'},
+];
+const S={last:'fundamentals',fund:{step:0,p:0,s:1,f:0,msg:null,hint:false},fyn:{step:0,p:0},scl:{step:0,p:0},chd:{step:0,p:0},notes:{note:'A',reveal:true,tap:null},scales:{root:'G',cur:-1,labels:'num',tap:null},chords:{root:'G',labels:'num',tap:null,view:'all',shape:0}};
+
+// ---------- Icons ----------
+const ICON={
+  keys:'<svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#F7F1E5" stroke-width="2.4"><rect x="4" y="6" width="26" height="22" rx="3"/><path d="M12.5 6v22M21.5 6v22"/><rect x="9.5" y="6" width="6" height="12" fill="#F7F1E5"/><rect x="18.5" y="6" width="6" height="12" fill="#F7F1E5"/></svg>',
+  pin:'<svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#F7F1E5" stroke-width="2.4"><path d="M3 9h28M3 17h28M3 25h28" opacity=".55"/><circle cx="21" cy="17" r="5.5" fill="#F7F1E5"/><circle cx="10" cy="9" r="3.5" fill="#F7F1E5"/></svg>',
+  steps:'<svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#F7F1E5" stroke-width="2.6" stroke-linejoin="round"><path d="M4 29h7v-6h6v-6h6v-6h7V5"/></svg>',
+  triad:'<svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#F7F1E5" stroke-width="2.4"><path d="M17 7 7 26h20z" opacity=".6"/><circle cx="17" cy="7" r="4.5" fill="#F7F1E5"/><circle cx="7" cy="26" r="4.5" fill="#F7F1E5"/><circle cx="27" cy="26" r="4.5" fill="#F7F1E5"/></svg>',
+  back:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4 6.5 10l6 6"/></svg>',
+  banjo:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8.5" cy="15.5" r="6"/><circle cx="8.5" cy="15.5" r="1.8" fill="currentColor"/><path d="M12.8 11.2 20.5 3.5"/><path d="M18.5 2l3.5 3.5" stroke-width="2.6"/></svg>',
+  fork:'<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#1C3A40" stroke-width="2.6" stroke-linecap="round"><path d="M10 3v9a4 4 0 0 0 8 0V3"/><path d="M14 16v9"/><path d="M5 7.5c-1.3 1.8-1.3 4.2 0 6M23 7.5c1.3 1.8 1.3 4.2 0 6" stroke-width="2"/></svg>',
+  flag:'<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V3"/><path d="M5 4h11l-2.5 4L16 12H5" fill="currentColor"/></svg>',
+  check:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 7.5 13 14 5.5"/></svg>',
+  tap:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="3" fill="currentColor"/></svg>',
+  play:'<svg width="18" height="18" viewBox="0 0 18 18"><path d="M5 3.5v11l9-5.5z" fill="currentColor"/></svg>',
+};
+
+// ---------- Fretboard (SVG) ----------
+function board(o){
+  let {from,to,marks=[],hl=null,mute5=false,L}=o;const gap=31,top=36;
+  const open=from===0?38:0,nut=open+10,base=from===0?0:from-1;
+  const g=f=>1-Math.pow(2,-f/12),wx=f=>nut+L*(g(f)-g(base))/(g(to)-g(base)),W=wx(to)+14,y=s=>top+(s-1)*gap,H=y(5)+24;
+  const mx=(s,f)=>f===0?open/2+3:(s===5&&f===5?wx(5):(wx(f-1)+wx(f))/2);
+  let h=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="-apple-system,system-ui,sans-serif">`;
+  const nx=from===0?nut:0;h+=`<rect x="${nx}" y="${top-14}" width="${wx(to)+8-nx}" height="${y(5)+26-top}" rx="4" fill="var(--wood)" stroke="var(--woodline)" stroke-width="1.5"/>`;
+  if(hl)h+=`<rect x="0" y="${y(hl)-gap/2}" width="${W}" height="${gap}" fill="#FFF4DC" opacity=".45"/>`;
+  for(const f of [3,5,7,10,15,17,19,22])if(f>=Math.max(from,1)&&f<=to)h+=`<circle cx="${(wx(f-1)+wx(f))/2}" cy="${(y(2)+y(3))/2}" r="4.5" fill="#F5E8CC"/>`;
+  if(to>=12&&from<=12)for(const yy of[(y(1)+y(2))/2,(y(3)+y(4))/2])h+=`<circle cx="${(wx(11)+wx(12))/2}" cy="${yy}" r="4.5" fill="#F5E8CC"/>`;
+  for(let f=base;f<=to;f++)h+=`<line x1="${wx(f)}" x2="${wx(f)}" y1="${top-14}" y2="${y(5)+12}" stroke="${f===0?'var(--ink)':'var(--fret)'}" stroke-width="${f===0?6:2.4}"/>`;
+  if(from===0)h+=`<text x="${open/2+3}" y="${top-20}" font-size="11" text-anchor="middle" fill="var(--ink2)">open</text>`;
+  for(let f=Math.max(from,1);f<=to;f++)h+=`<text x="${(wx(f-1)+wx(f))/2}" y="${top-20}" font-size="11" font-weight="600" text-anchor="middle" fill="var(--ink2)">${f}</text>`;
+  for(let s=1;s<=4;s++)h+=`<line x1="4" x2="${W-6}" y1="${y(s)}" y2="${y(s)}" stroke="#2A2622" stroke-width="${hl===s?2.8:1.6}"/>`;
+  if(to>=5){const x5=from<=5?wx(5):4;
+    h+=`<line x1="${x5}" x2="${W-6}" y1="${y(5)}" y2="${y(5)}" stroke="#2A2622" stroke-width="1.4" ${mute5?'stroke-dasharray="3 5" opacity=".55"':''}/>`;
+    if(from<=5)h+=`<rect x="${x5-4}" y="${y(5)-8}" width="8" height="16" rx="3" fill="var(--ink)"/>`;}
+  // tap targets
+  for(let s=1;s<=5;s++)for(let f=from;f<=to;f++){if(s===5&&f<=5)continue;const x=f===0?0:wx(f-1);const w=f===0?nut:wx(f)-wx(f-1);
+    h+=`<rect class="hit" data-s="${s}" data-f="${f}" x="${x}" y="${y(s)-gap/2}" width="${w}" height="${gap}"/>`;}
+  if(from<=5&&to>=5)h+=`<rect class="hit" data-s="5" data-f="5" x="${wx(5)-13}" y="${y(5)-gap/2}" width="26" height="${gap}"/>`;
+  marks.filter(m=>m.target).forEach(m=>{h+=`<circle class="tgt" cx="${mx(m.s,m.f)}" cy="${y(m.s)}" r="15" fill="rgba(255,255,255,.4)" stroke="var(--rust)" stroke-width="2.5" stroke-dasharray="4 3" pointer-events="none"/>`;});
+  marks=marks.filter(m=>!m.target);
+  marks.forEach((m,i)=>{if(m.ghost){h+=`<circle cx="${mx(m.s,m.f)}" cy="${y(m.s)}" r="5.5" fill="${m.fill}" opacity=".55" pointer-events="none"/>`;return;}const x=mx(m.s,m.f),yy=y(m.s),fw=m.f>0&&!(m.s===5&&m.f===5)?wx(m.f)-wx(m.f-1):99,r=Math.min(m.r||13,(fw-3)/2),fs=Math.min((m.label||'').length>2?10:13,r);
+    if(m.dbl)h+=`<circle cx="${x}" cy="${yy}" r="${r+5}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+    if(m.ring)h+=`<circle class="ring" cx="${x}" cy="${yy}" r="10"/>`;
+    h+=`<g class="mk${m.pulse?' pulse':''}" style="animation-delay:${m.delay??i*45}ms;transform-origin:${x}px ${yy}px;pointer-events:none"><circle cx="${x}" cy="${yy}" r="${r+2}" fill="#fff"/><circle cx="${x}" cy="${yy}" r="${r}" fill="${m.fill}" stroke="${m.fill}" stroke-width="0"/><text x="${x}" y="${yy+fs*.35}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="${m.text||'#fff'}">${m.label||''}</text></g>`;});
+  return h+'</svg>';
+}
+const avail=()=>document.getElementById('app').clientWidth-24-4;
+function scrollToFret(wrap,f,force){if(!wrap)return;const lo=wrap.querySelector(`[data-s="1"][data-f="${Math.floor(f)}"]`),hi=wrap.querySelector(`[data-s="1"][data-f="${Math.ceil(f)}"]`);if(!lo||!hi)return;
+  const cx=r=>+r.getAttribute('x')+r.getAttribute('width')/2,x=(cx(lo)+cx(hi))/2;const vis=x>wrap.scrollLeft+30&&x<wrap.scrollLeft+wrap.clientWidth-30;
+  if(force||!vis)wrap.scrollTo({left:x-wrap.clientWidth/2,behavior:'smooth'});}
+
+// Scroll so fret f sits near the left edge (with room to see it), e.g. the root of a scale that climbs to the right
+function scrollFretToLeft(wrap,f,pad=46){const r=wrap?.querySelector(`[data-s="3"][data-f="${f}"]`);if(!r)return;const x=+r.getAttribute('x')+r.getAttribute('width')/2;wrap.scrollTo({left:Math.max(0,x-pad),behavior:'smooth'});}
+function piano(openMidi,sel){
+  const keys=[...Array(13)].map((_,i)=>openMidi+i),blk=m=>NAMES[m%12].includes('#'),whites=keys.filter(m=>!blk(m)),wc=whites.length;
+  let h='<div class="piano">';
+  whites.forEach(m=>h+=`<button class="wk${m===sel?' on':''}" data-k="${m}" aria-label="${NAMES[m%12]}">${NAMES[m%12]}</button>`);
+  keys.filter(blk).forEach(m=>{const before=whites.filter(w=>w<m).length;h+=`<button class="bk${m===sel?' on':''}" data-k="${m}" style="left:${(before-.31)/wc*100}%;width:${.62/wc*100}%" aria-label="${alias(NAMES[m%12])}">${sharp(NAMES[m%12])}<br>${flat(NAMES[m%12])}</button>`});
+  return h+'</div>';
+}
+
+// ---------- Screens ----------
+const $=(sel,root=document)=>root.querySelector(sel);
+let stack=[];
+function push(id){S.last=CH.some(c=>c.id===id)?id:S.last;const el=document.createElement('section');el.className='screen';el.dataset.id=id;el.innerHTML=SCREENS[id].render();
+  document.getElementById('app').appendChild(el);const prev=stack[stack.length-1];stack.push(el);SCREENS[id].mount?.(el);
+  void el.offsetWidth;el.classList.add('in');prev?.classList.add('behind');}
+function pop(){if(stack.length<2)return;seqToken++;const el=stack.pop(),prev=stack[stack.length-1];el.classList.remove('in');prev.classList.remove('behind');
+  if(prev.dataset.id==='home')prev.querySelector('#hero').outerHTML=hero();setTimeout(()=>el.remove(),360);}
+const cur=()=>stack[stack.length-1];
+function sheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('on');$('#scrim').classList.add('on');}
+function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');}
+let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1800);}
+
+const nav=(id,label)=>{const i=CH.findIndex(c=>c.id===id);return `<header class="nav"><button class="back press" data-act="back" aria-label="Back">${ICON.back}</button><span class="nav-label">${label||`Chapter ${i+1} of ${CH.length}`}</span><button class="icon-btn press" data-act="info" data-info="${id}" aria-label="About this page">?</button></header><h1 class="display page-h">${CH[i].title}</h1>`;};
+const NUMC=['var(--forest)','var(--mustard)','var(--navy)','var(--rust)'];
+function ideas(list){return `<div class="pager" data-pager>${list.map((i,k)=>`<div class="idea card"><div class="head"><span class="num" style="background:${NUMC[k%4]}">${k+1}</span><b>${i.t}</b></div><p>${i.p}</p>${i.demo?`<button class="pill rust press" data-demo="${i.demo}">${ICON.play}${i.cta||'Show me'}</button>`:''}</div>`).join('')}</div><div class="dots">${list.map((_,i)=>`<button data-dot="${i}" aria-label="Tip ${i+1}"><i class="${i?'':'on'}"></i></button>`).join('')}</div>`;}
+function upNext(id){const i=CH.findIndex(c=>c.id===id),n=CH[i+1];if(!n)return `<div class="draft">You've seen every chapter. Revisit any of them, any time.</div>`;
+  return `<button class="next card press" data-go="${n.id}"><span class="tile" style="background:${n.bg}">${ICON[n.icon]}</span><span><small>Up next</small><b>${n.title}</b></span><span style="margin-left:auto;font-size:22px;font-weight:600">›</span></button>`;}
+const DRAFT='<div class="draft">Draft lesson content · pending musical review</div>';
+function hero(){const c=CH.find(c=>c.id===S.last),L=LESSONS[c.id],st=L&&S[L.state].step,inLesson=L&&st>0&&st<=L.steps.length,sub=inLesson?`Step ${st} of ${L.steps.length} · ${L.steps[st-1].t}`:c.sub;
+  return `<button id="hero" class="hero card press" data-go="${c.id}"><div class="eyebrow">Jump back in</div><div class="row"><span class="tile" style="background:${c.bg}">${ICON[c.icon]}</span><span><b>${c.title}</b><span>${sub}</span></span></div><span class="btn primary">${!L||inLesson?'Continue':'Start'}</span></button>`;}
+
+
+// ---------- Guided lessons: cover → steps → recap. Continue always works; nothing is graded or gated. ----------
+const ord=n=>['','1st','2nd','3rd','4th','5th'][n];
+const LESSONS={
+fundamentals:{state:'fund',chapter:'fundamentals',minutes:5,
+  why:'Before you can find chords, you need to know what the frets on your banjo actually do. This short lesson connects the banjo to something you may already know: piano keys.',
+  outcomes:['Name your four long strings','Know what moving up one fret does','Find a note by counting frets'],
+  recap:[['Four long strings','Low to high they play D, G, B, D. The short 5th string starts at fret 5.'],
+         ['One fret = one key','Each fret raises the note by exactly one piano key, black or white.'],
+         ['E–F and B–C','No black key sits between them, so they\'re just one fret apart.']],
+  bridge:'Next you\'ll use “one fret = one key” to find any note on any string.',
+  muted5:'That\'s the short 5th string. It starts at fret 5, so we\'ll leave it for later.',
+  steps:[
+  {t:'Meet your strings',head:'Meet your four long strings',banjo:{text:'Pluck your four long strings open, from the 4th to the 1st. Do they sound like D, G, B, D?',strum:true,replay:[[4,0],[3,0],[2,0],[1,0]]},piano:true,
+   why:'On screen, the top line is string 1, the thinnest. Plucking a string without pressing a fret is called playing it “open”. The piano shows each note you play.',
+   order:[4,3,2,1],
+   init(L){L.s=null;},
+   done(L){return L.p>=4},
+   marks(L){const m=this.order.slice(0,L.p).map(s=>({s,f:0,label:pitch(s,0).name,fill:'var(--navy)',delay:0}));if(!this.done(L))m.push({s:this.order[L.p],f:0,target:true});return m;},
+   coach(L){return this.done(L)?['good','Those are your long strings, low to high: D, G, B, D. On the piano, strings 4 and 1 are both D, an octave apart.']
+      :L.p===0?['todo','Tap the open 4th string: the bottom long line, right next to the dark nut.']:['todo',`${pitch(this.order[L.p-1],0).name}! Now the open ${ord(this.order[L.p])} string, one line up.`];},
+   tap(L,s,f){if(f===0&&s===this.order[L.p]){L.p++;return null;}
+      if(f===0)return `That's the open ${ord(s)} string (${pitch(s,0).name}). Try the ${ord(this.order[L.p])} string.`;
+      return `That's fret ${f}. For this step, tap right next to the nut, where it says “open”.`;}},
+  {t:'Strings and piano keys',head:'Each string starts on a piano key',banjo:{text:'Pluck your open 3rd string, then your open 2nd string. Hum each note right after you play it.',replay:[[3,0],[2,0]]},piano:true,
+   why:'The piano shows the same note as the string you tap. Same pitch, two instruments.',
+   targets:[[3,0],[2,0]],
+   init(L){L.s=1;L.f=0;},
+   done(L){return L.p>=2},
+   marks(L){const m=[];if(!this.done(L))m.push({s:this.targets[L.p][0],f:0,target:true});return m;},
+   coach(L){return this.done(L)?['good','B! Every string is just a starting key on the piano. Try tapping piano keys too.']
+      :L.p===0?['todo','Tap the open 3rd string and watch the piano.']:['todo','The piano jumped to G, the 3rd string\'s note. Now tap the open 2nd string.'];},
+   tap(L,s,f){const [ts,tf]=this.targets[L.p]||[];if(s===ts&&f===tf){L.p++;return null;}return this.done(L)?null:`That's ${alias(pitch(s,f).name)}. Look for the pulsing circle on the ${ord(ts)} string.`;}},
+  {t:'One fret, one key',head:'One fret = the next key',banjo:{text:'On your 1st string, press each fret from 1 to 5 and pluck. Each note should step up evenly.',replay:[[1,0],[1,1],[1,2],[1,3],[1,4],[1,5]]},piano:true,
+   why:'Pressing a fret shortens the string, so the note gets higher: exactly one piano key per fret.',
+   init(L){L.s=1;L.f=0;},
+   done(L){return L.p>=5},
+   marks(L){return this.done(L)?[]:[{s:1,f:L.p+1,target:true}];},
+   coach(L){return this.done(L)?['good','D, D♯, E, F, F♯, G: five frets, five keys. Black keys count too.']
+      :L.p===0?['todo','You\'re on open D. Tap fret 1 on the 1st string and the piano moves one key right.']:['todo',`${alias(pitch(1,L.p).name)}, one key up. Now fret ${L.p+1}.`];},
+   tap(L,s,f){if(s===1&&f===L.p+1){L.p++;return null;}if(this.done(L))return null;
+      return s!==1?'Stay on the 1st string (the top line) for this one.':`That's fret ${f}. Go one fret at a time: fret ${L.p+1} is next.`;}},
+  {t:'E–F and B–C',head:'E–F and B–C are neighbors',banjo:{text:'On your 1st string, play frets 2 and 3 (E to F), then frets 9 and 10 (B to C). Hear how close each pair is?',replay:[[1,2],[1,3],[1,9],[1,10]]},piano:true,
+   why:'On the piano there\'s no black key between E and F, or between B and C. So on the banjo they\'re only one fret apart.',
+   targets:[[1,2,'E'],[1,3,'F'],[1,9,'B'],[1,10,'C']],
+   init(L){L.s=1;L.f=0;},
+   done(L){return L.p>=4},
+   scroll(L){return this.done(L)?null:this.targets[L.p][1];},
+   marks(L){return this.done(L)?[]:[{s:1,f:this.targets[L.p][1],target:true}];},
+   coach(L){const msgs=['Find E on the 1st string: it\'s at fret 2.','E. Now tap F, the very next fret.','E to F: one fret, no black key between. Now find B, further up at fret 9.','B. And C is the very next fret…'];
+      return this.done(L)?['good','B to C: one fret again. E–F and B–C are the only letter neighbors with no black key between them.']:['todo',msgs[L.p]];},
+   tap(L,s,f){const t=this.targets[L.p];if(t&&s===t[0]&&f===t[1]){L.p++;return null;}return this.done(L)?null:`That's ${alias(pitch(s,f).name)}. Look for the pulsing circle on the 1st string.`;}},
+  {t:'Your turn',head:'Your turn: find the note',banjo:{text:'Without looking at the screen, find G on your 1st string and B on your 3rd string. Count frets up from the open note.',replay:[[1,5],[3,4]]},piano:true,
+   why:'Count up from the open string, one fret per key. From D: D♯, E, F, F♯, G…',
+   prompts:[{s:1,note:'G',f:5},{s:3,note:'B',f:4}],
+   init(L){L.s=1;L.f=0;},
+   done(L){return L.p>=2},
+   marks(L){const m=[];const q=this.prompts[L.p];if(q&&L.hint)m.push({s:q.s,f:q.f,target:true});return m;},
+   coach(L){const q=this.prompts[L.p];return this.done(L)?['good','You found notes just by counting frets. That\'s the skill the next chapter builds on.']
+      :L.p===0?['todo',`Find ${q.note} on the ${ord(q.s)} string.`,true]:['todo',`Yes, that's G. Next: find ${q.note} on the ${ord(q.s)} string.`,true];},
+   tap(L,s,f){const q=this.prompts[L.p];if(!q)return null;const n=pitch(s,f).name;
+      if(s===q.s&&n===q.note){L.p++;L.hint=false;return null;}
+      if(s!==q.s)return `That's on the ${ord(s)} string. Look for the ${ord(q.s)} string${q.s===1?' (top line)':''}.`;
+      const d=(f<12?q.f:q.f+12)-f;return `That's ${alias(n)}. ${q.note} is ${Math.abs(d)} fret${Math.abs(d)>1?'s':''} ${d>0?'higher':'lower'}.`;}},
+  ]},
+};
+
+// ---------- Lesson step builders ----------
+const DEGC=['var(--rust)','var(--mustard)','var(--forest)']; // chord tones 1, 3, 5
+const tgt=(s,f)=>({s,f,target:true});
+const dot=(s,f,label,fill='var(--navy)',text)=>({s,f,label,fill,text,delay:0});
+const nameAt=(s,f)=>sharp(pitch(s,f).name);
+const fretsOf=(s,note)=>{const out=[];for(let f=TUNING[s].start;f<=MAX_FRET;f++)if(pitch(s,f).name===note)out.push(f);return out;};
+function nudge(s,f,note){const fs=fretsOf(s,note);if(!fs.length)return `That's ${alias(pitch(s,f).name)}.`;const t=fs.reduce((a,b)=>Math.abs(b-f)<Math.abs(a-f)?b:a),d=t-f;
+  return `That's ${alias(pitch(s,f).name)}. ${sharp(note)} is ${Math.abs(d)} fret${Math.abs(d)>1?'s':''} ${d>0?'higher':'lower'}.`;}
+// Tap pulsing targets in order. targets: [s,f,coach line shown after this one is tapped]
+function seqStep(o){return {...o,
+  init(L){L.s=o.s0??null;L.f=o.f0??null;L.found=[];},
+  done(L){return L.p>=o.targets.length},
+  marks(L){const m=o.keep?o.targets.slice(0,L.p).map(([s,f])=>o.dot?o.dot(s,f):dot(s,f,nameAt(s,f))):[];
+    if(L.p<o.targets.length)m.push(tgt(o.targets[L.p][0],o.targets[L.p][1]));return (o.more?o.more(L):[]).concat(m);},
+  scroll(L){const t=o.targets[L.p];return t?t[1]:null;},
+  coach(L){return this.done(L)?['good',typeof o.doneMsg==='function'?o.doneMsg(L):o.doneMsg]:['todo',L.p===0?o.first:o.targets[L.p-1][2]];},
+  tap(L,s,f){const t=o.targets[L.p];if(!t)return null;if(s===t[0]&&f===t[1]){L.p++;return null;}
+    return o.wrong?o.wrong(L,s,f,t):`That's ${alias(pitch(s,f).name)}. Look for the pulsing circle on the ${ord(t[0])} string.`;}};}
+// Find named notes with no target shown (Hint reveals it). prompts: {s, note, f (hint fret), say}
+function findStep(o){return {piano:true,...o,
+  init(L){L.s=o.s0??null;L.f=null;L.found=[];},
+  done(L){return L.p>=o.prompts.length},
+  marks(L){const m=o.keep?L.found.map(([s,f])=>o.dot?o.dot(s,f):dot(s,f,nameAt(s,f))):[];const q=o.prompts[L.p];if(q&&L.hint)m.push(tgt(q.s,q.f));return m;},
+  hintFret(L){return o.prompts[L.p]?.f},
+  coach(L){if(this.done(L))return ['good',typeof o.doneMsg==='function'?o.doneMsg(L):o.doneMsg];const q=o.prompts[L.p],prev=o.prompts[L.p-1];
+    return ['todo',(prev?`Yes, that's ${sharp(prev.note)}. `:'')+(q.say||`Find ${sharp(q.note)} on the ${ord(q.s)} string.`),true];},
+  tap(L,s,f){const q=o.prompts[L.p];if(!q)return null;
+    if(s===q.s&&pitch(s,f).name===q.note){L.found.push([s,f]);L.p++;L.hint=false;return null;}
+    if(s!==q.s)return `That's on the ${ord(s)} string. Look on the ${ord(q.s)} string${q.s===1?' (top line)':''}.`;
+    return nudge(s,f,q.note);}};}
+// Follow W–W–H–W–W–W–H up one string from a starting fret
+function recipeStep(o){const fr=STEPS.reduce((a,x)=>[...a,a[a.length-1]+x],[o.start]),s=o.string;return {...o,piano:true,pianoS:s,pianoFrom:pitch(s,o.start).midi,hl:()=>s,noSel:false, // keyboard starts on the scale's root
+  init(L){L.s=s;L.f=o.start;L.p=1;},
+  done(L){return L.p>=8},
+  marks(L){const m=fr.slice(0,L.p).map((f,i)=>dot(s,f,o.labels==='num'?String(i%7+1):nameAt(s,f),i%7===0?'var(--rust)':'var(--forest)'));
+    if(!this.done(L)&&(o.showTarget||L.hint))m.push(tgt(s,fr[L.p]));return m;},
+  scroll(L){return this.done(L)?null:fr[L.p];},
+  hintFret(L){return fr[L.p]},
+  // Recipe bar: notes on a track, W/H brackets above each gap. Gaps are drawn to scale (whole step = 2 units, half = 1).
+  extra(L){const pos=i=>`calc(14px + (100% - 28px) * ${(fr[i]-o.start)/12})`,span=i=>`calc((100% - 28px) * ${(fr[i+1]-fr[i])/12})`,done=this.done(L);
+    return `<div class="recipe" aria-label="Major scale recipe: whole, whole, half, whole, whole, whole, half">
+      <div class="rtrack"></div><div class="rfill" style="width:calc((100% - 28px) * ${(fr[Math.max(L.p-1,0)]-o.start)/12})"></div>
+      ${STEPS.map((w,i)=>`<div class="rbr ${i<L.p-1?'done':i===L.p-1&&!done?'now':'todo'}" style="left:${pos(i)};width:${span(i)}"><span class="${w===2?'W':'H'}">${w===2?'W':'H'}</span></div>`).join('')}
+      ${fr.map((f,i)=>`<span class="rn${i%7===0?' root':''}${i<L.p?'':' todo'}${i===L.p&&!done?' rnext':''}" style="left:${pos(i)}">${i<L.p?nameAt(s,f):'?'}</span>`).join('')}
+    </div>`;},
+  coach(L){if(this.done(L))return ['good',o.doneMsg];const w=STEPS[L.p-1]===2;
+    return ['todo',`${L.p===1?`Start on ${nameAt(s,o.start)}. `:`${nameAt(s,fr[L.p-1])}. `}Next: a ${w?'whole':'half'} step, ${w?'two frets':'one fret'} up.`,!o.showTarget];},
+  tap(L,x,f){if(this.done(L))return null;if(x!==s)return `Stay on the ${ord(s)} string for this scale.`;if(f===fr[L.p]){L.p++;L.hint=false;return null;}
+    const w=STEPS[L.p-1];return `That's ${f-fr[L.p-1]} fret${Math.abs(f-fr[L.p-1])===1?'':'s'} from ${nameAt(s,fr[L.p-1])}. A ${w===2?'whole':'half'} step is ${w===2?'two frets':'one fret'}.`;}};}
+
+const GMAJ=STEPS.reduce((a,x)=>[...a,a[a.length-1]+x],[0]); // G major on string 3: 0 2 4 5 7 9 11 12
+const degDot=(root)=>(s,f)=>{const k=[0,2,4].map(i=>MAJOR[root][i]).indexOf(pitch(s,f).name);return k<0?dot(s,f,nameAt(s,f),'#9A9585'):dot(s,f,['1','3','5'][k],DEGC[k],k===1?'var(--ink)':'#fff');};
+const stripHTML=(root,{dbl=-1}={})=>`<div class="scalestrip">${MAJOR[root].map((n,i)=>`<div class="sc ${[0,2,4].includes(i)?'d'+(i+1):''}"><b>${spell(root,n)}</b><small>${i+1}</small>${i===dbl?'<em>×2</em>':''}</div>`).join('')}</div>`;
+
+
+// Chord builder: one note per long string, any chord note, wherever it feels comfortable.
+// Tap a fret to put a finger down; tap it again to lift it. Nothing about the shape is required.
+const TONES=root=>[0,2,4].map(i=>MAJOR[root][i]);
+function chordState(L,root){const t=TONES(root),strs=[4,3,2,1],pk=L.pick||{};
+  const good=strs.filter(s=>pk[s]!=null&&t.includes(pitch(s,pk[s]).name)),bad=strs.filter(s=>pk[s]!=null&&!t.includes(pitch(s,pk[s]).name)),empty=strs.filter(s=>pk[s]==null);
+  const degs=[0,1,2].filter(k=>good.some(s=>pitch(s,pk[s]).name===t[k]));const fr=good.map(s=>pk[s]).filter(f=>f>0);
+  const counts=t.map(n=>good.filter(s=>pitch(s,pk[s]).name===n).length);
+  return {t,good,bad,empty,degs,span:fr.length?Math.max(...fr)-Math.min(...fr):0,open:good.filter(s=>pk[s]===0),counts};}
+const DEGN=['1','3','5'];
+const orList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' or '+a[a.length-1];
+function toolkitHTML(root){const t=TONES(root);return `<div class="toolkit"><span class="tk-l">Use what you know</span>
+  <span class="tk">Open strings: <b>D G B D</b></span><span class="tk">1 fret = 1 key</span><span class="tk">E–F, B–C: 1 fret</span>
+  <span class="tk tk-c">${root} major: ${t.map((n,k)=>`<i style="background:${DEGC[k]};color:${k===1?'var(--ink)':'#fff'}">${DEGN[k]}</i>${spell(root,n)}`).join(' ')}</span></div>`;}
+function buildStep(o){const root=o.root;return {...o,noSel:true,
+  init(L){L.s=null;L.f=null;L.pick={};},
+  done(L){const c=chordState(L,root);return c.degs.length===3&&!c.bad.length&&(!o.allFretted||!c.open.length);},
+  marks(L){const D=degDot(root),c=chordState(L,root),m=[];
+    if(L.hint)for(const s of [4,3,2,1])if(!c.good.includes(s))for(let f=0;f<=MAX_FRET;f++){const k=c.t.indexOf(pitch(s,f).name);if(k>=0&&!(o.allFretted&&f===0))m.push({s,f,fill:DEGC[k],ghost:true});}
+    for(const s of [4,3,2,1])if(L.pick[s]!=null)m.push(D(s,L.pick[s]));return m;},
+  hintFret(L){const c=chordState(L,root),s=[4,3,2,1].find(s=>!c.good.includes(s));return s?Math.min(...c.t.flatMap(n=>fretsOf(s,n)).filter(f=>f>0)):null;},
+  extra(L){const c=chordState(L,root);return `<div class="mychord"><span class="mc-l">Your chord</span>${[4,3,2,1].map(s=>{const f=L.pick[s];if(f==null)return `<span class="slot empty"><small>${ord(s)}</small>${Object.keys(L.pick).length>=3?'<span class="opt">optional</span>':'—'}</span>`;
+      const k=c.t.indexOf(pitch(s,f).name);return `<span class="slot${k<0?' off':''}" ${k>=0?`style="background:${DEGC[k]};color:${k===1?'var(--ink)':'#fff'}"`:''}><small>${ord(s)}${f?` · ${f}`:' · open'}</small>${nameAt(s,f)}${k>=0?` <em>${DEGN[k]}</em>`:''}</span>`;}).join('')}</div>
+      <div class="mc-note">Fill any 3 strings with 1, 3 and 5. A fourth string is optional.</div>
+      ${o.toolkit!==false?toolkitHTML(root):''}
+      <button class="btn secondary press strum" data-act="x" data-x="strum" ${c.good.length+c.bad.length?'':'disabled'}>${ICON.play}Strum your chord</button>`;},
+  x(L,v,el,scr){if(v==='strum')scr.strum([4,3,2,1].filter(s=>L.pick[s]!=null).map(s=>[s,L.pick[s]]));},
+  coach(L){const c=chordState(L,root),names=c.t.map(n=>spell(root,n));
+    if(this.done(L)){const dbl=c.counts.findIndex(n=>n>1);
+      const three=c.good.length<4?(o.explainThree?` Three strings is a whole ${root} chord, since it only has three notes. A fourth string is optional: it doubles one of them for a fuller sound. On your banjo, mute any string you don't fret, or it'll ring open.`:' Three strings is enough; mute the one you don\'t use.'):'';
+      return ['good',o.doneMsg(L,c,names,dbl)+three+(c.span>4?` That's a stretch across ${c.span+1} frets, though. See if a closer note feels better.`:'')];}
+    if(!c.good.length&&!c.bad.length)return ['todo',o.first,true];
+    if(o.allFretted&&c.open.length)return ['todo',`No open strings this time: the ${c.open.map(ord).join(' and ')} ${c.open.length>1?'are':'is'} open.`,true];
+    if(c.bad.length)return ['todo',`${c.bad.map(s=>`${alias(pitch(s,L.pick[s]).name)} on the ${ord(s)} string`).join(' and ')} ${c.bad.length>1?'aren\'t':'isn\'t'} in ${root} major. Move it or lift it.`,true];
+    const miss=[0,1,2].filter(k=>!c.degs.includes(k)),free=[4,3,2,1].filter(s=>L.pick[s]==null);
+    return ['todo',`${c.degs.length?`You have the ${c.degs.map(k=>`${DEGN[k]} (${names[k]})`).join(' and ')}. `:''}Still need the ${miss.map(k=>`${DEGN[k]} (${names[k]})`).join(' and ')}${free.length?`, on the ${orList(free.map(ord))} string`:''}.`,true];},
+  tap(L,s,f){if(L.pick[s]===f){delete L.pick[s];return `Lifted your finger off the ${ord(s)} string.`;}L.pick[s]=f;L.hint=false;const n=pitch(s,f).name,t=TONES(root);
+    if(!t.includes(n))return `${alias(n)} isn't in ${root} major. Count up from the open ${pitch(s,0).name} to find ${t.map(x=>spell(root,x)).join(', ')}.`;
+    return null;}};}
+
+Object.assign(LESSONS,{
+notes:{state:'fyn',chapter:'notes',minutes:6,use5:true,explore:'notesX',exploreSub:'Pick any note and see everywhere it lives',
+  why:'Chords are made of notes, so first you need to find any note, on any string. You\'ll use the trick from the last chapter: count frets like piano keys.',
+  outcomes:['Walk the letters A to G up a string','Use sharp and flat names','Find the same note on different strings'],
+  recap:[['Letters A–G, then repeat','Most letters are two frets apart. E–F and B–C are just one.'],
+         ['One fret, two names','A♯ and B♭ are the same fret. Sharp going up, flat coming down.'],
+         ['Notes repeat','The same note lives on several strings. Pick the one closest to your hand.']],
+  bridge:'Next you\'ll line notes up into a scale: the recipe every chord is made from.',
+  steps:[
+  seqStep({t:'Letters up a string',head:'Walk the letters up a string',banjo:{text:'On your 3rd string, play frets 0, 2, 4, 5, 7, 9, 10 and 12. Say each letter out loud as you play it: G, A, B, C, D, E, F, G.',replay:[[3,0],[3,2],[3,4],[3,5],[3,7],[3,9],[3,10],[3,12]]},piano:true,pianoS:3,keep:true,
+    why:'Music uses the letters A to G, then starts over. Most letters are two frets apart, because a black key sits between them.',
+    targets:[[3,0,'G. Next letter: A. Skip the black key, two frets up.'],[3,2,'A. Next: B, two more frets.'],[3,4,'B. Next: C. B to C has no black key, so it\'s just one fret.'],[3,5,'C. Next: D, two frets.'],[3,7,'D. Next: E.'],[3,9,'E. Next: F, just one fret (no black key between E and F).'],[3,10,'F. Last one: G again, two frets up.'],[3,12,'']],
+    first:'Start on the open 3rd string: that\'s G.',
+    doneMsg:'G A B C D E F G: you walked the letters up a whole octave, back to G at fret 12.'}),
+  seqStep({t:'Sharps and flats',head:'One fret, two names',banjo:{text:'On your 3rd string, play frets 2, 3, 4 and say “A, A sharp, B”. Then come back down: “B, B flat, A”.',replay:[[3,2],[3,3],[3,4],[3,4],[3,3],[3,2]]},piano:true,pianoS:3,keep:true,
+    why:'The fret between two letters has two names. Going up from A it\'s A♯ (A sharp). Coming down from B it\'s B♭ (B flat). Same fret, same piano key.',
+    targets:[[3,2,'A. Now tap the very next fret, the black key.'],[3,3,'That\'s A♯, also called B♭. Now tap B, one more fret.'],[3,4,'']],
+    first:'Tap A on the 3rd string, at fret 2.',
+    dot:(s,f)=>dot(s,f,f===3?'A♯':nameAt(s,f)),
+    doneMsg:'A, A♯/B♭, B. Every black key works like this: one fret, two names.'}),
+  seqStep({t:'Same note, new string',head:'Notes repeat across strings',banjo:{text:"Play your open 3rd string, then your 4th string at fret 5. They should sound exactly the same. If they don't, it's a handy tuning check.",replay:[[3,0],[4,5]]},piano:true,keep:true,
+    why:'The same note lives on more than one string. That gives you choices about where to play it.',
+    targets:[[3,0,'G. Now the 4th string at fret 5: listen.'],[4,5,'The same G! Two strings, one pitch. Now the 1st string, fret 5.'],[1,5,'G again, an octave higher. Last: the short 5th string. It starts at fret 5.'],[5,5,'']],
+    first:'Tap the open 3rd string: G.',
+    doneMsg:'The short 5th string is tuned to that high G too. Four ways to play G in one small area.'}),
+  {t:'Find every A',head:'Find A on every long string',banjo:{text:'Play your four As from low to high: 4th string fret 7, 3rd string fret 2, then 2nd string fret 10 and 1st string fret 7.',replay:[[4,7],[3,2],[2,10],[1,7]]},piano:true,keep:true,
+    why:'Count up from each open string: D, G, B and D. Where does A fall on each one?',
+    pos:{1:7,2:10,3:2,4:7},
+    init(L){L.s=null;L.f=null;L.got=[];},
+    done(L){return L.got.length>=4},
+    marks(L){const m=L.got.map(([s,f])=>dot(s,f,'A'));if(L.hint)[1,2,3,4].filter(s=>!L.got.some(g=>g[0]===s)).forEach(s=>m.push(tgt(s,this.pos[s])));return m;},
+    hintFret(L){const s=[4,3,2,1].find(s=>!L.got.some(g=>g[0]===s));return s?this.pos[s]:null},
+    coach(L){if(this.done(L))return ['good','Four As: two low ones (strings 3 and 4) and two an octave higher (strings 1 and 2).'];
+      const n=L.got.length;return ['todo',n?`A on the ${ord(L.got[n-1][0])} string. ${4-n} string${4-n>1?'s':''} to go.`:'Find an A on each of the four long strings.',true];},
+    tap(L,s,f){if(s===5)return 'The 5th string has an A too (fret 7). For this step, find one on each long string.';
+      if(pitch(s,f).name!=='A')return nudge(s,f,'A');if(L.got.some(g=>g[0]===s))return `You already found A on the ${ord(s)} string. Try another one.`;L.got.push([s,f]);L.hint=false;return null;}},
+  findStep({t:'Your turn',head:'Your turn: find the notes',banjo:{text:'Pick any note and find it on all four long strings of your banjo. Say its name each time you land on it.',replay:null},keep:true,
+    why:'Start from the open note and count frets up. Remember E–F and B–C are one fret apart.',
+    prompts:[{s:2,note:'C',f:1},{s:4,note:'F',f:3},{s:1,note:'E',f:2}],
+    doneMsg:'C, F and E, found by counting from the open strings. Next you\'ll put notes in order to make a scale.'}),
+  ]},
+
+scales:{state:'scl',chapter:'scales',minutes:6,explore:'scalesX',exploreSub:'Play G major and step through the pattern',
+  why:'Chords are built from scales. A scale is a set of notes picked with a simple pattern of steps. Learn the pattern once and you can build a scale, and later a chord, from any note.',
+  outcomes:['Tell a half step from a whole step','Build a major scale from its recipe','Number the notes of a scale'],
+  recap:[['Half and whole steps','A half step is one fret. A whole step is two.'],
+         ['W–W–H–W–W–W–H','The major scale recipe. Start it on any note.'],
+         ['Numbers 1 to 7','Each scale note gets a number, counting from the root.']],
+  bridge:'Next you\'ll take notes 1, 3 and 5 from a scale and turn them into a chord.',
+  muted5:'That\'s the short 5th string. We\'ll keep this scale on the 3rd string.',
+  steps:[
+  seqStep({t:'Half and whole steps',head:'Half steps and whole steps',banjo:{text:'On your 3rd string, play open then fret 2 (G to A, a whole step). Then frets 4 and 5 (B to C, a half step). Notice the size of each jump.',replay:[[3,0],[3,2],[3,4],[3,5]]},piano:true,pianoS:3,hl:()=>3,keep:true,
+    why:'A whole step is two frets: skip one. A half step is one fret: the very next piano key. Scales are built from just these two moves.',
+    targets:[[3,0,'G. Now go up a whole step: skip a fret.'],[3,2,'A. G to A is a whole step, two frets. Now tap B, at fret 4.'],[3,4,'B. Now go up a half step: the very next fret.'],[3,5,'']],
+    first:'Tap the open 3rd string: G.',
+    doneMsg:'B to C is a half step: one fret, with no black key between them. G to A is a whole step: two half steps put together.'}),
+  recipeStep({t:'The recipe',head:'The major scale recipe',banjo:{text:'Play G major on your 3rd string: frets 0, 2, 4, 5, 7, 9, 11, 12. Say “whole, whole, half…” as you go.',replay:[[3,0],[3,2],[3,4],[3,5],[3,7],[3,9],[3,11],[3,12]]},string:3,start:0,showTarget:true,
+    why:'Every major scale uses the same steps: whole, whole, half, whole, whole, whole, half. Build G major on the 3rd string.',
+    doneMsg:'G A B C D E F♯ G: that\'s G major. See the F♯? From E, the recipe needs a whole step, and F is only a half step away.'}),
+  {t:'Hear it',head:'Hear the major scale',banjo:{text:'Play the scale up and back down on your banjo. Sing along if you can: do, re, mi…',replay:[[3,0],[3,2],[3,4],[3,5],[3,7],[3,9],[3,11],[3,12],[3,11],[3,9],[3,7],[3,5],[3,4],[3,2],[3,0]]},piano:true,pianoS:3,hl:()=>3,
+    why:'This is the do-re-mi sound. Every major scale sounds like this, just starting higher or lower.',
+    init(L){L.s=3;L.f=0;},
+    done(L){return L.p>=1},
+    marks(L){return GMAJ.map((f,i)=>dot(3,f,nameAt(3,f),i%7===0?'var(--rust)':'var(--forest)'));},
+    extra(){return `<button class="btn primary press playbtn" data-act="x" data-x="play">${ICON.play}Play G major</button>`;},
+    async x(L,v,el,scr){if(v!=='play')return;if(await scr.seq(el,GMAJ.map(f=>[3,f]))){L.p=1;scr.update(el,false);}},
+    coach(L){return L.p?['good','That\'s the major sound. Try playing it yourself: tap the green dots in order.']:['todo','Tap Play to hear G major, one note at a time.'];},
+    tap(){return null;}},
+  seqStep({t:'Number the notes',head:'Give each note a number',banjo:{text:'On your 3rd string, play just notes 1, 3 and 5: frets 0, 4 and 7. Say the numbers as you play them.',replay:[[3,0],[3,4],[3,7]]},piano:true,pianoS:3,hl:()=>3,
+    why:'Musicians number scale notes 1 to 7, starting from the root (here, G). The 8th note is G again, so it\'s 1 again.',
+    more:()=>GMAJ.map((f,i)=>dot(3,f,String(i%7+1),i%7===0?'var(--rust)':'var(--forest)')),
+    targets:[[3,0,'Now note 3. Count up: 1 is G, 2 is A, 3 is…'],[3,4,'B. Now note 5.'],[3,7,'']],
+    first:'Tap note 1, the root: G.',
+    wrong:(L,s,f)=>{const i=GMAJ.indexOf(f);return s===3&&i>=0?`That's note ${i%7+1} (${nameAt(3,f)}). Look for the pulsing circle.`:`That's ${alias(pitch(s,f).name)}, not in this scale. Stay on the green dots.`;},
+    doneMsg:'Notes 1, 3 and 5 are G, B and D. Hold on to those numbers: they\'re about to become a chord.'}),
+  recipeStep({t:'Your turn',head:'Your turn: build A major',banjo:{text:'Play A major on your 3rd string, starting at fret 2. Then pick another starting fret and follow the same recipe.',replay:[[3,2],[3,4],[3,6],[3,7],[3,9],[3,11],[3,13],[3,14]]},string:3,start:2,showTarget:false,
+    why:'Same recipe, new starting note. Start on A (3rd string, fret 2) and follow W–W–H–W–W–W–H.',
+    doneMsg:'A B C♯ D E F♯ G♯ A: A major. Same recipe, different starting note.'}),
+  ]},
+
+chords:{state:'chd',chapter:'chords',minutes:7,explore:'chordsX',exploreSub:'Try any root and every chord shape',
+  why:'A chord is a few notes played at the same time. A major chord takes notes 1, 3 and 5 from its scale. You already know how to find any note, so you can build a chord anywhere on the neck, in whatever way fits your hand.',
+  outcomes:['Pick the 1, 3 and 5 of a major chord','Find a chord note on every string','Build chords that fit your hand'],
+  recap:[['1, 3 and 5, together','A major chord is notes 1, 3 and 5 of its scale, played at the same time.'],
+         ['Three strings, one chord','Put 1, 3 and 5 on three strings. A fourth string is optional and doubles one of them.'],
+         ['Shapes are choices','Any mix of 1, 3 and 5 is the chord. Players pick shapes for their sound and how they fit the hand, which is why the same few shapes show up everywhere.']],
+  bridge:'Find the scale, take 1, 3 and 5, then find them on the neck in a way that fits your hand. That works for any major chord.',
+  muted5:'That\'s the short 5th string. It stays muted while we build chords on the long strings.',
+  steps:[
+  {t:'Pick 1, 3 and 5',head:'A chord is 1, 3 and 5 together',banjo:{text:'Play G, B and D on your banjo, anywhere you like, one after another. Hear how they belong together?',strum:true,replay:[[3,0],[2,0],[1,0]]},noSel:true,
+    why:'A major chord uses notes 1, 3 and 5 of its major scale. Pick them from G major, the scale you built last chapter.',
+    order:[0,2,4],
+    init(L){L.s=null;L.f=null;},
+    done(L){return L.p>=3},
+    marks(L){const m=[];this.order.slice(0,L.p).forEach((i,k)=>{const n=MAJOR.G[i];for(let s=1;s<=4;s++)for(let f=0;f<=MAX_FRET;f++)if(pitch(s,f).name===n)m.push(dot(s,f,DEGN[k],DEGC[k],k===1?'var(--ink)':'#fff'));});return m;},
+    top(L){return `<div class="sectlbl" style="margin:0 2px 6px">G major scale · from the last chapter</div><div class="scalestrip pick" style="margin:0 0 12px">${MAJOR.G.map((n,i)=>{const k=this.order.indexOf(i),got=k>=0&&k<L.p;return `<button class="sc press ${got?'d'+(i+1):''}" data-act="x" data-x="${i}"><b>${sharp(n)}</b><small>${i+1}</small></button>`;}).join('')}</div>`;},
+    x(L,v,el,scr){const i=+v;if(L.p>=3)return;const want=this.order[L.p],pos={0:[3,0],1:[3,2],2:[2,0],3:[3,5],4:[1,0],5:[3,9],6:[3,11]}[i];play('banjo',pitch(...pos).midi);
+      if(i===want){L.p++;L.msg=null;if(L.p>=3)setTimeout(()=>scr.strum([[3,0],[2,0],[1,0]]),500);}else L.msg=`${sharp(MAJOR.G[i])} is note ${i+1}. Look for note ${DEGN[L.p]}.`;scr.update(el,false);},
+    caption(L){const g=['Pick a note above to see everywhere it lives on the neck.','Every <b>G</b> (the 1) on the neck is lit up.','Every <b>G</b> (1) and <b>B</b> (3) is lit up.','Every <b>G</b>, <b>B</b> and <b>D</b>: all the notes of a G chord.'];return g[Math.min(L.p,3)];},
+    coach(L){const m=['Tap note 1 in the scale above.','G is note 1, the root. Now tap note 3.','B is note 3. Now tap note 5.'];
+      return L.p>=3?['good','G, B and D: notes 1, 3 and 5. Play them at the same time and you get a G chord. Next you\'ll pick one on each string.']:['todo',m[L.p]];},
+    tap(L,s,f){const n=pitch(s,f).name;return ['G','B','D'].includes(n)?`${n}: that's in the G chord.`:`That's ${alias(n)}. Pick 1, 3 and 5 from the scale above.`;}},
+  buildStep({t:'Build a G chord',head:'Build your own G chord',root:'G',explainThree:true,banjo:{text:'Strum your chord on the banjo, then tap Hear yours to compare. If a finger is stretching, try a closer note on that string.',strum:true,replay:L=>[4,3,2,1].map(s=>[s,L.pick[s]])},
+    why:'Experiment on your banjo first. Find G, B and D on three of the long strings, wherever your fingers feel comfortable pressing them all at the same time. A fourth string is optional. Then tap them here.',
+    first:'Tap the notes you found, one per string.',
+    doneMsg:(L,c,names,d)=>c.open.length===4?'All four strings open: that\'s open G! Your banjo is tuned to a G chord.':`That's G major, your way.${d>=0?` ${names[d]} is played twice, since four strings share three notes.`:''}`}),
+  buildStep({t:'Find another G',head:'Find another way to play G',root:'G',allFretted:true,banjo:{text:'Play your new G chord, then your first one. Same three notes, different places, slightly different sound.',strum:true,replay:L=>[4,3,2,1].map(s=>[s,L.pick[s]])},
+    why:'Back to your banjo: find another comfortable G, this time with every note fretted (no open strings). Then tap it here.',
+    first:'Tap your new G chord, one note per string. No open strings this time.',
+    doneMsg:()=>'Another G chord, and both are right: any mix of 1, 3 and 5 is G major. Which one you play comes down to how it sounds in the music and how it fits your hand. Since we all have similar hands, players keep landing on the same few shapes.'}),
+  buildStep({t:'Build C major',head:'Build a C chord',root:'C',banjo:{text:'Strum your C chord, then switch to your G chord and back. Tap Hear yours to compare.',strum:true,replay:L=>[4,3,2,1].map(s=>[s,L.pick[s]])},
+    why:'C major is C, E and G. Find a comfortable C chord on your banjo first, then tap it here.',
+    first:'Tap the C, E or G you found on each string.',
+    doneMsg:(L,c,names,d)=>`C major, your way.${d>=0?` ${names[d]} shows up twice: with four strings and three notes, one repeats. Which one you double changes the sound a little, so let your ear decide.`:''}`}),
+  buildStep({t:'Your turn',head:'Your turn: build D major',root:'D',toolkit:true,banjo:{text:'Strum your D chord, then switch between your G, C and D. Which ones are easiest to move between?',strum:true,replay:L=>[4,3,2,1].map(s=>[s,L.pick[s]])},
+    why:'D major is D, F♯ and A. Find it on your banjo first, then tap it here.',
+    first:'Tap the D, F♯ or A you found on each string.',
+    doneMsg:()=>'D major, built from scratch. Chord charts are made the same way: 1, 3 and 5, in spots that sound good and fit a hand.'}),
+  ]},
+});
+
+function lessonScreen(id){const C=LESSONS[id];return {
+  render:()=>`<header class="nav"><button class="back press" data-act="back" aria-label="Back to Learn">${ICON.back}</button><div class="lhead" id="lhead"></div><button class="icon-btn press" data-act="info" data-info="lesson" aria-label="About this lesson">?</button></header>
+    <div class="lesson" id="lesson"></div><div class="lessonbar" id="lbar"></div>`,
+  mount(el){const L=this.L();if(L.step>C.steps.length){L.step=0;L.p=0;L.msg=null;}this.draw(el,0)},
+  L(){return S[C.state]},
+  goto(el,step){const L=this.L(),dir=step>L.step?1:-1;seqToken++;L.step=step;L.p=0;L.msg=null;L.hint=false;const st=C.steps[step-1];if(st)st.init?.(L);this.draw(el,dir);},
+  draw(el,dir){const L=this.L(),n=C.steps.length,ch=CH.findIndex(c=>c.id===C.chapter),info=CH[ch];
+    $('#lhead',el).innerHTML=L.step===0?`<span class="nav-label">Chapter ${ch+1} of ${CH.length}</span>`:L.step>n?`<span class="nav-label sm">${info.title}</span><div class="segs">${C.steps.map(()=>'<button class="past" disabled></button>').join('')}</div>`
+      :`<span class="nav-label sm">${info.title}</span><div class="segs">${C.steps.map((_,i)=>`<button data-step="${i+1}" class="${i+1<L.step?'past':i+1===L.step?'now':''}" aria-label="Step ${i+1}"></button>`).join('')}</div>`;
+    const lesson=$('#lesson',el);lesson.classList.remove('enter-r','enter-l');void lesson.offsetWidth;if(dir)lesson.classList.add(dir>0?'enter-r':'enter-l');lesson.scrollTop=0;
+    if(L.step===0){lesson.innerHTML=`<h1 class="display step-h big">${info.title}</h1><p class="stepwhy">${C.why}</p>
+        <div class="sectlbl">You'll be able to</div><div class="outcomes card">${C.outcomes.map(o=>`<div><span class="ok">${ICON.check}</span>${o}</div>`).join('')}</div>
+        <div class="keepclose"><span class="bicon">${ICON.banjo}</span><p>Keep your banjo close. Each step ends with something to try on it.</p></div>
+        <div class="sectlbl">${n} short steps · about ${C.minutes} minutes</div>
+        <div class="steplist">${C.steps.map((st,i)=>`<button class="card press" data-step="${i+1}"><span class="num" style="background:${NUMC[i%4]}">${i+1}</span><b>${st.t}</b><span class="chev">›</span></button>`).join('')}</div>
+        ${id==='fundamentals'?'<button class="row-btn card press" data-act="info" data-info="frets"><span>Why do frets get closer together?</span><span>›</span></button>':''}${DRAFT}`;
+      $('#lbar',el).innerHTML=`<button class="btn primary press" data-act="lnext">Start lesson</button>`;return;}
+    if(L.step>n){const next=CH[ch+1];
+      lesson.innerHTML=`<div class="recap-top"><img src="/apps/mobile/assets/mascot-guide.png" alt=""><div class="bubble static">That's the whole lesson. Here are the three ideas to take with you.</div></div>
+        <div class="steplbl">Recap</div><h1 class="display step-h">Three ideas to keep</h1>
+        <div class="recap">${C.recap.map(([t,p],i)=>`<div class="card"><span class="num" style="background:${NUMC[i%4]}">${i+1}</span><span><b>${t}</b><span>${p}</span></span></div>`).join('')}</div>
+        <div class="keepclose"><span class="bicon">${ICON.banjo}</span><p>Before moving on, play through each step once more on your banjo, without looking at the screen.</p></div>
+        ${C.explore?`<button class="row-btn card press" data-go="${C.explore}" data-stay="1"><span>Explore on your own<small class="rowsub">${C.exploreSub}</small></span><span>›</span></button>`:''}
+        ${next?`<div class="sectlbl">Up next</div><button class="next card press" data-go="${next.id}"><span class="tile" style="background:${next.bg}">${ICON[next.icon]}</span><span><b>${next.title}</b><small>${C.bridge}</small></span><span style="margin-left:auto;font-size:22px;font-weight:600">›</span></button>`:`<div class="goal" style="margin-top:14px"><span class="flag">${ICON.flag}</span><span><small>Where this leads</small><b>${C.bridge}</b></span></div>`}${DRAFT}`;
+      $('#lbar',el).innerHTML=`<button class="btn secondary press" data-act="back">Back to Learn</button>${next?`<button class="btn primary press" data-go="${next.id}">Next chapter</button>`:''}`;return;}
+    const st=C.steps[L.step-1];
+    lesson.innerHTML=`<div class="steplbl">Step ${L.step} of ${n}</div><h1 class="display step-h">${st.head}</h1><p class="stepwhy">${st.why}</p>
+      ${st.top?'<div id="top"></div>':''}<div class="boardwrap" id="fb"></div>${st.caption?'<div class="bcap" id="bcap"></div>':''}${st.piano?'<div id="pno"></div>':''}${st.extra?'<div id="extra"></div>':''}<div class="coach" id="coach" aria-live="polite"></div><div id="onbanjo"></div>`;
+    this.update(el,false);const f=st.scroll?.(L);if(f!=null)scrollToFret($('#fb',el),f,true);},
+  update(el,ring){const L=this.L(),st=C.steps[L.step-1];if(!st)return;
+    const marks=st.marks(L);if(L.f!=null&&L.s&&!st.noSel){const p=pitch(L.s,L.f);if(!marks.some(m=>!m.target&&m.s===L.s&&m.f===L.f))marks.push({s:L.s,f:L.f,label:sharp(p.name),fill:'var(--rust)',ring,pulse:ring,delay:0});}
+    $('#fb',el).innerHTML=board({from:0,to:MAX_FRET,L:st.neckL||NECK_L,hl:st.hl?st.hl(L):L.s,mute5:!C.use5,marks});
+    // Piano starts on the string's open note (one octave); nothing tapped yet: lowest long string, no key lit
+    if(st.piano){const s=L.s||st.pianoS||4,f=L.s?L.f??TUNING[s].start:TUNING[s].start,m=pitch(s,f).midi,o=TUNING[s].midi,pf=st.pianoFrom,inPf=pf!=null&&(!L.s||(m>=pf&&m<=pf+12));$('#pno',el).innerHTML=piano(inPf?pf:o+(m-o>12?12:0),L.s?m:null);}
+    if(st.extra)$('#extra',el).innerHTML=st.extra(L);
+    if(st.top)$('#top',el).innerHTML=st.top(L);
+    if(st.caption)$('#bcap',el).innerHTML=st.caption(L);
+    const base=st.coach(L),[kind,text]=L.msg?['try',L.msg]:base,hint=base[2],done=st.done(L);
+    $('#coach',el).className=`coach ${kind}`;
+    $('#coach',el).innerHTML=`<span class="cicon">${kind==='good'?ICON.check:ICON.tap}</span><p>${text}</p>${hint&&!L.hint&&!done?'<button class="hintbtn press" data-act="hint">Hint</button>':''}`;
+    const ob=$('#onbanjo',el),showB=done&&st.banjo;if(showB&&!ob.firstChild){ob.innerHTML=`<div class="onbanjo"><span class="bicon">${ICON.banjo}</span><div><small>Now on your banjo</small><p>${st.banjo.text}</p></div>${st.banjo.replay?`<button class="hearbtn press" data-act="replay">${typeof st.banjo.replay==='function'?'Hear yours':'Hear it'}</button>`:''}</div>`;
+      setTimeout(()=>{const ls=$('#lesson',el);ls.scrollTo({top:ls.scrollHeight,behavior:'smooth'})},250);}else if(!showB)ob.innerHTML='';
+    $('#lbar',el).innerHTML=`<button class="btn secondary press" data-act="lprev">Back</button><button class="btn primary press${done?' ready':' soft'}" data-act="lnext">Continue</button>`;},
+  fret(el,s,f){const L=this.L(),st=C.steps[L.step-1];if(!st)return;
+    if(s===5&&!C.use5){L.msg=C.muted5;return this.update(el,false);}
+    seqToken++;const was=st.done(L);L.msg=st.tap(L,s,f);L.s=s;L.f=f;play('banjo',pitch(s,f).midi);
+    if(!was&&st.done(L)){if(navigator.vibrate&&navigator.userActivation?.hasBeenActive)navigator.vibrate([10,40,10]);st.onDone?.(L,this,el);}
+    this.update(el,true);const nf=st.scroll?.(L);if(nf!=null)scrollToFret($('#fb',el),nf);},
+  key(el,m){const L=this.L(),st=C.steps[L.step-1];const s=L.s||st?.pianoS||1;L.s=s;L.f=m-TUNING[s].midi+TUNING[s].start;L.msg=null;play('piano',m);this.update(el,true);scrollToFret($('#fb',el),L.f);},
+  next(el){const L=this.L();if(L.step<=C.steps.length)this.goto(el,L.step+1);},
+  prev(el){const L=this.L();if(L.step>0)this.goto(el,L.step-1);},
+  hint(el){const L=this.L(),st=C.steps[L.step-1];L.hint=true;L.msg=null;this.update(el,false);const f=st.hintFret?.(L)??st.prompts?.[L.p]?.f;if(f!=null)scrollToFret($('#fb',el),f);},
+  // Hear it: one note at a time; chord steps then strum everything together
+  async replay(el){const L=this.L(),st=C.steps[L.step-1],r=st?.banjo?.replay;if(!r)return;const list=(typeof r==='function'?r(L):r).filter(([,f])=>f!=null); // skip strings left open/unused
+    if(await this.seq(el,list)&&st.banjo.strum){const t=seqToken;await wait(NOTE_GAP/2);if(t===seqToken)this.strum(list);}},
+  x(el,v){const L=this.L(),st=C.steps[L.step-1];st?.x?.(L,v,el,this);},
+  // Play positions one after another, moving the marker and piano along
+  async seq(el,list,ms=NOTE_GAP){const L=this.L(),t=++seqToken;for(const [s,f] of list){if(t!==seqToken)return false;L.s=s;L.f=f;L.msg=null;play('banjo',pitch(s,f).midi);this.update(el,true);scrollToFret($('#fb',el),f);await wait(ms);}return t===seqToken;},
+  strum(list){seqToken++;strumNotes(list.map(([s,f])=>pitch(s,f).midi),60);},
+};}
+
+// ---------- Explore pages: free play, same header and parts as the lessons ----------
+const xhead=(id,head,why)=>{const c=CH.find(c=>c.id===id);return `<header class="nav"><button class="back press" data-act="back" aria-label="Back">${ICON.back}</button><div class="lhead"><span class="nav-label sm">${c.title} · <span class="xtag">Explore</span></span></div><button class="icon-btn press" data-act="info" data-info="${id}" aria-label="About this page">?</button></header>
+  <div class="lesson" id="xbody"><div class="steplbl">Free play</div><h1 class="display step-h">${head}</h1><p class="stepwhy">${why}</p>`;};
+const xbar=id=>{const i=CH.findIndex(c=>c.id===id),n=CH[i+1];return `<div class="lessonbar"><button class="btn secondary press" data-act="back">Back</button>${n?`<button class="btn primary press" data-go="${n.id}">Next chapter</button>`:'<button class="btn primary press" data-act="home">Done</button>'}</div>`;};
+const coachHTML=(kind,text,id)=>`<div class="coach ${kind}" id="${id}" aria-live="polite"><span class="cicon">${kind==='good'?ICON.check:ICON.tap}</span><p>${text}</p></div>`;
+// Static scale recipe bar (explore page): every note known, the current one highlighted
+function recipeBar(fr,lab,cur){const st=fr[0],pos=i=>`calc(14px + (100% - 28px) * ${(fr[i]-st)/12})`,span=i=>`calc((100% - 28px) * ${(fr[i+1]-fr[i])/12})`;
+  return `<div class="recipe"><div class="rtrack"></div><div class="rfill" style="width:calc((100% - 28px) * ${cur>0?(fr[cur]-st)/12:0})"></div>
+    ${STEPS.map((w,i)=>`<div class="rbr ${cur>0&&i===cur-1?'now still':i<cur?'done':''}" style="left:${pos(i)};width:${span(i)}"><span class="${w===2?'W':'H'}">${w===2?'W':'H'}</span></div>`).join('')}
+    ${fr.map((f,i)=>`<button class="rn press${i%7===0?' root':''}${i===cur?' rcur':''}" data-deg="${i}" style="left:${pos(i)}">${lab(i)}</button>`).join('')}</div>`;}
+const SCENE=`<svg viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice"><rect width="360" height="190" fill="#D3E0DE"/><path d="M0 120 C70 95 130 92 200 104 S310 92 360 84 V190 H0Z" fill="#9DB79C"/><path d="M0 150 C80 128 150 130 230 140 S320 128 360 124 V190 H0Z" fill="#46684B"/><path d="M0 172 C90 162 200 164 360 170 V190 H0Z" fill="#DCB070"/></svg>`;
+const SCREENS={
+home:{render:()=>`
+  <div class="topbar"><div class="greet"><span class="mascot-av"><img src="/apps/mobile/assets/mascot-guide.png" alt=""></span><div><small>Good morning,</small><b>Colyn!</b></div></div><button class="avatar press" data-act="account" aria-label="Account">CB</button></div>
+  <div class="scroll">
+    <div class="eyebrow" style="margin-top:10px">Your banjo knowledge base</div>
+    <h1 class="display home-h">Learn your banjo.</h1>
+    <p class="lede">Four short chapters take you from “what does a fret do?” to building any chord, anywhere on the neck.</p>
+    ${hero()}
+    <button class="tune card press" data-act="tune"><span class="tile" style="background:var(--mustard)">${ICON.fork}</span><span><b>Tune your banjo first</b><span class="sub">These lessons use open G tuning</span></span><span class="chev">›</span></button>
+    <div class="section-t"><b>Your path</b><span>Start anywhere</span></div>
+    <div class="path">${CH.map((c,i)=>`<button class="chap card press" data-go="${c.id}"><span class="tile" style="background:${c.bg}">${ICON[c.icon]}</span><span><small>Chapter ${i+1}</small><b>${c.title}</b><span class="sub">${c.sub}</span></span><span class="chev">›</span></button>`).join('')}<div class="goal"><span class="flag">${ICON.flag}</span><span><small>Where this leads</small><b>Play any chord, anywhere on the neck</b></span></div></div>
+    <div class="scene">${SCENE}<img src="/apps/mobile/assets/mascot-guide.png" alt=""><div class="bubble">Tap the fretboard or the piano any time to hear a note.</div></div>
+  </div>`},
+
+fundamentals:lessonScreen('fundamentals'),
+notes:lessonScreen('notes'),
+scales:lessonScreen('scales'),
+chords:lessonScreen('chords'),
+
+notesX:{
+  render:()=>`${xhead('notes','Find any note','Pick a note below to see everywhere it lives. Tap the neck to hear any note.')}
+    <div class="boardwrap" id="fb"></div>
+    <div class="pickhead"><span>Pick a note</span><button class="toggle sm press" id="rev" data-act="reveal">Show all</button></div>
+    <div class="notes inline">${['A','A#','B','C','C#','D','D#','E','F','F#','G','G#'].map(n=>`<button class="nb press ${n.includes('#')?'acc':''}" data-note="${n}">${n.includes('#')?`${sharp(n)}<small>${flat(n)}</small>`:n}</button>`).join('')}</div>
+    <div class="coach" id="xcoach" aria-live="polite"></div>${DRAFT}</div>
+  ${xbar('notes')}`,
+  mount(el){this.update(el)},
+  locs(){const {note}=S.notes,out=[];for(let s=1;s<=5;s++)for(let f=0;f<=MAX_FRET;f++){const p=pitch(s,f);if(p&&p.name===note)out.push({s,f});}return out;},
+  update(el,anim=true){const {note,reveal,tap}=S.notes,locs=this.locs();
+    const marks=reveal?locs.map(l=>({...l,label:sharp(note),fill:'var(--navy)',delay:anim?l.f*30+l.s*15:0})):[];
+    let kind,text;
+    if(tap){const n=pitch(tap.s,tap.f).name,hit=n===note,where=`${ord(tap.s)} string, ${tap.f?`fret ${tap.f}`:'open'}`;
+      marks.push({...tap,label:sharp(n),fill:hit?'var(--forest)':'var(--rust)',ring:true,pulse:true,delay:0});
+      [kind,text]=hit?['good',`Yes, that's ${alias(note)}: ${where}.`]:reveal?['try',`That's ${alias(n)} (${where}).`]:['try',nudge(tap.s,tap.f,note)];}
+    else [kind,text]=reveal?['todo',`${alias(note)} lives in ${locs.length} places${locs.some(l=>l.s===5)?', including the 5th string':''}. Tap any of them to hear it.`]:['todo',`Hidden. Tap where you think ${alias(note)} is.`];
+    $('#fb',el).innerHTML=board({from:0,to:MAX_FRET,L:NECK_L,marks});
+    el.querySelectorAll('[data-note]').forEach(x=>x.classList.toggle('on',x.dataset.note===note));
+    $('#rev',el).classList.toggle('on',reveal);
+    $('#xcoach',el).outerHTML=coachHTML(kind,text,'xcoach');},
+  fret(el,s,f){S.notes.tap={s,f};this.update(el,false);play('banjo',pitch(s,f).midi);},
+},
+
+scalesX:{
+  render:()=>`${xhead('scales','Play any major scale','Pick a starting note. The scale climbs the 3rd string using the same recipe: W–W–H–W–W–W–H.')}
+    <div class="boardwrap" id="fb"></div><div id="pno"></div><div id="rbar"></div>
+    <div class="pickhead"><span>Start on</span><button class="toggle sm press" data-act="names" id="names">Note names</button></div>
+    <div class="roots">${['G','C','D'].map(r=>`<button class="rootbtn press" data-root="${r}">${r}</button>`).join('')}<span style="width:6px"></span>${['A','B','E','F'].map(r=>`<button class="rootbtn press" data-root="${r}">${r}</button>`).join('')}</div>
+    <button class="btn secondary press strum" data-act="playscale" id="playbtn"></button>
+    <div class="coach" id="xcoach" aria-live="polite"></div>${DRAFT}</div>
+  ${xbar('scales')}`,
+  mount(el){this.update(el);},
+  frets(){const st=(NAMES.indexOf(S.scales.root)-7+12)%12;return STEPS.reduce((a,x)=>[...a,a[a.length-1]+x],[st]);}, // root on the 3rd string (open G)
+  names(){const r=S.scales.root;return [...MAJOR[r],r].map(n=>spell(r,n));},
+  setRoot(el,r){seqToken++;S.scales.root=r;S.scales.cur=-1;S.scales.tap=null;this.update(el);scrollFretToLeft($('#fb',el),this.frets()[0]);play('banjo',pitch(3,this.frets()[0]).midi);},
+  update(el,ring){const {cur,labels,tap,root}=S.scales,fr=this.frets(),nm=this.names(),lab=i=>labels==='num'?String(i%7+1):nm[i];
+    const marks=fr.map((f,i)=>({s:3,f,label:lab(i),fill:i%7===0?'var(--rust)':'var(--forest)',r:cur===i?16:13,pulse:cur===i,ring:cur===i&&ring,delay:cur>=0?0:i*60}));
+    if(tap&&!(tap.s===3&&fr.includes(tap.f))){const p=pitch(tap.s,tap.f);marks.push({...tap,label:sharp(p.name),fill:'var(--ink)',ring:true,delay:0});}
+    $('#fb',el).innerHTML=board({from:0,to:MAX_FRET,L:NECK_L,hl:3,mute5:true,marks});
+    const rm=pitch(3,fr[0]).midi,sel=cur>=0?pitch(3,fr[cur]).midi:tap?pitch(tap.s,tap.f).midi:null;
+    $('#pno',el).innerHTML=piano(rm,sel!=null&&sel>=rm&&sel<=rm+12?sel:null);
+    $('#rbar',el).innerHTML=recipeBar(fr,lab,cur);
+    el.querySelectorAll('[data-root]').forEach(x=>x.classList.toggle('on',x.dataset.root===root));
+    $('#names',el).classList.toggle('on',labels==='name');
+    let kind='todo',text=`${root} major: ${nm.slice(0,7).join(' ')} ${nm[7]}. Tap a note, or play the whole scale.`;
+    if(cur>=0){const w=cur>0&&STEPS[cur-1]===2;text=`${nm[cur]}: note ${cur%7+1} of ${root} major.${cur>0?` A ${w?'whole':'half'} step up from ${nm[cur-1]}.`:''}`;}
+    else if(tap&&!(tap.s===3&&fr.includes(tap.f))){kind='try';text=`That's ${alias(pitch(tap.s,tap.f).name)}, not in ${root} major on this string.`;}
+    $('#xcoach',el).outerHTML=coachHTML(kind,text,'xcoach');
+    $('#playbtn',el).innerHTML=`${ICON.play}Play ${root} major`;},
+  hit(el,i){S.scales.cur=i;S.scales.tap=null;const f=this.frets()[i];this.update(el,true);scrollToFret($('#fb',el),f);play('banjo',pitch(3,f).midi);},
+  fret(el,s,f){const fr=this.frets();if(s===3&&fr.includes(f))return this.hit(el,fr.indexOf(f));if(s===5)return toast('The 5th string is muted on this page');S.scales.tap={s,f};S.scales.cur=-1;this.update(el,true);play('banjo',pitch(s,f).midi);},
+  key(el,m){const f=m-TUNING[3].midi;if(f>=0&&f<=MAX_FRET)this.fret(el,3,f);},
+  async playAll(el){const t=++seqToken;for(let i=0;i<8;i++){if(t!==seqToken)return;this.hit(el,i);await wait(NOTE_GAP);}},
+},
+
+chordsX:{
+  render:()=>`${xhead('chords','Any chord, anywhere','Pick a root, then choose what to show: every chord note, or a common shape players use.')}
+    <div class="boardwrap" id="fb"></div>
+    <div class="pickhead"><span>Show on the neck</span><button class="toggle sm press" data-act="names" id="names">Note names</button></div>
+    <div class="picks" id="picks"></div>
+    <div class="rootlbl"><span>Start here</span><span>More roots</span></div>
+    <div class="roots">${['G','C','D'].map(r=>`<button class="rootbtn press" data-root="${r}">${r}</button>`).join('')}<span style="width:6px"></span>${['A','B','E','F'].map(r=>`<button class="rootbtn press" data-root="${r}">${r}</button>`).join('')}</div>
+    <div class="sectlbl" id="sect"></div>
+    <div class="scalestrip" id="strip"></div>
+    <button class="btn secondary press strum" data-act="strum" id="strumbtn"></button>
+    <div class="coach" id="xcoach" aria-live="polite"></div>${DRAFT}</div>
+  ${xbar('chords')}`,
+  mount(el){this.update(el)},
+  tones(){return [0,2,4].map(i=>MAJOR[S.chords.root][i])},
+  // Four-string shapes, strings 4→1. Strings 4 and 1 are both D (an octave apart), so giving them the
+  // same fret makes them the same note: that outer note is the one played twice.
+  shapes(){const t=this.tones(),out=[];
+    for(let a=0;a<=MAX_FRET;a++)for(let b=0;b<=MAX_FRET;b++)for(let c=0;c<=MAX_FRET;c++){const fr=[a,b,c,a],names=fr.map((f,i)=>pitch(4-i,f).name);
+      if(!names.every(n=>t.includes(n))||new Set(names).size<3)continue;
+      const fx=fr.filter(f=>f>0);if(fx.length&&Math.max(...fx)-Math.min(...fx)>3)continue;if(fr.includes(0)&&fx.length&&Math.max(...fx)>4)continue;
+      out.push({fr,dbl:t.indexOf(names[0])});}
+    return out.sort((x,y)=>Math.min(...x.fr)-Math.min(...y.fr));}, // every shape up to fret 22
+  shapeLabel(fr){const lo=Math.min(...fr),hi=Math.max(...fr);return hi===0?'Open strings':lo===hi?`All at fret ${lo}`:`Frets ${lo}–${hi}`;},
+  update(el,anim=true){const C=S.chords,{root,labels,tap,view}=C,tones=this.tones(),col=['var(--rust)','var(--mustard)','var(--forest)'],marks=[],deg=['1','3','5'];
+    const lbl=(k,name)=>labels==='num'?deg[k]:spell(root,name);
+    const shapes=this.shapes();if(C.shape>=shapes.length)C.shape=0;const sh=shapes[C.shape];
+    if(view==='shapes'){for(let s=1;s<=4;s++)for(let f=0;f<=MAX_FRET;f++){const k=tones.indexOf(pitch(s,f).name);if(k>=0&&sh.fr[4-s]!==f)marks.push({s,f,fill:col[k],ghost:true});}
+      sh.fr.forEach((f,i)=>{const s=4-i,p=pitch(s,f),k=tones.indexOf(p.name),isTap=tap&&tap.s===s&&tap.f===f;
+        marks.push({s,f,label:lbl(k,p.name),fill:col[k],text:k===1?'var(--ink)':'#fff',dbl:k===sh.dbl,delay:anim?i*90:0,ring:isTap,pulse:isTap});});}
+    else for(let s=1;s<=4;s++)for(let f=0;f<=MAX_FRET;f++){const p=pitch(s,f),k=tones.indexOf(p.name);if(k<0)continue;
+      const isTap=tap&&tap.s===s&&tap.f===f;marks.push({s,f,label:lbl(k,p.name),fill:col[k],text:k===1?'var(--ink)':'#fff',delay:anim?(f*25+s*10):0,ring:isTap,pulse:isTap});}
+    if(tap&&!marks.some(m=>m.s===tap.s&&m.f===tap.f)){const p=pitch(tap.s,tap.f);marks.push({...tap,label:sharp(p.name),fill:'#9A9585',ring:true,delay:0});}
+    const wrap=$('#fb',el);wrap.innerHTML=board({from:0,to:MAX_FRET,L:820,mute5:true,marks}); // tighter neck so more chord notes fit on screen
+    if(view==='shapes')scrollToFret(wrap,(Math.min(...sh.fr)+Math.max(...sh.fr))/2+.5,true);
+    else if(C.reveal){C.reveal=false;scrollToFret(wrap,7,true);}
+    el.querySelectorAll('[data-root]').forEach(x=>x.classList.toggle('on',x.dataset.root===root));
+    $('#names',el).classList.toggle('on',labels==='name');
+    const names=tones.map(n=>spell(root,n)),isShape=view==='shapes',d=sh.dbl,dn=names[d];
+    $('#picks',el).innerHTML=`<button class="pick press${isShape?'':' on'}" data-view="all"><b>Every ${names.join(' · ')}</b><span>whole neck</span></button>`+
+      shapes.map((x,i)=>`<button class="pick press${isShape&&i===C.shape?' on':''}" data-shape="${i}"><b>${this.shapeLabel(x.fr)}</b><span><i style="background:${col[x.dbl]}"></i>${names[x.dbl]} twice</span></button>`).join('');
+    $('#sect',el).textContent=`How ${root} major is built`;
+    $('#strip',el).innerHTML=MAJOR[root].map((n,i)=>`<div class="sc ${[0,2,4].includes(i)?'d'+(i+1):''}"><b>${spell(root,n)}</b><small>${i+1}</small>${isShape&&i===[0,2,4][d]?'<em>×2</em>':''}</div>`).join('');
+    $('#xcoach',el).outerHTML=isShape
+      ?coachHTML('todo',`A common ${root} shape: frets ${sh.fr.join('-')}, strings 4 to 1. ${dn} (the ${deg[d]}) is circled because it's played twice: four strings, three notes. Faint dots are the other ${names.join(', ')} notes you could use instead.`,'xcoach')
+      :coachHTML('todo',`Every ${names.join(', ')} on the neck belongs to ${root} major. Pick a shape above to see one way players hold them together.`,'xcoach');
+    $('#strumbtn',el).innerHTML=`${ICON.play}Hear ${root} major`;},
+  fret(el,s,f){if(s===5)return toast('The 5th string is muted on this page');S.chords.tap={s,f};this.update(el,false);play('banjo',pitch(s,f).midi);},
+  // One note at a time, then a smooth strum
+  async strum(){const t=++seqToken;let m;
+    if(S.chords.view==='shapes'){m=this.shapes()[S.chords.shape].fr.map((f,i)=>pitch(4-i,f).midi);}
+    else{const tones=this.tones();let r=50;while(NAMES[r%12]!==tones[0])r++;m=[r,r+4,r+7];} // lowest root from D3
+    for(const x of m){if(t!==seqToken)return;play('banjo',x);await wait(NOTE_GAP);}await wait(NOTE_GAP/2);if(t===seqToken)strumNotes(m,60);},
+},
+};
+
+const TUNE_SHEET=`<div class="tunehead"><span class="tile" style="background:var(--mustard)">${ICON.fork}</span><h3>Tune to open G by ear</h3></div>
+  <p>Every lesson uses <b>open G tuning</b>. Play a note here, then pluck the same string on your banjo. Turn the peg slowly until the two sound the same.</p>
+  <div class="strings tunestr">${[[5,'g','5th'],[4,'D','4th'],[3,'G','3rd'],[2,'B','2nd'],[1,'D','1st']].map(([s,n,l])=>`<button class="strbtn press" data-open="${s}" aria-label="Play the ${l} string, ${n}"><b>${n}</b><small>${l}</small></button>`).join('')}</div>
+  <button class="btn primary press" data-act="tuneall">${ICON.play}Play each string, then strum</button>
+  <div class="eartip"><b>Listen for the wobble</b><span>When two notes are almost the same, you'll hear a slow “wah-wah” pulse. Keep turning until it fades away.</span></div>
+  <p class="muted" style="margin-top:10px">Tuning by ear trains the same listening you'll use in every lesson, so it's worth the extra minute.</p>`;
+const INFO={
+  lesson:'<h3>How this lesson works</h3><p>Each step asks you to do one thing on the fretboard or piano. The circle that pulses shows where to tap, and the box under the instruments responds to every tap.</p><p>Continue always works, so you can skip ahead or jump to any step with the bars at the top. Nothing is scored.</p>',
+  notes:'<h3>How this page works</h3><p>Pick a note from the bar at the bottom. Every place it lives, from open to fret 22, lights up. Swipe the neck to see them all. Turn “Show” off to hunt for it yourself—each tap plays and names the note.</p>',
+  scales:'<h3>How this page works</h3><p>The scale is laid out on string 3, open through fret 12. Tap a number, a dot on the neck, or play the whole scale.</p>',
+  chords:'<h3>How this page works</h3><p>Pick a root, then choose what to show on the neck right under the fretboard.</p><p><b>Every note</b> lights up the chord\'s 1, 3 and 5 everywhere on the four long strings. Each <b>shape</b> shows one way to strum the chord on all four strings; one note is played twice, and it\'s circled.</p>',
+  frets:'<h3>Why do frets get closer together?</h3><p>Each fret shortens the vibrating string by the same small proportion—about 5.6%. As the string gets shorter, that same proportion is a smaller distance, so frets crowd together up the neck.</p><p>Twelve frets halve the string, which is exactly one octave higher.</p><div class="draft" style="text-align:left">Draft explanation · pending review</div>',
+  account:'<h3>Preview account</h3><p style="color:var(--ink2)">Your exploring is saved to your account across devices.</p><div class="list"><button>Sound credits</button><button>Sign out</button><button style="color:var(--rust)">Delete account</button></div>',
+};
+
+// ---------- Events ----------
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-step],[data-view],[data-shape],[data-dot],[data-s],[data-k],[data-go],[data-act],[data-open],[data-demo],[data-note],[data-deg],[data-lbl],[data-root]');if(!t)return;
+  const el=cur(),scr=SCREENS[el.dataset.id],d=t.dataset;
+  if(d.step)return scr.goto(el,+d.step);
+  if(d.dot){const pg=t.parentElement.previousElementSibling;return pg.scrollTo({left:+d.dot*(pg.firstElementChild.offsetWidth+12),behavior:'smooth'});}
+  if(d.s)return scr.fret?.(el,+d.s,+d.f);
+  if(d.k)return scr.key?.(el,+d.k);
+  if(d.go){seqToken++;if(!d.stay)while(stack.length>1)stack.pop().remove();return push(d.go);}
+  if(d.open){const s=+d.open;play('banjo',pitch(s,TUNING[s].start).midi);t.classList.add('on');setTimeout(()=>t.classList.remove('on'),350);return;}
+  if(d.demo)return scr.demo?.(el,d.demo);
+  if(d.note){S.notes.note=d.note;S.notes.tap=null;scr.update(el);const l=scr.locs().sort((a,b)=>a.f-b.f)[0];if(l){play('banjo',pitch(l.s,l.f).midi);if(S.notes.reveal)scrollToFret($('#fb',el),l.f);}return;}
+  if(d.deg)return scr.hit(el,+d.deg);
+  if(d.lbl){S[el.dataset.id.replace(/X$/,'')].labels=d.lbl;return scr.update(el,false);}
+  if(d.view){S.chords.reveal=S.chords.view!==d.view;S.chords.view=d.view;S.chords.tap=null;return scr.update(el);}
+  if(d.shape){S.chords.view='shapes';S.chords.shape=+d.shape;S.chords.tap=null;scr.update(el);return scr.strum();}
+  if(d.root&&scr.setRoot)return scr.setRoot(el,d.root);
+  if(d.root){seqToken++;S.chords.root=d.root;S.chords.tap=null;S.chords.shape=0;scr.update(el);return scr.strum();}
+  switch(d.act){
+    case 'back':return pop();
+    case 'home':while(stack.length>2)stack.splice(stack.length-2,1)[0].remove();return pop();
+    case 'info':return sheet(INFO[d.info]);
+    case 'account':return sheet(INFO.account);
+    case 'tune':[5,4,3,2,1].forEach(x=>loadSample(sampleFor('banjo',pitch(x,TUNING[x].start).midi).url));return sheet(TUNE_SHEET); // preload so the strum starts on time
+    case 'tuneall':{audioCtx();const t=++seqToken;[5,4,3,2,1].forEach((x,i)=>setTimeout(()=>{if(t!==seqToken)return;const b=document.querySelector(`#sheet [data-open="${x}"]`);play('banjo',pitch(x,TUNING[x].start).midi);b?.classList.add('on');setTimeout(()=>b?.classList.remove('on'),450);},i*TUNE_GAP));
+      // ...then let all five ring together in one downstroke (5th to 1st)
+      setTimeout(()=>{if(t!==seqToken)return;const bs=[...document.querySelectorAll('#sheet [data-open]')];bs.forEach((b,i)=>setTimeout(()=>b.classList.add('on'),i*STRUM_GAP));
+        strumNotes([5,4,3,2,1].map(x=>pitch(x,TUNING[x].start).midi));setTimeout(()=>bs.forEach(b=>b.classList.remove('on')),900);},5*TUNE_GAP);return;}
+    case 'reveal':S.notes.reveal=!S.notes.reveal;S.notes.tap=null;return scr.update(el);
+    case 'playscale':return scr.playAll(el);
+    case 'strum':return scr.strum();
+    case 'lnext':return scr.next(el);
+    case 'lprev':return scr.prev(el);
+    case 'hint':return scr.hint(el);
+    case 'x':return scr.x(el,d.x);
+    case 'replay':return scr.replay(el);
+    case 'names':{const k=el.dataset.id.replace(/X$/,'');S[k].labels=S[k].labels==='num'?'name':'num';return scr.update(el,false);}
+  }
+});
+document.addEventListener('scroll',e=>{const p=e.target;if(!(p instanceof Element)||!p.matches('[data-pager]'))return;
+  const i=Math.round(p.scrollLeft/(p.firstElementChild.offsetWidth+12));p.nextElementSibling.querySelectorAll('i').forEach((d,k)=>d.classList.toggle('on',k===i));},true);
+
+let drag=null,swallowClick=false;
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const sc=e.target.closest('.pager,.notes,.chain,.picks,.boardwrap');if(!sc)return;
+  drag={sc,x:e.clientX,left:sc.scrollLeft,moved:false};});
+document.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;
+  if(!drag.moved&&Math.abs(dx)>5){drag.moved=true;drag.sc.classList.add('dragging');}
+  if(drag.moved){drag.sc.scrollLeft=drag.left-dx;e.preventDefault();}});
+document.addEventListener('pointerup',e=>{if(!drag)return;const {sc,moved,x}=drag;drag=null;if(!moved)return;swallowClick=true;setTimeout(()=>swallowClick=false,50);
+  sc.classList.remove('dragging');
+  if(sc.matches('[data-pager]')){const w=sc.firstElementChild.offsetWidth+12,dx=e.clientX-x,base=Math.round(sc.scrollLeft/w);
+    const i=Math.abs(dx)>40?Math.max(0,Math.min(sc.children.length-1,dx<0?Math.ceil(sc.scrollLeft/w-.15):Math.floor(sc.scrollLeft/w+.15))):base;sc.scrollTo({left:i*w,behavior:'smooth'});}});
+document.addEventListener('click',e=>{if(swallowClick){e.stopPropagation();e.preventDefault();swallowClick=false;}},true);
+// Trackpad/mouse wheel: horizontal wheel already works; let Shift+wheel or sideways swipes scroll strips too.
+document.addEventListener('wheel',e=>{const sc=e.target.closest('.pager,.notes,.chain');if(!sc||!e.shiftKey)return;sc.scrollLeft+=e.deltaY;e.preventDefault();},{passive:false});
+document.getElementById('app').innerHTML='<div class="statusbar"><span>9:41</span><span><svg width="66" height="12" viewBox="0 0 66 12" fill="#1C3A40"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M30 3.5a9 9 0 0 1 12 0l-1.5 1.6a7 7 0 0 0-9 0zM32.6 6.4a5 5 0 0 1 6.8 0L36 10z"/><rect x="47" y="1" width="17" height="10" rx="3" fill="none" stroke="#1C3A40" stroke-width="1.3"/><rect x="49" y="3" width="13" height="6" rx="1.5"/></svg></span></div><div class="scrim" id="scrim"></div><div class="sheet" id="sheet"></div><div class="toast" id="toast"></div>';
+$('#scrim').onclick=closeSheet;
+push('home');stack[0].classList.add('in');
+</script>
+</body>
+</html>
