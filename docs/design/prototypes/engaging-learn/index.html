@@ -40,6 +40,37 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:12px;font-weight:700;font-size:15px}
 .pill.mustard{background:var(--mustard);color:var(--ink)}
 
+/* Launch: loading + first-run welcome */
+.launch{position:absolute;inset:0;z-index:35;background:var(--cream);transition:opacity .45s ease}
+.launch.gone{opacity:0;pointer-events:none}
+.l-phase{position:absolute;top:var(--sb);left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;transition:opacity .4s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.l-load{justify-content:center;gap:6px;padding-bottom:40px}
+.l-load.out{opacity:0;transform:translateY(-24px)}
+.l-mascot{width:150px;height:150px;object-fit:contain;animation:l-bob 1.6s ease-in-out infinite}
+@keyframes l-bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+.l-word{font-size:46px;line-height:1;margin:2px 0 22px}
+.l-neck{width:300px;height:96px}
+.l-neck .str line{stroke:#B9A27E;stroke-width:1.6;transition:stroke .3s}
+.l-neck .str .v{opacity:0}
+.l-neck .str.tuning line{stroke:var(--rust)}
+.l-neck .str.tuning .v{animation:l-vib .09s linear infinite alternate}
+.l-neck .str.tuning .v2{animation-delay:.045s}
+@keyframes l-vib{to{opacity:.85}}
+.l-neck .str.tuned line{stroke:var(--ink)}
+.l-neck .str text{opacity:0;transition:opacity .3s;font-weight:800;font-size:10.5px;fill:var(--forest)}
+.l-neck .str.tuned text{opacity:1}
+.l-status{margin:12px 0 0;min-height:20px;font-size:14px;font-weight:600;color:var(--ink2);text-align:center}
+.l-welcome{opacity:0;transform:translateY(24px);pointer-events:none;padding:28px 20px 22px}
+.l-welcome.in{opacity:1;transform:none;pointer-events:auto}
+.l-welcome .l-word{font-size:52px;margin:6px 0 10px;text-align:center}
+.l-promise{margin:0;font-size:18px;line-height:1.4;text-align:center;color:var(--ink);max-width:300px}
+.l-welcome .scene{width:100%;flex:1;min-height:200px;margin-top:22px}
+.l-welcome .scene img{width:190px;height:190px;left:10px;bottom:14px}
+.l-welcome .bubble{top:auto;bottom:170px;right:18px;width:160px}
+.l-cta{width:100%;display:flex;flex-direction:column;gap:6px;margin-top:18px}
+.l-cta .link{height:44px;font-weight:700;font-size:15px;color:var(--rust)}
+@media (prefers-reduced-motion:reduce){.l-mascot{animation:none}.l-neck .str.tuning .v{animation:none;opacity:.5}.l-phase,.launch{transition:opacity .2s}}
+
 /* Home */
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px}
 .greet{display:flex;align-items:center;gap:10px}
@@ -243,6 +274,11 @@ button.rn{border:0;padding:0;cursor:pointer}.rn.rcur{transform:scale(1.2);box-sh
 .step-h{font-size:27px;line-height:1.08;margin:0 2px 6px}.step-h.big{font-size:34px;margin-top:8px}
 .stepwhy{margin:0 2px 12px;font-size:15px;line-height:1.45;color:#34494D}
 .lesson .boardwrap{margin-bottom:0}
+.nameit{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px 14px 12px 8px;border-radius:14px;background:#F3E3BF;border:1.5px solid #E6CC92}
+.nameit img{flex:0 0 52px;width:52px;height:52px;object-fit:contain}
+.nameit small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--rustd);margin-bottom:3px}
+.nameit p{margin:0;font-size:14px;line-height:1.45}
+.mc-note.inv{color:var(--ink)}
 .coach{display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);transition:background .2s,border-color .2s}
 .coach p{margin:0;flex:1;font-size:15px;line-height:1.4;font-weight:600}
 .coach .cicon{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff}
@@ -313,7 +349,7 @@ function sampleFor(kind,midi){const up=kind==='piano'&&midi>74,src=up?midi-12:mi
 // Strums use Web Audio so every string starts exactly on time and rings over the others.
 let actx=null;const buffers={};
 function audioCtx(){if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}
-function loadSample(url){return buffers[url]||(buffers[url]=fetch(url).then(r=>r.arrayBuffer()).then(b=>audioCtx().decodeAudioData(b)));}
+function loadSample(url){return buffers[url]||(buffers[url]=fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>audioCtx().decodeAudioData(b)).catch(e=>{delete buffers[url];throw e}));}
 const STRUM_GAP=45; // ms between strings in a strum
 async function strumNotes(midis,gap=STRUM_GAP,kind='banjo'){const ctx=audioCtx(),items=midis.map(m=>sampleFor(kind,m)),bufs=await Promise.all(items.map(i=>loadSample(i.url)));
   const master=ctx.createGain();master.gain.value=.6;const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
@@ -549,8 +585,11 @@ function chordState(L,root){const t=TONES(root),strs=[4,3,2,1],pk=L.pick||{};
   const good=strs.filter(s=>pk[s]!=null&&t.includes(pitch(s,pk[s]).name)),bad=strs.filter(s=>pk[s]!=null&&!t.includes(pitch(s,pk[s]).name)),empty=strs.filter(s=>pk[s]==null);
   const degs=[0,1,2].filter(k=>good.some(s=>pitch(s,pk[s]).name===t[k]));const fr=good.map(s=>pk[s]).filter(f=>f>0);
   const counts=t.map(n=>good.filter(s=>pitch(s,pk[s]).name===n).length);
-  return {t,good,bad,empty,degs,span:fr.length?Math.max(...fr)-Math.min(...fr):0,open:good.filter(s=>pk[s]===0),counts};}
+  const low=good.length?good.reduce((a,s)=>pitch(s,pk[s]).midi<pitch(a,pk[a]).midi?s:a):null;
+  return {t,good,bad,empty,degs,span:fr.length?Math.max(...fr)-Math.min(...fr):0,open:good.filter(s=>pk[s]===0),counts,bass:low?t.indexOf(pitch(low,pk[low]).name):-1};}
+const INV=['root position','first inversion','second inversion'];
 const DEGN=['1','3','5'];
+const NUMW=['','one','two','three','four','five'];
 const orList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' or '+a[a.length-1];
 function toolkitHTML(root){const t=TONES(root);return `<div class="toolkit"><span class="tk-l">Use what you know</span>
   <span class="tk">Open strings: <b>D G B D</b></span><span class="tk">1 fret = 1 key</span><span class="tk">E–F, B–C: 1 fret</span>
@@ -564,7 +603,7 @@ function buildStep(o){const root=o.root;return {...o,noSel:true,
   hintFret(L){const c=chordState(L,root),s=[4,3,2,1].find(s=>!c.good.includes(s));return s?Math.min(...c.t.flatMap(n=>fretsOf(s,n)).filter(f=>f>0)):null;},
   extra(L){const c=chordState(L,root);return `<div class="mychord"><span class="mc-l">Your chord</span>${[4,3,2,1].map(s=>{const f=L.pick[s];if(f==null)return `<span class="slot empty"><small>${ord(s)}</small>${Object.keys(L.pick).length>=3?'<span class="opt">optional</span>':'—'}</span>`;
       const k=c.t.indexOf(pitch(s,f).name);return `<span class="slot${k<0?' off':''}" ${k>=0?`style="background:${DEGC[k]};color:${k===1?'var(--ink)':'#fff'}"`:''}><small>${ord(s)}${f?` · ${f}`:' · open'}</small>${nameAt(s,f)}${k>=0?` <em>${DEGN[k]}</em>`:''}</span>`;}).join('')}</div>
-      <div class="mc-note">Fill any 3 strings with 1, 3 and 5. A fourth string is optional.</div>
+      ${o.showInv&&this.done(L)?`<div class="mc-note inv">Lowest note: <b>${spell(root,c.t[c.bass])}</b> (the ${DEGN[c.bass]}) · ${INV[c.bass]}</div>`:'<div class="mc-note">Fill any 3 strings with 1, 3 and 5. A fourth string is optional.</div>'}
       ${o.toolkit!==false?toolkitHTML(root):''}
       <button class="btn secondary press strum" data-act="x" data-x="strum" ${c.good.length+c.bad.length?'':'disabled'}>${ICON.play}Strum your chord</button>`;},
   x(L,v,el,scr){if(v==='strum')scr.strum([4,3,2,1].filter(s=>L.pick[s]!=null).map(s=>[s,L.pick[s]]));},
@@ -666,7 +705,8 @@ chords:{state:'chd',chapter:'chords',minutes:7,explore:'chordsX',exploreSub:'Try
   outcomes:['Pick the 1, 3 and 5 of a major chord','Find a chord note on every string','Build chords that fit your hand'],
   recap:[['1, 3 and 5, together','A major chord is notes 1, 3 and 5 of its scale, played at the same time.'],
          ['Three strings, one chord','Put 1, 3 and 5 on three strings. A fourth string is optional and doubles one of them.'],
-         ['Shapes are choices','Any mix of 1, 3 and 5 is the chord. Players pick shapes for their sound and how they fit the hand, which is why the same few shapes show up everywhere.']],
+         ['Shapes are choices','Any mix of 1, 3 and 5 is the chord. Players pick shapes for their sound and how they fit the hand, which is why the same few shapes show up everywhere.'],
+         ['Inversions','The lowest note names the voicing: 1 on the bottom is root position, 3 is a first inversion, 5 is a second inversion.']],
   bridge:'Find the scale, take 1, 3 and 5, then find them on the neck in a way that fits your hand. That works for any major chord.',
   muted5:'That\'s the short 5th string. It stays muted while we build chords on the long strings.',
   steps:[
@@ -686,16 +726,20 @@ chords:{state:'chd',chapter:'chords',minutes:7,explore:'chordsX',exploreSub:'Try
   buildStep({t:'Build a G chord',head:'Build your own G chord',root:'G',explainThree:true,banjo:{text:'Strum your chord on the banjo, then tap Hear yours to compare. If a finger is stretching, try a closer note on that string.',strum:true,replay:L=>[4,3,2,1].map(s=>[s,L.pick[s]])},
     why:'Experiment on your banjo first. Find G, B and D on three of the long strings, wherever your fingers feel comfortable pressing them all at the same time. A fourth string is optional. Then tap them here.',
     first:'Tap the notes you found, one per string.',
-    doneMsg:(L,c,names,d)=>c.open.length===4?'All four strings open: that\'s open G! Your banjo is tuned to a G chord.':`That's G major, your way.${d>=0?` ${names[d]} is played twice, since four strings share three notes.`:''}`}),
+    doneMsg:(L,c,names,d)=>(L.firstBass=c.bass,c.open.length===4)?'All four strings open: that\'s open G! Your banjo is tuned to a G chord.':`That's G major, your way.${d>=0?` ${names[d]} is played twice, since four strings share three notes.`:''}`}),
   buildStep({t:'Find another G',head:'Find another way to play G',root:'G',allFretted:true,banjo:{text:'Play your new G chord, then your first one. Same three notes, different places, slightly different sound.',strum:true,replay:L=>[4,3,2,1].map(s=>[s,L.pick[s]])},
     why:'Back to your banjo: find another comfortable G, this time with every note fretted (no open strings). Then tap it here.',
     first:'Tap your new G chord, one note per string. No open strings this time.',
+    showInv:true,
+    nameIt(L,c){const b=c.bass,f=L.firstBass,names=TONES('G');
+      return `<b>Musicians call these inversions.</b> The note at the bottom decides the name: with the 1 lowest it's <b>root position</b>, with the 3 lowest it's a <b>first inversion</b>, and with the 5 lowest it's a <b>second inversion</b>. `+
+        (f!=null&&f>=0&&f!==b?`Your first G had ${names[f]} on the bottom (${INV[f]}). This one has ${names[b]} (${INV[b]}). `:`This one has ${names[b]} on the bottom: ${INV[b]}. `)+`You were building inversions before you knew the word.`;},
     doneMsg:()=>'Another G chord, and both are right: any mix of 1, 3 and 5 is G major. Which one you play comes down to how it sounds in the music and how it fits your hand. Since we all have similar hands, players keep landing on the same few shapes.'}),
-  buildStep({t:'Build C major',head:'Build a C chord',root:'C',banjo:{text:'Strum your C chord, then switch to your G chord and back. Tap Hear yours to compare.',strum:true,replay:L=>[4,3,2,1].map(s=>[s,L.pick[s]])},
+  buildStep({t:'Build C major',head:'Build a C chord',root:'C',showInv:true,banjo:{text:'Strum your C chord, then switch to your G chord and back. Tap Hear yours to compare.',strum:true,replay:L=>[4,3,2,1].map(s=>[s,L.pick[s]])},
     why:'C major is C, E and G. Find a comfortable C chord on your banjo first, then tap it here.',
     first:'Tap the C, E or G you found on each string.',
     doneMsg:(L,c,names,d)=>`C major, your way.${d>=0?` ${names[d]} shows up twice: with four strings and three notes, one repeats. Which one you double changes the sound a little, so let your ear decide.`:''}`}),
-  buildStep({t:'Your turn',head:'Your turn: build D major',root:'D',toolkit:true,banjo:{text:'Strum your D chord, then switch between your G, C and D. Which ones are easiest to move between?',strum:true,replay:L=>[4,3,2,1].map(s=>[s,L.pick[s]])},
+  buildStep({t:'Your turn',head:'Your turn: build D major',root:'D',showInv:true,toolkit:true,banjo:{text:'Strum your D chord, then switch between your G, C and D. Which ones are easiest to move between?',strum:true,replay:L=>[4,3,2,1].map(s=>[s,L.pick[s]])},
     why:'D major is D, F♯ and A. Find it on your banjo first, then tap it here.',
     first:'Tap the D, F♯ or A you found on each string.',
     doneMsg:()=>'D major, built from scratch. Chord charts are made the same way: 1, 3 and 5, in spots that sound good and fit a hand.'}),
@@ -720,8 +764,8 @@ function lessonScreen(id){const C=LESSONS[id];return {
         ${id==='fundamentals'?'<button class="row-btn card press" data-act="info" data-info="frets"><span>Why do frets get closer together?</span><span>›</span></button>':''}${DRAFT}`;
       $('#lbar',el).innerHTML=`<button class="btn primary press" data-act="lnext">Start lesson</button>`;return;}
     if(L.step>n){const next=CH[ch+1];
-      lesson.innerHTML=`<div class="recap-top"><img src="/apps/mobile/assets/mascot-guide.png" alt=""><div class="bubble static">That's the whole lesson. Here are the three ideas to take with you.</div></div>
-        <div class="steplbl">Recap</div><h1 class="display step-h">Three ideas to keep</h1>
+      lesson.innerHTML=`<div class="recap-top"><img src="/apps/mobile/assets/mascot-guide.png" alt=""><div class="bubble static">That's the whole lesson. Here are the ${NUMW[C.recap.length]} ideas to take with you.</div></div>
+        <div class="steplbl">Recap</div><h1 class="display step-h">${NUMW[C.recap.length].replace(/^./,x=>x.toUpperCase())} ideas to keep</h1>
         <div class="recap">${C.recap.map(([t,p],i)=>`<div class="card"><span class="num" style="background:${NUMC[i%4]}">${i+1}</span><span><b>${t}</b><span>${p}</span></span></div>`).join('')}</div>
         <div class="keepclose"><span class="bicon">${ICON.banjo}</span><p>Before moving on, play through each step once more on your banjo, without looking at the screen.</p></div>
         ${C.explore?`<button class="row-btn card press" data-go="${C.explore}" data-stay="1"><span>Explore on your own<small class="rowsub">${C.exploreSub}</small></span><span>›</span></button>`:''}
@@ -742,7 +786,8 @@ function lessonScreen(id){const C=LESSONS[id];return {
     const base=st.coach(L),[kind,text]=L.msg?['try',L.msg]:base,hint=base[2],done=st.done(L);
     $('#coach',el).className=`coach ${kind}`;
     $('#coach',el).innerHTML=`<span class="cicon">${kind==='good'?ICON.check:ICON.tap}</span><p>${text}</p>${hint&&!L.hint&&!done?'<button class="hintbtn press" data-act="hint">Hint</button>':''}`;
-    const ob=$('#onbanjo',el),showB=done&&st.banjo;if(showB&&!ob.firstChild){ob.innerHTML=`<div class="onbanjo"><span class="bicon">${ICON.banjo}</span><div><small>Now on your banjo</small><p>${st.banjo.text}</p></div>${st.banjo.replay?`<button class="hearbtn press" data-act="replay">${typeof st.banjo.replay==='function'?'Hear yours':'Hear it'}</button>`:''}</div>`;
+    const ob=$('#onbanjo',el),showB=done&&st.banjo;let ni=$('#nameit',el);if(!ni){ni=document.createElement('div');ni.id='nameit';ob.before(ni);}
+    ni.innerHTML=done&&st.nameIt?`<div class="nameit"><img src="/apps/mobile/assets/mascot-guide.png" alt=""><div><small>There's a word for that</small><p>${st.nameIt(L,chordState(L,st.root))}</p></div></div>`:'';if(showB&&!ob.firstChild){ob.innerHTML=`<div class="onbanjo"><span class="bicon">${ICON.banjo}</span><div><small>Now on your banjo</small><p>${st.banjo.text}</p></div>${st.banjo.replay?`<button class="hearbtn press" data-act="replay">${typeof st.banjo.replay==='function'?'Hear yours':'Hear it'}</button>`:''}</div>`;
       setTimeout(()=>{const ls=$('#lesson',el);ls.scrollTo({top:ls.scrollHeight,behavior:'smooth'})},250);}else if(!showB)ob.innerHTML='';
     $('#lbar',el).innerHTML=`<button class="btn secondary press" data-act="lprev">Back</button><button class="btn primary press${done?' ready':' soft'}" data-act="lnext">Continue</button>`;},
   fret(el,s,f){const L=this.L(),st=C.steps[L.step-1];if(!st)return;
@@ -975,7 +1020,40 @@ document.addEventListener('click',e=>{if(swallowClick){e.stopPropagation();e.pre
 document.addEventListener('wheel',e=>{const sc=e.target.closest('.pager,.notes,.chain');if(!sc||!e.shiftKey)return;sc.scrollLeft+=e.deltaY;e.preventDefault();},{passive:false});
 document.getElementById('app').innerHTML='<div class="statusbar"><span>9:41</span><span><svg width="66" height="12" viewBox="0 0 66 12" fill="#1C3A40"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M30 3.5a9 9 0 0 1 12 0l-1.5 1.6a7 7 0 0 0-9 0zM32.6 6.4a5 5 0 0 1 6.8 0L36 10z"/><rect x="47" y="1" width="17" height="10" rx="3" fill="none" stroke="#1C3A40" stroke-width="1.3"/><rect x="49" y="3" width="13" height="6" rx="1.5"/></svg></span></div><div class="scrim" id="scrim"></div><div class="sheet" id="sheet"></div><div class="toast" id="toast"></div>';
 $('#scrim').onclick=closeSheet;
+// ---------- Launch: loading screen, then a one-time welcome ----------
+// Real work: preload the five open-string samples (5th→1st, the tuner's order) so first taps sound instantly.
+function launchNeck(){const W=300,top=14,gap=17,nut=26,L=W-nut-6,F=12,g=f=>(1-Math.pow(2,-f/12))/(1-Math.pow(2,-F/12)),x=f=>nut+L*g(f),y=k=>top+(k-1)*gap;
+  let h=`<svg class="l-neck" viewBox="0 0 ${W} 96" aria-hidden="true"><rect x="${nut}" y="${top-8}" width="${L+4}" height="${y(5)-top+16}" rx="3" fill="var(--wood)" stroke="var(--woodline)" stroke-width="1.2"/><rect x="${nut-3}" y="${top-8}" width="4" height="${y(5)-top+16}" fill="#F2E6CF" stroke="var(--woodline)" stroke-width="1"/>`;
+  for(let f=1;f<=F;f++)h+=`<line x1="${x(f)}" y1="${top-8}" x2="${x(f)}" y2="${y(5)+8}" stroke="var(--fret)" stroke-width="1.4"/>`;
+  [3,5,7,10].forEach(f=>h+=`<circle cx="${(x(f-1)+x(f))/2}" cy="${(y(2)+y(3))/2+8}" r="3" fill="#F2E6CF"/>`);
+  for(let k=1;k<=5;k++){const x0=k===5?x(5):nut,yy=y(k),n=sharp(NAMES[TUNING[k].midi%12]);
+    h+=`<g class="str" data-str="${k}"><line x1="${x0}" y1="${yy}" x2="${W-4}" y2="${yy}"/><line class="v" x1="${x0}" y1="${yy-1.6}" x2="${W-4}" y2="${yy-1.6}"/><line class="v v2" x1="${x0}" y1="${yy+1.6}" x2="${W-4}" y2="${yy+1.6}"/>`+
+      (k===5?`<circle cx="${x0}" cy="${yy}" r="3.4" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/><text x="${x0-8}" y="${yy+4}" text-anchor="end">${n}</text>`:`<text x="${nut-8}" y="${yy+4}" text-anchor="end">${n}</text>`)+`</g>`;}
+  return h+'</svg>';}
+const ORD=['','1st','2nd','3rd','4th','5th'];
+function showLaunch(){const app=document.getElementById('app'),el=document.createElement('div');el.className='launch';el.id='launch';
+  el.innerHTML=`<div class="l-phase l-load" role="status" aria-live="polite"><img class="l-mascot" src="/apps/mobile/assets/mascot-guide.png" alt=""><h1 class="display l-word">BanjoBrain</h1>${launchNeck()}<p class="l-status">Tuning up to open G…</p></div>
+  <div class="l-phase l-welcome" aria-hidden="true"><h1 class="display l-word">BanjoBrain</h1><p class="l-promise">Real, practical music theory for bluegrass banjo.</p>
+    <div class="scene">${SCENE}<img src="/apps/mobile/assets/mascot-guide.png" alt=""><div class="bubble">Hi, I'm Picky. Let's figure out how your banjo works.</div></div>
+    <div class="l-cta"><button class="btn primary press" data-launch="start">Get started</button><button class="link press" data-launch="signin">I already have an account</button></div></div>`;
+  app.appendChild(el);return el;}
+async function boot(){const el=showLaunch(),status=$('.l-status',el),wait=ms=>new Promise(r=>setTimeout(r,ms)),fast=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const ready=Promise.all([document.fonts?.load('46px Caprasimo').catch(()=>{}),$('.l-mascot',el).decode?.().catch(()=>{})]);
+  const jobs={};[5,4,3,2,1].forEach(k=>jobs[k]=loadSample(sampleFor('banjo',pitch(k,TUNING[k].start).midi).url).then(()=>true,()=>false));
+  await ready;let failed=0;
+  for(const k of [5,4,3,2,1]){const g=$(`.str[data-str="${k}"]`,el);g.classList.add('tuning');status.textContent=`Tuning the ${ORD[k]} string…`;
+    const [ok]=await Promise.all([jobs[k],wait(fast?120:340)]);if(!ok)failed++;g.classList.replace('tuning','tuned');}
+  status.textContent=failed?'Some sounds didn\'t load. They\'ll retry when you tap.':'In tune. Open G.';await wait(failed?1600:(fast?200:550));
+  let seen=false;try{seen=localStorage.getItem('bb-welcomed')==='1'}catch{}
+  if(seen)return finishLaunch(el);
+  $('.l-load',el).classList.add('out');const w=$('.l-welcome',el);w.classList.add('in');w.removeAttribute('aria-hidden');$('.l-load',el).setAttribute('aria-hidden','true');$('[data-launch="start"]',w).focus({preventScroll:true});
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-launch]');if(!b)return;try{localStorage.setItem('bb-welcomed','1')}catch{}
+    if(b.dataset.launch==='signin')toast('Sign-in happens here in the app');finishLaunch(el);});}
+function finishLaunch(el){el.classList.add('gone');setTimeout(()=>el.remove(),480);}
 push('home');stack[0].classList.add('in');
+// ?welcome replays the first-run welcome.
+if(new URLSearchParams(location.search).has('welcome'))try{localStorage.removeItem('bb-welcomed')}catch{}
+boot();
 </script>
 </body>
 </html>

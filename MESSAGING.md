@@ -22,6 +22,8 @@ Each lesson should answer:
 3. How can I transform or transfer it to a different context?
 4. What can I independently figure out afterward?
 
+Jargon comes after discovery: students do the thing first, then Picky names it ("There's a word for that"). A term should label something the student has already experienced, never be a prerequisite for it.
+
 Learning model: **Recognize → Transform → Apply → Understand**; interaction flow **Learn → Play → Check → Complete**. Those are complementary descriptions, not necessarily UI labels for every step.
 
 ## Product narrative
