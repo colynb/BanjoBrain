@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import {AttemptStore} from './attempt-store';
+import {validateNeckAttempt,neckNamespace,type NeckAttempt} from './neck-lesson';
+import { PlayedStore } from './played-store';
 import { ProgressStore, type ProgressSnapshot } from './progress-store';
 import { createProgressRemote } from './progress-remote';
 import type { CompletedSession } from './progress';
@@ -59,10 +62,14 @@ export function useProgress(userId: string, client: SupabaseClient | null) {
     }
   }
   async function pauseForDeletion() {
+    await new AttemptStore<NeckAttempt>(userId,AsyncStorage,validateNeckAttempt,neckNamespace,true).eraseForDeletion();
+    await new PlayedStore(userId,AsyncStorage).eraseForDeletion();
     const result = await store.pauseForDeletion();
     if (mounted.current) setSnapshot(result);
   }
   async function clearDeleted() {
+    await new AttemptStore<NeckAttempt>(userId,AsyncStorage,validateNeckAttempt,neckNamespace,true).eraseForDeletion();
+    await new PlayedStore(userId,AsyncStorage).eraseForDeletion();
     const result = await store.clearDeleted();
     if (mounted.current) setSnapshot(result);
   }

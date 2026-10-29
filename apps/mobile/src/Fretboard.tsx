@@ -5,14 +5,14 @@ import { noteForString } from './banjo-notes';
 import Svg, { Circle, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import type { Voicing } from './lessons';
 type FretboardProps = {
-  voicing: Voicing; compact?: boolean; hideName?: boolean; onStringPress?: (string: number) => void; disabled?: boolean;
+  voicing: Voicing; compact?: boolean; compactAudio?: boolean; hideName?: boolean; onStringPress?: (string: number) => void; disabled?: boolean;
 };
 export function Fretboard(props: FretboardProps) {
   // New voices for a new chord: never expose the previous chord's loaded audio
   // while replacement assets are still being prepared.
   return <SoundingFretboard key={props.voicing.id} {...props} />;
 }
-function SoundingFretboard({ voicing, compact = false, hideName = false, onStringPress, disabled = false }: FretboardProps) {
+function SoundingFretboard({ voicing, compact = false, compactAudio = false, hideName = false, onStringPress, disabled = false }: FretboardProps) {
   const sounds = useBanjoAudio(voicing);
   function tapString(string: number) {
     if (disabled) return;
@@ -47,7 +47,7 @@ function SoundingFretboard({ voicing, compact = false, hideName = false, onStrin
       {[1,2,3,4].map(string => <Rect key={`tap${string}`} x={44} y={y(string)-12} width={270} height={24} fill="transparent"
         {...(Platform.OS === 'web' ? { onClick: () => tapString(string) } : { onPress: () => tapString(string) })} />)}
     </Svg>
-    <View style={styles.audioRow}>
+    {!compactAudio && <View style={styles.audioRow}>
       {[1,2,3,4].map(string => <View key={string} style={styles.noteControl}>
         <Pressable accessibilityRole="button"
           accessibilityLabel={onStringPress ? `Choose string ${string} and hear its note` : `Play string ${string}, ${noteForString(voicing,string)}`}
@@ -57,7 +57,7 @@ function SoundingFretboard({ voicing, compact = false, hideName = false, onStrin
         </Pressable>
         <Text style={styles.stringLabel}>String {string}</Text>
       </View>)}
-    </View>
+    </View>}
     <Pressable accessibilityRole="button" accessibilityLabel="Hear all four played strings together" accessibilityState={{disabled}}
       disabled={disabled} onPress={sounds.playChord} style={({pressed}) => [styles.listen,(disabled || pressed) && {opacity:.5}]}>
       <Ionicons name="volume-high" size={25} color="#A83F22" /><Text style={styles.audioText}>Hear chord</Text>

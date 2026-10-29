@@ -6,9 +6,14 @@ import type { MetronomeEngine } from './metronome-engine';
 import { MAX_BPM, MIN_BPM } from './metronome-timing';
 
 function KeepPracticeAwake() { useKeepAwake('banjobrain-metronome',{suppressDeactivateWarnings:true});return null; }
-export function Metronome() {
-  const [bpm,setBpm]=useState(60),[active,setActive]=useState(false),[loading,setLoading]=useState(false);
-  const [subdivisions,setSubdivisions]=useState(true);
+export function Metronome({bpm:controlledBpm,onBpmChange,subdivisions:controlledSubdivisions,onSubdivisionsChange,enabled=true}:{bpm?:number;onBpmChange?:(bpm:number)=>void;subdivisions?:boolean;onSubdivisionsChange?:(value:boolean)=>void;enabled?:boolean}={}) {
+  const [localBpm,setLocalBpm]=useState(60),[active,setActive]=useState(false),[loading,setLoading]=useState(false);
+  const bpm=controlledBpm ?? localBpm;
+  function changeBpm(value:number){setLocalBpm(value);onBpmChange?.(value);}
+  useEffect(()=>{if(!enabled)stop();},[enabled]);
+  const [localSubdivisions,setLocalSubdivisions]=useState(true);
+  const subdivisions=controlledSubdivisions ?? localSubdivisions;
+  function setSubdivisions(value:boolean){setLocalSubdivisions(value);onSubdivisionsChange?.(value);}
   const [display,setDisplay]=useState({phase:'ready',beat:0,bar:0,subdivision:0}),[error,setError]=useState('');
   const engine=useRef<MetronomeEngine|null>(null),generation=useRef(0);
   function stop() { generation.current++;engine.current?.stop();engine.current=null;setActive(false);setLoading(false);setDisplay({phase:'ready',beat:0,bar:0,subdivision:0}); }
@@ -23,7 +28,7 @@ export function Metronome() {
     return ()=>clearInterval(timer);
   },[active]);
   async function start() {
-    if(loading || active)return;
+    if(loading || active || !enabled)return;
     const ticket=++generation.current;setLoading(true);setError('');
     try {
       // Lazy import avoids crashing the rest of the app if accidentally opened in Expo Go.
@@ -40,10 +45,10 @@ export function Metronome() {
     {active && Platform.OS!=='web' && <KeepPracticeAwake />}
     <View style={styles.row}><Text style={styles.label}>Metronome</Text><Text style={styles.caption}>4-bar count-off</Text></View>
     <View style={styles.row}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Decrease tempo by 5 BPM" accessibilityState={{disabled:active || loading || bpm<=MIN_BPM}} disabled={active || loading || bpm<=MIN_BPM} onPress={()=>setBpm(value=>Math.max(MIN_BPM,value-5))} style={styles.control}><Ionicons name="remove" size={23} color="#142F38" /></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Decrease tempo by 5 BPM" accessibilityState={{disabled:active || loading || bpm<=MIN_BPM}} disabled={active || loading || bpm<=MIN_BPM} onPress={()=>changeBpm(Math.max(MIN_BPM,bpm-5))} style={styles.control}><Ionicons name="remove" size={23} color="#142F38" /></Pressable>
       <Text accessibilityLabel={`${bpm} foot taps per minute`} style={styles.tempo}>{bpm} <Text style={styles.caption}>BPM</Text></Text>
-      <Pressable accessibilityRole="button" accessibilityLabel="Increase tempo by 5 BPM" accessibilityState={{disabled:active || loading || bpm>=MAX_BPM}} disabled={active || loading || bpm>=MAX_BPM} onPress={()=>setBpm(value=>Math.min(MAX_BPM,value+5))} style={styles.control}><Ionicons name="add" size={23} color="#142F38" /></Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel={active || loading ? 'Stop metronome' : 'Start metronome with four-bar count-off'} onPress={active || loading ? stop : ()=>{void start();}} style={styles.play}><Ionicons name={active || loading ? 'stop' : 'play'} size={21} color="#FFFFFF" /></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Increase tempo by 5 BPM" accessibilityState={{disabled:active || loading || bpm>=MAX_BPM}} disabled={active || loading || bpm>=MAX_BPM} onPress={()=>changeBpm(Math.min(MAX_BPM,bpm+5))} style={styles.control}><Ionicons name="add" size={23} color="#142F38" /></Pressable>
+      <Pressable accessibilityRole="button" disabled={!enabled} accessibilityState={{disabled:!enabled}} accessibilityLabel={active || loading ? 'Stop metronome' : 'Start metronome with four-bar count-off'} onPress={active || loading ? stop : ()=>{void start();}} style={styles.play}><Ionicons name={active || loading ? 'stop' : 'play'} size={21} color="#FFFFFF" /></Pressable>
     </View>
     <Text style={styles.caption}>Bluegrass BPM · 2 foot taps per measure</Text>
     <View style={styles.row}><Text style={styles.caption}>Lighter in-between clicks</Text><Switch accessibilityLabel="Lighter in-between clicks" value={subdivisions} onValueChange={setSubdivisions} disabled={active || loading} trackColor={{false:'#DAD2C2',true:'#395A44'}} /></View>
