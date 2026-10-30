@@ -14,7 +14,7 @@ BanjoBrain helps players understand *how music works on the banjo* so they can r
 The message is NOT `memorize more chord shapes` or `learn songs faster` as a primary promise.
 
 ## Teaching approach
-Prioritize transferable relationships over rote memorization. Example: a major triad is built from root, major third and perfect fifth (scale degrees 1–3–5 of its major scale). With that understanding, students can find those notes and reason about voicings/inversions across the neck. Relative to major intervals, minor triad = 1–♭3–5; dominant seventh = 1–3–5–♭7. The role of repetition is fluency and automaticity **after understanding**, not mechanical recall alone.
+Prioritize transferable relationships over rote memorization. Example: a major triad is built from root, major third and perfect fifth (scale degrees 1–3–5 of its major scale). With that understanding, students can find those notes and reason about chord shapes across the neck (banjo players name chords by shape and fret, so inversion names are only an optional theory footnote). Relative to major intervals, minor triad = 1–♭3–5; dominant seventh = 1–3–5–♭7. The role of repetition is fluency and automaticity **after understanding**, not mechanical recall alone.
 
 Each lesson should answer:
 1. What simple musical rule applies?

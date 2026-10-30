@@ -9,7 +9,7 @@ Ship BanjoBrain **free v1 to both Apple App Store and Google Play** as an indepe
 Required user accounts with clear sign-in benefit and cloud-synced progress; a short, correctly validated five-string banjo learning/practice flow; basic quiz feedback; a small standalone landing page. Avoid features not required to ship. Keep user-visible progress and failures understandable.
 
 ## Design
-Respect the approved flat, simple Americana-accented design. One bold display headline per screen; avoid photo imagery, glossy gradients, heavy shadows and competing visual flourishes. Fretboard content always comes first. Thumb-pick mascot must be anatomically coherent and face travel direction in normal walking poses. Don't spend implementation cycles endlessly redesigning it.
+Respect the approved flat, simple Americana-accented design. One bold display headline per screen; avoid photo imagery, glossy gradients, heavy shadows and competing visual flourishes. Fretboard content always comes first. Thumb-pick mascot must be anatomically coherent and face travel direction in normal walking poses. Don't spend implementation cycles endlessly redesigning it. Cards never use a thick or colored left-border accent unless the user explicitly asks for one.
 
 ## Lesson accuracy
 All past AI-generated chord examples and concept-image fretboards are **unvalidated**. Do not copy them into shipped lesson data without independent note/fret/string/voicing checks and explicit content approval. Five-string banjo anatomy matters, including 5th string starting at 5th fret.
