@@ -329,7 +329,60 @@ This replaces steps 1 and 2 of the Chapter 6 plan above. The chapter now has fou
 
 ## Students build every chord a step proposes — user-approved 2026-11-01
 General rule for lesson steps: when a step asks the student to play a set of chords, the student builds each one on the fretboard, note by note. Playback buttons don't replace building, because the repetition is the point.
-- **Seventh Chords step 4 ("Your turn: G, C, D7, G"):** the student builds all four chords in order, one note on each of the four long strings, in any position on the neck. The board doesn't snap back to the nut, and replaying a chip scrolls to where that chord was built.
+- **Seventh Chords step 4 ("Your turn: G, C, D7, G"):** the student builds all four chords in order, one note per string on at least three long strings (a fourth is optional), in any position on the neck. A valid chord strums but doesn't advance on its own: a "Next chord ›" button ("Finish" on the last) moves on, so a fourth string can still be added. The board doesn't snap back to the nut, and replaying a chip scrolls to where that chord was built.
   - Any correct voicing counts. D7 must include its D and its C; the F♯ and A are optional.
   - Wrong notes get named. Faint dots show the chord just built. Hint shows the suggested shape (G open, C 2-0-1-2, D7 0-2-1-0).
   - Finished chords become replay chips, and "Play all four" plays the progression back.
+
+## Chapter navigation returns to the chapter overview — 2026-11-01
+Inside a chapter's steps (and on its completion page), the header back arrow now goes to that chapter's overview page. Back from the overview goes to Learn. Tapping the chapter title above the step bars also opens the overview. Previously the back arrow skipped straight to Learn, so the overview was hard to get back to.
+
+## Understanding Scales opens with "What's a scale?" — 2026-11-01
+A new first step, before half and whole steps, lets the student hear what a scale is.
+- **Two buttons:** "All 12 notes" plays every fret on the 3rd string, open to 12 (G to G). "G major scale" plays only frets 0, 2, 4, 5, 7, 9, 11 and 12.
+- **Board:** during the scale, the notes it keeps show as labeled dots and the skipped frets fade.
+- **Coach:** after both, it says the scale keeps 7 of the 12 notes, which gives the do-re-mi sound, and that the pattern of small and big steps comes next.
+- **Gate:** Continue unlocks after both runs are heard.
+- **Chapter:** outcomes and recap gain "what a scale is". The later "Hear it" step was removed as redundant, so the chapter stays at 5 steps.
+- **Scale names sheet (2026-11-01):** after both runs on "What's a scale?", an info card appears: "Major is one type of scale…". Its link, "Scale names, and what bluegrass uses", opens a draft sheet with three parts:
+  - A table of scale types: major, minor, major and minor pentatonic, blues, Mixolydian, Dorian, chromatic.
+  - Modes, explained as major-scale notes started elsewhere (D Mixolydian from G major).
+  - What bluegrass leans on, and why: G/C/D major keys, major pentatonic, Mixolydian twang ("Old Joe Clark"), blue notes (B♭→B on the 3rd string), minor/Dorian ("Shady Grove"), and its old-time/British Isles, gospel and blues roots.
+  The content is pending musical review.
+
+## Instruction card sits above the fretboard — user-approved 2026-11-01
+On every lesson step, the coach/instruction card now sits above the fretboard. It goes below any widget above the board, such as the scale strip or Positions slots. Playback buttons and the banjo card stay below the board.
+
+This is a deliberate exception to "fretboard content always comes first". On busy steps, such as the minor chord steps with the scale strip and Positions slots, the user accepted that the fretboard starts lower on the screen.
+
+## Understanding Scales "Your turn" builds D major on the 4th string — 2026-11-01
+This replaces "build A major" from 3rd string fret 2. The student builds D major from the open 4th string with W–W–H–W–W–W–H. The intro refers back to Fretboard Fundamentals ("each string starts on a different piano key").
+
+The done message points out that the frets match G major on the 3rd string (0, 2, 4, 5, 7, 9, 11, 12). Only the string's starting note changes. The piano starts on D.
+
+## Understanding Scales Explore: roots on top, open-string scales — 2026-11-01
+- **Layout:** the "Start on" root picker now sits above the fretboard.
+- **Strings:** D major is laid out on the 4th string and B major on the 2nd, the open strings that start on those notes. G stays on the 3rd string. C starts at fret 1 on the 2nd string, and E at fret 2 on the 1st string (user preferences). A and F still climb the 3rd string from G.
+- **Coach:** it names the string, and for open-string roots adds "which starts on [root]".
+- **Subtitle:** "Pick a starting note, then build the scale with the recipe: W–W–H–W–W–W–H."
+- **Help sheet:** updated to match.
+- **Build mode (2026-11-01):** the Explore page is now "Build any major scale".
+  - **Building:** after picking a root, only the root shows. The student taps each next note on that string. The coach names the next step ("a whole step up, two frets" or "a half step up, one fret"), and the recipe bar fills in, with "?" for notes not yet placed.
+  - **Wrong taps:** a wrong fret on the right string names the note and repeats the needed step. A tap on another string points back to the scale's string.
+  - **Finishing:** the scale gets a celebration toast, then plays. After that, every note, the piano and "Play [root] major" work as before. The Play button stays disabled until the scale is built.
+  - **Layout:** the coach card sits above the fretboard here too.
+
+## Explore pages are reachable from the chapter overview — 2026-11-01
+Each chapter overview with an Explore page now has a "Free play" section under the step list. It holds "Explore on your own", the same link as on the finish page. That covers Find Your Notes, Understanding Scales, Building Chords and Minor Chords. Back from Explore returns to the overview. The Scales Explore subtitle is now "Pick a starting note and build any major scale".
+- **Steady instruction card (2026-11-01):** the card always reserves two lines of height. Within a step, or an Explore visit, it never shrinks back after growing, so changing messages don't make the fretboard jump up and down. The height resets on the next step.
+- **Banjo card (2026-11-01):** each finished scale on the Scales Explore page shows a "Get out your banjo!" card with that scale's string and frets, plus the tuning link. The page scrolls to show it, as lesson steps do.
+
+## Seventh Chords Explore: "Any major, then its 7" — 2026-11-01
+A new free-play page for Chapter 6, built like the Minor Chords Explore page. It's linked from the chapter overview and finish page.
+- **Build a major:** the student builds any major chord, anywhere on the neck. It's named with a toast.
+- **Add the ♭7:** the student adds its ♭7 (e.g. C for D). Any mix of 1, 3, 5 and ♭7 counts, as long as the root and the ♭7 are there, so the 3 is optional as in the two-finger D7. Wrong notes are named, along with the chord's notes. Removing the root gets a nudge.
+- **Compare and resolve:**
+  - Buttons: "[X]" and "[X]7", plus a 4–5–1 progression button, "[IV] → [X]7 → [Y]" (C → D7 → G, A → B7 → E). It plays the 4 chord (a whole step below the root), then the 7 chord, then its resolution a 5th below. The 4 and landing chords are generated near the student's 7 chord: each is the closest complete voicing (all three chord notes, small stretch) from each string's nearest chord notes. From the open D7, that gives the familiar 2-0-1-2 C.
+  - In the resolution, each string moves to the nearest note of the target chord, and the ♭7 visibly drops one fret.
+  - A "Sevenths you've made" list keeps a running tally. The next board tap starts a new chord.
+- **Help sheet:** a draft sheet explains the page.
