@@ -360,7 +360,7 @@ button.rn{border:0;padding:0;cursor:pointer}.rn.rcur{transform:scale(1.2);box-sh
 .shtab{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:14px}.shtab th,.shtab td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}.shtab th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
 .ni-h{margin:0 0 4px;font-size:18px;font-weight:800;line-height:1.2;color:var(--rustd)}
 .nameit p{margin:0;font-size:14px;line-height:1.45}
-@keyframes pbpulse{0%,100%{box-shadow:0 0 0 0 rgba(188,71,40,.35)}50%{box-shadow:0 0 0 6px rgba(188,71,40,0)}}button.playing{animation:pbpulse 1s ease-out infinite;border-color:var(--rust)!important}@media (prefers-reduced-motion:reduce){button.playing{animation:none}}.bbc{border-radius:5px;transition:background .15s,color .15s}.bbc.on{background:var(--rust);color:#fff;box-shadow:0 0 0 3px var(--rust)}.coach[hidden]{display:none}.coach{min-height:69px;box-sizing:border-box;display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);transition:background .2s,border-color .2s}
+@keyframes pbpulse{0%,100%{box-shadow:0 0 0 0 rgba(188,71,40,.35)}50%{box-shadow:0 0 0 6px rgba(188,71,40,0)}}button.playing{animation:pbpulse 1s ease-out infinite;border-color:var(--rust)!important}@media (prefers-reduced-motion:reduce){button.playing{animation:none}}.bbc{border-radius:5px;transition:background .15s,color .15s}.bbc.on{background:var(--rust);color:#fff;box-shadow:0 0 0 3px var(--rust)}.pstyle{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}.ps-l{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-right:2px}.pchip{padding:6px 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}.pchip.on{background:var(--ink);border-color:var(--ink);color:#fff}.coach[hidden]{display:none}.coach{min-height:69px;box-sizing:border-box;display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);transition:background .2s,border-color .2s}
 .coach p{margin:0;flex:1;font-size:15px;line-height:1.4;font-weight:600}
 .coach .cicon{flex:0 0 var(--badge);height:var(--badge);border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff}
 .coach.try .cicon{background:var(--mustard);color:var(--ink)}
@@ -1178,8 +1178,8 @@ seventh:{state:'sev',chapter:'seventh',minutes:6,explore:'seventhX',exploreSub:'
     extra(L){return `<div class="abpair"><button class="btn secondary press" data-act="x" data-x="maj">${ICON.play}D</button><button class="btn secondary press" data-act="x" data-x="sev" ${L.low?'':'disabled'}>${ICON.play}D7</button></div><div class="abpair" style="margin-top:8px"><button class="btn secondary press" data-act="x" data-x="resd" ${L.low?'':'disabled'}>${ICON.play}C → D → G</button><button class="btn secondary press" data-act="x" data-x="res" ${L.low?'':'disabled'}>${ICON.play}C → D7 → G</button></div>`;},
     // C → D7 → G (4–5–1): C sets up G as home, then D7 (without the F♯ if the student turned it off) lands on open G.
     // The C note (♭7) drops one fret to B, G's 3. C → D → G plays the same with plain D, for comparison.
-    async x(L,v,el,scr){if(v==='res'||v==='resd'){if(!L.low)return;const plain=v==='resd';L.res=false;L.alt=false;L.cv=true;L.via=null;scr.update(el,false);scr.strum(C_MAJ);let t=seqToken;await wait(1100);if(t!==seqToken)return;
-        L.cv=false;L.alt=plain;scr.update(el,false);scr.strum(plain?D_MAJ:d7(L));t=seqToken;await wait(1100);if(t!==seqToken)return;L.res=true;L.via=plain?'d':'d7';scr.update(el,false);return scr.strum(G_OPEN);}
+    async x(L,v,el,scr){if(v==='res'||v==='resd'){if(!L.low)return;const plain=v==='resd';L.res=false;L.alt=false;L.cv=true;L.via=null;scr.update(el,false);const t=++seqToken;downUp(C_MAJ);await wait(BAR);if(t!==seqToken)return;
+        L.cv=false;L.alt=plain;scr.update(el,false);downUp(plain?D_MAJ:d7(L));await wait(BAR);if(t!==seqToken)return;L.res=true;L.via=plain?'d':'d7';scr.update(el,false);return downUp(G_OPEN);}
       if(L.low){L.res=false;L.cv=false;L.alt=v==='maj';scr.update(el,false);}scr.strum(v==='maj'?D_MAJ:d7(L));},
     coach(L){return L.res&&L.via==='d'?['good','That\'s C → D → G. It lands, but gently. Now tap C → D7 → G and listen to the middle chord: the C note adds the lean that makes G feel like home.']
       :L.res&&L.no3?['good','Without the F♯, many players hear it land even more cleanly. The 1st and 4th strings ring D in both chords, so only two notes move: the C slides down one fret to B, and the A steps down to G. That\'s the D7 most players use: 0-2-1-0. It\'s easier to hold, too: the full D7 needs fret 1 and fret 4 at once, a stretch. Tap fret 4 on the 1st string to bring the F♯ back.']
@@ -1255,7 +1255,7 @@ seventh:{state:'sev',chapter:'seventh',minutes:6,explore:'seventhX',exploreSub:'
     extra(L){return `<div class="cseq">${this.seq.map(([n],i)=>{const c=this.col[n];return `<button class="press${i<L.p?' cs-done':i===L.p?' cs-now':''}${i===L.show?' cs-on':''}" style="${i<L.p?`background:${c};border-color:${c};color:#fff`:i===L.p?`border-color:${c};color:${c}`:''}" data-act="x" data-x="${i}" ${i<L.p?'':'disabled'}>${n}</button>`;}).join('')}</div>`
       +(this.done(L)?`<button class="btn secondary press strum" data-act="x" data-x="all">${ICON.play}Play all four</button>`:this.check(L).ok?`<button class="btn primary press strum" data-act="x" data-x="next">${L.p===3?'Finish':'Next chord ›'}</button>`:'');},
     async x(L,v,el,scr){if(v==='next'){if(!this.check(L).ok)return;L.got[L.p]=this.list(L.pick);L.p++;L.pick={};L.hint=false;L.okKey=null;return scr.update(el,false);}
-      if(v==='all'){const t=++seqToken;for(let i=0;i<4;i++){L.show=i;scr.update(el,false);strumNotes(L.got[i].map(([s,f])=>pitch(s,f).midi),60);await wait(1100);if(t!==seqToken)return;}L.show=null;return scr.update(el,false);}
+      if(v==='all'){const t=++seqToken;for(let i=0;i<4;i++){L.show=i;scr.update(el,false);downUp(L.got[i]);await wait(BAR);if(t!==seqToken)return;}L.show=null;return scr.update(el,false);}
       const i=+v;if(i>=L.p)return;L.show=L.show===i?null:i;scr.update(el,false);if(L.show!=null){const fr=L.got[i].map(x=>x[1]);scrollToFret($('#fb',el),(Math.min(...fr)+Math.max(...fr))/2,true);scr.strum(L.got[i]);}},
     coach(L){if(this.done(L))return ['good','Home. Wherever you play it, D7\'s C sits one fret above B, a note of G, and wants to drop into it. That pull is a big part of why D7 leads so well back to G. Tap Play all four to hear your progression.'];
       const c=this.seq[L.p],{l,bad,ok}=this.check(L);
@@ -1470,6 +1470,40 @@ function recipeBar(fr,lab,cur){const st=fr[0],pos=i=>`calc(14px + (100% - 28px) 
   return `<div class="recipe"><div class="rtrack"></div><div class="rfill" style="width:calc((100% - 28px) * ${cur>0?(fr[cur]-st)/12:0})"></div>
     ${STEPS.map((w,i)=>`<div class="rbr ${cur>0&&i===cur-1?'now still':i<cur?'done':''}" style="left:${pos(i)};width:${span(i)}"><span class="${w===2?'W':'H'}">${w===2?'W':'H'}</span></div>`).join('')}
     ${fr.map((f,i)=>`<button class="rn press${i%7===0?' root':''}${i===cur?' rcur':''}" data-deg="${i}" style="left:${pos(i)}">${lab(i)}</button>`).join('')}</div>`;}
+// Playback styles for the chord free-play pages: a strum, or a one-bar banjo roll over the chord.
+// Roll patterns are strings, one per eighth note; 5 is the open 5th string (G). A string the chord doesn't use rings open
+// if that note is in the chord; otherwise it borrows the note from the nearest string the chord uses.
+// Draft patterns, pending musical review.
+const ROLLS={fwd:[3,2,1,5,2,1,5,1],bwd:[1,2,3,1,2,5,1,2],fr:[3,2,1,5,1,2,3,1],foggy:[2,1,5,1,3,1,5,1]};
+const PSTYLES=[['strum','Strum'],['fwd','Forward roll'],['bwd','Backward roll'],['fr','Forward-reverse'],['foggy','Foggy Mountain']],ROLL_GAP=170;
+// Chord sequences play one bar per chord, back to back with no gap. A roll fills the bar; in a sequence a strum becomes
+// a down strum, then an up strum half a bar later, so strummed sequences keep the same time.
+const BAR=8*ROLL_GAP,chordDur=()=>BAR;
+function downUp(list){const m=list.map(([s,f])=>pitch(s,f).midi),t=seqToken;strumNotes(m,60);setTimeout(()=>{if(t===seqToken)strumNotes([...m].reverse(),60);},BAR/2);}
+function playChord(list,seq){const st=S.playStyle||'strum';if(!list.length)return;
+  if(st==='strum')return seq?downUp(list):strumNotes(list.map(([s,f])=>pitch(s,f).midi),60);
+  const pcs=new Set(list.map(([s,f])=>pitch(s,f).name));
+  const at=s=>{if(s===5)return pitch(5,TUNING[5].start).midi;const own=list.find(x=>x[0]===s);if(own)return pitch(s,own[1]).midi;if(pcs.has(pitch(s,0).name))return pitch(s,0).midi;
+    const near=list.reduce((a,x)=>Math.abs(x[0]-s)<Math.abs(a[0]-s)?x:a);return pitch(near[0],near[1]).midi;};
+  return strumNotes(ROLLS[st].map(at),ROLL_GAP);}
+const styleBar=()=>`<div class="pstyle"><span class="ps-l">Play as</span>${PSTYLES.map(([k,n])=>`<button class="pchip press${(S.playStyle||'strum')===k?' on':''}" data-act="pstyle" data-v="${k}">${n}</button>`).join('')}</div>`;
+// "See the scale" sheet for a chord built on the free-play pages: the root's major scale (any root, spelled by letter),
+// with the chord's notes lit. Minor and 7th chords explain their one changed note. Includes where to play it on one string.
+function majorScaleOf(rootN,sp0){const r=NAMES.indexOf(rootN),LET='CDEFGAB',li=LET.indexOf(sp0[0]);return [0,2,4,5,7,9,11].map((k,i)=>spellIn(LET[(li+i)%7],NAMES[(r+k)%12]));}
+function scaleOnString(rootN){let best=null;for(const s of [4,3,2,1]){const f=(NAMES.indexOf(rootN)-NAMES.indexOf(pitch(s,0).name)+12)%12;if(!best||f<best.f)best={s,f};}
+  return {...best,frets:[0,2,4,5,7,9,11,12].map(k=>best.f+k)};}
+const scaleLink=(rootN,sp0,q,label)=>`<button class="morelink press" style="margin-top:10px" data-act="scalesheet" data-v="${rootN}|${sp0}|${q}|${label}">See the ${sp0} major scale ›</button>`;
+function scaleSheet(v){const [rootN,sp0,q,label]=v.split('|'),nm=majorScaleOf(rootN,sp0),on=scaleOnString(rootN),lit=[0,2,4];
+  const LET='CDEFGAB',b3=spellIn(LET[(LET.indexOf(sp0[0])+2)%7],NAMES[(NAMES.indexOf(rootN)+3)%12]),b7=spellIn(LET[(LET.indexOf(sp0[0])+6)%7],NAMES[(NAMES.indexOf(rootN)+10)%12]);
+  const intro=q==='min'?`Your chord, ${label}, uses notes 1 and 5 of this scale, with the 3 one fret lower: ${nm[2]} → ${b3}.`
+    :q==='7'?`Your chord, ${label}, is notes 1, 3 and 5 of this scale, plus the 7 one fret lower: ${nm[6]} → ${b7}.`
+    :`Your chord, ${label}, is notes 1, 3 and 5 of this scale.`;
+  return `<h3>${sp0} major scale</h3><p>${intro}</p>
+    <div class="scalestrip" style="margin:0 0 14px">${nm.map((n,i)=>`<div class="sc ${lit.includes(i)?'d'+(i+1):''}"><b>${n}</b><small>${i+1}</small>${q==='min'&&i===2?'<em>♭</em>':q==='7'&&i===6?'<em>♭</em>':''}</div>`).join('')}</div>
+    <button class="btn primary press" data-act="scaleplay" data-v="${on.s}|${on.frets.join(',')}">${ICON.play}Play ${sp0} major</button>
+    <p style="margin-top:12px"><b>On your banjo:</b> the ${ord(on.s)} string, ${on.f?`fret ${on.f}`:'open'}, then frets ${on.frets.slice(1).join(', ')}.</p>
+    <div class="draft" style="text-align:left">Draft explanation · pending review</div>`;}
+async function scalePlay(v){const [s,fr]=v.split('|'),t=++seqToken;for(const f of fr.split(',')){if(t!==seqToken)return;play('banjo',pitch(+s,+f).midi);await wait(380);}}
 const SCENE=`<svg viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice"><rect width="360" height="190" fill="#D3E0DE"/><path d="M0 120 C70 95 130 92 200 104 S310 92 360 84 V190 H0Z" fill="#9DB79C"/><path d="M0 150 C80 128 150 130 230 140 S320 128 360 124 V190 H0Z" fill="#46684B"/><path d="M0 172 C90 162 200 164 360 170 V190 H0Z" fill="#DCB070"/></svg>`;
 const SCREENS={
 home:{render:()=>`
@@ -1571,7 +1605,7 @@ scalesX:{
 // Phases: 0 build a major · 1 turn it minor · 2 done (compare; the next board tap starts a new chord)
 minorX:{
   render:()=>`${xhead('minor','Any major, then its minor','Build any major chord, anywhere on the neck. Once it\'s recognized, turn it into its minor.')}
-    <div id="mxpicky"></div><div class="boardwrap" id="fb"></div><div id="mxbtns"></div>
+    <div id="mxpicky"></div><div class="boardwrap" id="fb"></div><div id="mxbtns"></div>${styleBar()}
     <div class="coach" id="xcoach" aria-live="polite"></div>${DRAFT}</div>
   ${xbar('minor')}`,
   mount(el){S.minx={pick:{},ph:0,alt:false,pop:false,done:[]};this.update(el);},
@@ -1586,7 +1620,7 @@ minorX:{
       :M.ph===1?`Now turn ${M.majName} into ${this.minName(M)}.`:'Compare them below. Then tap the neck to build another major chord.';
     $('#mxpicky',el).innerHTML=`<div class="picky${M.pop?' pop':''}"><img src="/apps/mobile/assets/mascot-guide.png" alt=""><p>${say}</p></div>`;M.pop=false;
     $('#mxbtns',el).innerHTML=(M.ph>0?`<div class="abpair"><button class="btn secondary press" data-act="x" data-x="maj">${ICON.play}${M.majName}</button><button class="btn secondary press" data-act="x" data-x="min" ${M.ph===2?'':'disabled'}>${ICON.play}${M.ph===2?M.minLabel:this.minName(M)}</button></div>`:'')
-      +(M.done.length?`<p class="muted" style="margin:10px 2px 0;font-size:13.5px">Minors you've made: ${M.done.join(', ')}</p>`:'');
+      +(M.ph>0?scaleLink(M.rootN,M.majName.split(' ')[0],M.ph===2?'min':'maj',M.ph===2?M.minLabel:M.majName):'')+(M.done.length?`<p class="muted" style="margin:10px 2px 0;font-size:13.5px">Minors you've made: ${M.done.join(', ')}</p>`:'');
     let kind='todo',text;
     if(M.ph===2){kind='good';text=`${M.majName} to ${M.minLabel}: one note dropped one fret. Tap ${M.majName} and ${M.minLabel} to compare.`;}
     else if(!l.length)text='Tap the notes of a major chord, one per string, on at least three strings.';
@@ -1599,12 +1633,13 @@ minorX:{
     if(M.ph===2){M.pick={};M.ph=0;}
     if(M.pick[s]===f)delete M.pick[s];else M.pick[s]=f;play('banjo',pitch(s,f).midi);
     const {l,ch}=this.info(M.pick),mid=()=>l.map(([s,f])=>pitch(s,f).midi);
-    if(ch&&ch.q==='maj'&&(M.ph===0||ch.t[0]!==M.rootN)){M.ph=1;M.maj={...M.pick};M.majName=ch.label;M.rootN=ch.t[0];M.pop=true;cheer(`That's ${ch.label}!`);setTimeout(()=>strumNotes(mid()),350);}
-    else if(M.ph===1&&ch&&ch.q==='min'&&ch.t[0]===M.rootN){M.ph=2;M.minLabel=ch.label;M.pop=true;M.done.push(ch.label);cheer(`Nice, that's ${ch.label}!`);setTimeout(()=>strumNotes(mid()),350);}
+    if(ch&&ch.q==='maj'&&(M.ph===0||ch.t[0]!==M.rootN)){M.ph=1;M.maj={...M.pick};M.majName=ch.label;M.rootN=ch.t[0];M.pop=true;cheer(`That's ${ch.label}!`);setTimeout(()=>playChord(l),350);}
+    else if(M.ph===1&&ch&&ch.q==='min'&&ch.t[0]===M.rootN){M.ph=2;M.minLabel=ch.label;M.pop=true;M.done.push(ch.label);cheer(`Nice, that's ${ch.label}!`);setTimeout(()=>playChord(l),350);}
     this.update(el);},
   x(el,v){const M=S.minx,mids=pk=>this.list(pk).map(([s,f])=>pitch(s,f).midi);
-    if(v==='maj'&&M.maj){if(M.ph===2){M.alt=true;this.update(el);}return strumNotes(mids(M.maj));}
-    if(v==='min'&&M.ph===2){M.alt=false;this.update(el);return strumNotes(mids(M.pick));}},
+    if(v==='maj'&&M.maj){if(M.ph===2){M.alt=true;this.update(el);}return playChord(this.list(M.maj));}
+    if(v==='min'&&M.ph===2){M.alt=false;this.update(el);return playChord(this.list(M.pick));}},
+  replay(el){const M=S.minx;playChord(this.list(M.ph===2&&M.alt?M.maj:M.pick));},
 },
 
 // Seventh Chords free play: blank board. Build any major chord (any root, any octave), then add its ♭7.
@@ -1612,7 +1647,7 @@ minorX:{
 // The 3 is optional in the 7th chord, as in the lesson's two-finger D7: it needs its root and ♭7, and only 1, 3, 5, ♭7.
 seventhX:{
   render:()=>`${xhead('seventh','Any major, then its 7','Build any major chord, anywhere on the neck. Then add its ♭7 and hear where it wants to go.')}
-    <div id="sxpicky"></div><div class="coach" id="xcoach" aria-live="polite"></div><div class="boardwrap" id="fb"></div><div id="sxbtns"></div>
+    <div id="sxpicky"></div><div class="coach" id="xcoach" aria-live="polite"></div><div class="boardwrap" id="fb"></div><div id="sxbtns"></div>${styleBar()}
     ${DRAFT}</div>
   ${xbar('seventh')}`,
   mount(el){S.sevx={pick:{},ph:0,view:null,pop:false,done:[]};this.update(el);},
@@ -1645,7 +1680,7 @@ seventhX:{
     $('#sxpicky',el).innerHTML=`<div class="picky${M.pop?' pop':''}"><img src="/apps/mobile/assets/mascot-guide.png" alt=""><p>${say}</p></div>`;M.pop=false;
     $('#sxbtns',el).innerHTML=(M.ph>0?`<div class="abpair"><button class="btn secondary press" data-act="x" data-x="maj">${ICON.play}${M.majName.replace(' major','')}</button><button class="btn secondary press" data-act="x" data-x="sev" ${M.ph===2?'':'disabled'}>${ICON.play}${P.sev}</button></div>
       <div class="abpair" style="margin-top:8px"><button class="btn secondary press" data-act="x" data-x="res" ${M.ph===2?'':'disabled'}>${ICON.play}${P.four} → ${P.sev} → ${P.tgt}</button></div>`:'')
-      +(M.done.length?`<p class="muted" style="margin:10px 2px 0;font-size:13.5px">Sevenths you've made: ${M.done.join(', ')}</p>`:'');
+      +(M.ph>0?scaleLink(M.rootN,M.majName.split(' ')[0],M.ph===2?'7':'maj',M.ph===2?P.sev:M.majName):'')+(M.done.length?`<p class="muted" style="margin:10px 2px 0;font-size:13.5px">Sevenths you've made: ${M.done.join(', ')}</p>`:'');
     let kind='todo',text;
     if(M.ph===2)kind='good',text=M.view==='res'?`${P.four} sets up ${P.tgt} as home. Then ${P.sev} pulls, and each string moves to the nearest note of ${P.tgt}: the ♭7, ${P.b7sp}, slides down one fret into it. That's the 4–5–1, the pull resolving.`
       :`${P.sev}: ${M.majName} plus ${P.b7sp}, its ♭7. Compare it with ${M.majName.replace(' major','')}, then tap ${P.four} → ${P.sev} → ${P.tgt}.`;
@@ -1661,22 +1696,23 @@ seventhX:{
     if(M.ph===2){M.pick={};M.ph=0;}
     if(M.pick[s]===f)delete M.pick[s];else M.pick[s]=f;play('banjo',pitch(s,f).midi);
     const {l,names,ch}=this.info(M.pick),mid=()=>l.map(([s,f])=>pitch(s,f).midi);
-    if(ch&&ch.q==='maj'&&(M.ph===0||ch.t[0]!==M.rootN)){M.ph=1;M.maj={...M.pick};M.majName=ch.label;M.rootN=ch.t[0];M.pop=true;cheer(`That's ${ch.label}!`);setTimeout(()=>strumNotes(mid()),350);}
-    else if(M.ph===1&&this.isSev(M,names)){const P=this.parts(M);M.ph=2;M.sev={...M.pick};M.pop=true;if(!M.done.includes(P.sev))M.done.push(P.sev);cheer(`Nice, that's ${P.sev}!`);setTimeout(()=>strumNotes(mid()),350);}
+    if(ch&&ch.q==='maj'&&(M.ph===0||ch.t[0]!==M.rootN)){M.ph=1;M.maj={...M.pick};M.majName=ch.label;M.rootN=ch.t[0];M.pop=true;cheer(`That's ${ch.label}!`);setTimeout(()=>playChord(l),350);}
+    else if(M.ph===1&&this.isSev(M,names)){const P=this.parts(M);M.ph=2;M.sev={...M.pick};M.pop=true;if(!M.done.includes(P.sev))M.done.push(P.sev);cheer(`Nice, that's ${P.sev}!`);setTimeout(()=>playChord(l),350);}
     this.update(el);},
   async x(el,v){const M=S.sevx,mids=l=>l.map(([s,f])=>pitch(s,f).midi);
-    if(v==='maj'&&M.maj){M.view=M.ph===2?'maj':null;this.update(el);return strumNotes(mids(this.list(M.maj)));}
-    if(v==='sev'&&M.ph===2){M.view=null;this.update(el);return strumNotes(mids(this.list(M.sev)));}
-    if(v==='res'&&M.ph===2){const t=++seqToken,F=this.fourV(M);M.view='four';this.update(el);strumNotes(mids(F));await wait(1100);if(t!==seqToken)return;
-      M.view=null;this.update(el);strumNotes(mids(this.list(M.sev)));await wait(1100);if(t!==seqToken)return;
-      M.view='res';this.update(el);const L2=this.landing(M),fr=[...L2,...F,...this.list(M.sev)].map(x=>x[1]);scrollToFret($('#fb',el),(Math.min(...fr)+Math.max(...fr))/2,true);strumNotes(mids(L2));}},
+    if(v==='maj'&&M.maj){M.view=M.ph===2?'maj':null;this.update(el);return playChord(this.list(M.maj));}
+    if(v==='sev'&&M.ph===2){M.view=null;this.update(el);return playChord(this.list(M.sev));}
+    if(v==='res'&&M.ph===2){const t=++seqToken,F=this.fourV(M);M.view='four';this.update(el);playChord(F,true);await wait(chordDur());if(t!==seqToken)return;
+      M.view=null;this.update(el);playChord(this.list(M.sev),true);await wait(chordDur());if(t!==seqToken)return;
+      M.view='res';this.update(el);const L2=this.landing(M),fr=[...L2,...F,...this.list(M.sev)].map(x=>x[1]);scrollToFret($('#fb',el),(Math.min(...fr)+Math.max(...fr))/2,true);playChord(L2,true);}},
+  replay(el){const M=S.sevx;playChord(M.view==='maj'?this.list(M.maj):M.view==='res'?this.landing(M):M.view==='four'?this.fourV(M):this.list(M.pick));},
 },
 
 // Building Chords free play: blank board. Build any major chord, anywhere (any root, any octave). The app names it,
 // strums it and, when it matches, names the banjo shape (F shape, D shape, barre). Notes stay editable.
 chordsX:{
   render:()=>`${xhead('chords','Any major chord, anywhere','Build a major chord anywhere on the neck. We\'ll name it and tell you which shape your hand is making.')}
-    <div id="cxpicky"></div><div class="boardwrap" id="fb"></div><div id="cxbtns"></div>
+    <div id="cxpicky"></div><div class="boardwrap" id="fb"></div><div id="cxbtns"></div>${styleBar()}
     <div class="coach" id="xcoach" aria-live="polite"></div>${DRAFT}</div>
   ${xbar('chords')}`,
   mount(el){S.chx={pick:{},last:null,pop:false,made:[]};this.update(el);},
@@ -1694,7 +1730,7 @@ chordsX:{
       :M.made.length?'Build another major chord, anywhere on the neck.':'Build any major chord, anywhere on the neck. Tap one note per string.';
     $('#cxpicky',el).innerHTML=`<div class="picky${M.pop?' pop':''}"><img src="/apps/mobile/assets/mascot-guide.png" alt=""><p>${say}</p></div>`;M.pop=false;
     $('#cxbtns',el).innerHTML=(l.length?`<div class="abpair"><button class="btn secondary press" data-act="x" data-x="play" ${l.length>=3?'':'disabled'}>${ICON.play}${isMaj?ch.label:'Play it'}</button><button class="btn secondary press" data-act="x" data-x="clear">Start over</button></div>`:'')
-      +(M.made.length?`<p class="muted" style="margin:10px 2px 0;font-size:13.5px">Chords you've made: ${M.made.join(', ')}</p>`:'');
+      +(isMaj?scaleLink(ch.t[0],ch.sp[0],'maj',ch.label):'')+(M.made.length?`<p class="muted" style="margin:10px 2px 0;font-size:13.5px">Chords you've made: ${M.made.join(', ')}</p>`:'');
     let kind='todo',text;
     if(isMaj){kind='good';const dn=names.length===4?ch.sp[ch.t.indexOf(names[0])]:null;
       text=`${ch.label} ${at}${shape?(at==='with open strings'?`. That's the <b>${shape}</b>, with the nut as your barre`:`, using the <b>${shape}</b>`):''}.${dn&&names[0]===names[3]?` ${dn} is played twice: four strings, three notes.`:''}${shape?'':' It isn\'t one of the three common shapes, and that\'s fine: it\'s still '+ch.label+'.'}`;}
@@ -1707,10 +1743,11 @@ chordsX:{
     const {l,ch,shape,at,key}=this.info(M.pick);
     if(ch&&ch.q==='maj'&&key!==M.last){M.last=key;M.pop=true;cheer(`That's ${ch.label}!`);
       const item=`${ch.label}${shape?` (${shape})`:''}`;if(!M.made.includes(item))M.made.push(item);
-      setTimeout(()=>strumNotes(l.map(([s,f])=>pitch(s,f).midi)),350);}
+      setTimeout(()=>playChord(l),350);}
     this.update(el);},
+  replay(el){const l=this.list(S.chx.pick);if(l.length>=3)playChord(l);},
   x(el,v){const M=S.chx;
-    if(v==='play')return strumNotes(this.list(M.pick).map(([s,f])=>pitch(s,f).midi));
+    if(v==='play')return playChord(this.list(M.pick));
     if(v==='clear'){M.pick={};M.last=null;this.update(el);}},
 },
 };
@@ -1804,6 +1841,9 @@ document.addEventListener('click',e=>{
     case 'strum':return scr.strum();
     case 'lnext':return scr.next(el);
     case 'lprev':return scr.prev(el);
+    case 'scalesheet':return sheet(scaleSheet(t.dataset.v));
+    case 'scaleplay':return scalePlay(t.dataset.v);
+    case 'pstyle':S.playStyle=t.dataset.v;document.querySelectorAll('.pchip').forEach(x=>x.classList.toggle('on',x.dataset.v===S.playStyle));return scr.replay?.(el);
     case 'bb':return bbPlay(t.dataset.v==='b7');
     case 'lhome':return scr.L().step>0?scr.goto(el,0):pop(); // in a chapter, back goes to its overview first
     case 'hint':return scr.hint(el);

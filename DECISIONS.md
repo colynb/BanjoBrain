@@ -396,3 +396,19 @@ The Seventh Chords index page has a "Common songs using 7th chords" section, bet
 
 ## Play buttons pulse while playing — 2026-11-01
 Any button with the play icon gets a rust border and a soft pulsing ring from the moment it's tapped until its sound finishes. This covers lessons, Explore pages and sheets. The pulse continues through multi-chord sequences like C → D7 → G and stops about 1.3 s after the last note. Reduced-motion users get a static rust border instead of the pulse.
+
+## Playback styles on chord free-play pages — 2026-11-01
+The chord Explore pages (Building Chords, Minor Chords, Seventh Chords) have a "Play as" chip row: Strum, Forward roll, Backward roll, Forward-reverse, Foggy Mountain.
+- **Scope:** every chord those pages play follows the chosen style, including recognition strums, compare buttons and the 4–5–1 progression. Sequences wait for each roll to finish. Picking a chip replays the current chord in that style, and the choice carries across pages.
+- **Rolls:** one bar of eighth notes. Draft string patterns, pending musical review: forward 3-2-1-5-2-1-5-1, backward 1-2-3-1-2-5-1-2, forward-reverse 3-2-1-5-1-2-3-1, Foggy Mountain 2-1-5-1-3-1-5-1.
+- **5th string:** always open G.
+- **Missing strings:** a string the chord doesn't use rings open if its note is in the chord, otherwise it borrows the nearest used string's note.
+- **Not included:** the note and scale Explore pages play single notes, so they don't get the picker.
+
+## "See the scale" from any chord built in free play — 2026-11-01
+On the Building Chords, Minor Chords and Seventh Chords Explore pages, a "See the [root] major scale ›" link appears once a chord is recognized. It opens a sheet with three parts:
+- **The scale:** the root's major scale, for any root, spelled by letter (F G A B♭ C D E). The chord's 1, 3 and 5 are lit.
+- **Minor and 7 chords:** a minor chord explains its ♭3 (e.g. "C♯ → C"), and a 7 chord its ♭7, each with a ♭ badge on that note.
+- **Playing it:** a "Play [root] major" button, plus "On your banjo", which places the scale on the long string where the root sits lowest (F: 4th string from fret 3).
+Minor chords show the major scale with the lowered 3, matching how the lessons teach minor, not a separate minor scale. The sheet is a draft pending review.
+- **Chord sequences (2026-11-01):** multi-chord playback gives each chord one bar (1.36 s, eight roll notes at 170 ms) with no gap between chords. That covers the Explore 4–5–1 and the lesson's C → D → G, C → D7 → G and "Play all four". In Strum style, each chord in a sequence is a down strum, then an up strum half a bar later. Single chords still get one strum.
