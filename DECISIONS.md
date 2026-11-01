@@ -386,3 +386,13 @@ A new free-play page for Chapter 6, built like the Minor Chords Explore page. It
   - In the resolution, each string moves to the nearest note of the target chord, and the ♭7 visibly drops one fret.
   - A "Sevenths you've made" list keeps a running tally. The next board tap starts a new chord.
 - **Help sheet:** a draft sheet explains the page.
+
+## Blackberry Blossom card in Seventh Chords — user-approved 2026-11-01
+The Seventh Chords index page has a "Common songs using 7th chords" section, between the step list and Free play. Its first entry, "Blackberry Blossom: B7 leading to Em, in the key of G", opens a draft sheet. (It was first an info card at the end of step 4. The user moved it so it isn't hidden.) Other chapters can add a songs section the same way.
+- **Play buttons:** "Em → B → Em" and "Em → B7 → Em", played in rhythm at 100 BPM as Blackberry Blossom's phrase: 3 bars of Em (boom-chick), 1 bar of B or B7 as a forward-reverse roll, then 2 bars of Em. The roll is the standard 3-2-1-5-1-2-3-1 with the open 5th string (G) as a drone. The user chose this over a 4th-string substitute, accepting the G against B's D♯. The backing engine now supports roll bars (8 eighth notes). Playback stops if the sheet is closed. While it plays, the chord name that's sounding is highlighted in rust in the tapped button's label (Em, then B7, then Em), and the highlight clears at the end.
+- **Explanation:** the tune's second part leans into E minor. B7 adds A, which drops to G, on top of B's D♯, which rises to E. It's a 7 chord resolving somewhere other than home (a secondary dominant), though the sheet doesn't use that term.
+- **Banjo voicings** (strings 4→1, checked against the pitch model): Em 5-4-5-5 (G B E G), B 4-4-4-4 (F♯ B D♯ F♯), B7 4-4-4-7 (F♯ B D♯ A), the barre plus pinky from step 3 on the 1st string. It was first 7-4-4-4, but the roll skips the 4th string, so B and B7 sounded identical.
+- **Background:** the user prefers B7 there in their own playing. Blackberry Blossom is a traditional tune, so it's free to use.
+
+## Play buttons pulse while playing — 2026-11-01
+Any button with the play icon gets a rust border and a soft pulsing ring from the moment it's tapped until its sound finishes. This covers lessons, Explore pages and sheets. The pulse continues through multi-chord sequences like C → D7 → G and stops about 1.3 s after the last note. Reduced-motion users get a static rust border instead of the pulse.

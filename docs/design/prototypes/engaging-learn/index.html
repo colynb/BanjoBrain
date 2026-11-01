@@ -360,7 +360,7 @@ button.rn{border:0;padding:0;cursor:pointer}.rn.rcur{transform:scale(1.2);box-sh
 .shtab{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:14px}.shtab th,.shtab td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}.shtab th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
 .ni-h{margin:0 0 4px;font-size:18px;font-weight:800;line-height:1.2;color:var(--rustd)}
 .nameit p{margin:0;font-size:14px;line-height:1.45}
-.coach[hidden]{display:none}.coach{min-height:69px;box-sizing:border-box;display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);transition:background .2s,border-color .2s}
+@keyframes pbpulse{0%,100%{box-shadow:0 0 0 0 rgba(188,71,40,.35)}50%{box-shadow:0 0 0 6px rgba(188,71,40,0)}}button.playing{animation:pbpulse 1s ease-out infinite;border-color:var(--rust)!important}@media (prefers-reduced-motion:reduce){button.playing{animation:none}}.bbc{border-radius:5px;transition:background .15s,color .15s}.bbc.on{background:var(--rust);color:#fff;box-shadow:0 0 0 3px var(--rust)}.coach[hidden]{display:none}.coach{min-height:69px;box-sizing:border-box;display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);transition:background .2s,border-color .2s}
 .coach p{margin:0;flex:1;font-size:15px;line-height:1.4;font-weight:600}
 .coach .cicon{flex:0 0 var(--badge);height:var(--badge);border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff}
 .coach.try .cicon{background:var(--mustard);color:var(--ink)}
@@ -441,7 +441,7 @@ async function strumNotes(midis,gap=STRUM_GAP,kind='banjo'){const ctx=audioCtx()
 // Notes are scheduled ahead on the Web Audio clock so the rhythm stays steady; damped with a quick fade so the chick is short.
 let backing=null;
 function stopBacking(){if(!backing)return;clearInterval(backing.timer);backing.timers.forEach(clearTimeout);backing=null;}
-async function startBacking(bars,bpm,onBar,alive){stopBacking();const ctx=audioCtx(),all=[...new Set(bars.flatMap(b=>[b.root,b.fifth,...b.chick]))];
+async function startBacking(bars,bpm,onBar,alive){stopBacking();const ctx=audioCtx(),all=[...new Set(bars.flatMap(b=>[b.root,b.fifth,...b.chick,...(b.roll||[])]))];
   const bufs={};await Promise.all(all.map(async m=>{const it=sampleFor('banjo',m);bufs[m]={buf:await loadSample(it.url),rate:it.rate};}));
   const master=ctx.createGain();master.gain.value=.55;const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
   const voice=(m,t,gain,dur)=>{const {buf,rate}=bufs[m],src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buf;src.playbackRate.value=rate;
@@ -449,7 +449,9 @@ async function startBacking(bars,bpm,onBar,alive){stopBacking();const ctx=audioC
   const beat=60/bpm,me={timer:0,timers:[],next:ctx.currentTime+.1,n:0};backing=me;
   me.timer=setInterval(()=>{if(backing!==me)return;if(!alive()){stopBacking();return;}
     while(me.next<ctx.currentTime+.15){const bar=Math.floor(me.n/4)%bars.length,k=me.n%4,b=bars[bar],t=me.next;
-      if(k===0||k===2)voice(k===0?b.root:b.fifth,t,.95,beat*.85);else b.chick.forEach((m,i)=>voice(m,t+i*.012,.5,.11));
+      lastSound=performance.now(); // keeps the tapped play button pulsing while the rhythm plays
+      if(b.roll){voice(b.roll[k*2],t,.8,beat*.9);voice(b.roll[k*2+1],t+beat/2,.8,beat*.9);} // a bar can be a roll: 8 eighth notes instead of boom-chick
+      else if(k===0||k===2)voice(k===0?b.root:b.fifth,t,.95,beat*.85);else b.chick.forEach((m,i)=>voice(m,t+i*.012,.5,.11));
       if(k===0)me.timers.push(setTimeout(()=>{if(backing===me)onBar(bar);},Math.max(0,(t-ctx.currentTime)*1000)));
       me.next+=beat;me.n++;}},25);}
 // Bass notes for the boom: the chord's root and 5, placed low (D3 up to C♯4, the 4th and 3rd string range)
@@ -544,6 +546,18 @@ function piano(openMidi,sel){
 // ---------- Screens ----------
 const $=(sel,root=document)=>root.querySelector(sel);
 let stack=[];
+// Play buttons pulse while their sound plays. A tapped play button is remembered by its attributes (pages often
+// redraw buttons mid-sequence), and it keeps pulsing while notes keep sounding: each play()/strumNotes() call
+// counts, so multi-chord sequences with ~1s gaps pulse throughout. It stops 1.3s after the last sound.
+let PB=null,lastSound=0;
+{const _play=play,_strum=strumNotes;play=(...a)=>{lastSound=performance.now();return _play(...a);};strumNotes=(...a)=>{lastSound=performance.now();return _strum(...a);};}
+const isPlayBtn=b=>!!b.querySelector('path[d="M5 3.5v11l9-5.5z"]'); // the play icon's triangle
+const pbKey=b=>['data-act','data-x','data-v','data-deg','id'].map(k=>b.getAttribute(k)).join('|');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!isPlayBtn(b))return;
+  document.querySelectorAll('button.playing').forEach(x=>x.classList.remove('playing'));PB={key:pbKey(b)};lastSound=performance.now();},true);
+setInterval(()=>{if(!PB)return;const on=performance.now()-lastSound<1300;
+  for(const b of [...(stack[stack.length-1]?.querySelectorAll('button')||[]),...document.querySelectorAll('.sheet.on button')])b.classList.toggle('playing',on&&isPlayBtn(b)&&pbKey(b)===PB.key);
+  if(!on)PB=null;},120);
 // Instruction cards never shrink within a step (or an Explore visit), so a shorter message doesn't make the
 // fretboard below jump back up. The height is remembered per screen, per card and per step label.
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.screen .coach')){if(c.hidden)continue;
@@ -1142,6 +1156,7 @@ minor:{state:'min',chapter:'minor',minutes:6,explore:'minorX',exploreSub:'Build 
   flipStep('D'),
   ]},
 seventh:{state:'sev',chapter:'seventh',minutes:6,explore:'seventhX',exploreSub:'Build any major chord, then make it a 7',
+  songs:{label:'Common songs using 7th chords',list:[{info:'blackberry',title:'Blackberry Blossom',sub:'B7 leading to Em, in the key of G'}]},
   why:'D and D7 both work before a G chord. D7 adds a pull toward G, and from C it\'s only one finger away. Here\'s what the 7 adds and why it works.',
   outcomes:['Hear what the ♭7 adds to a chord','Play the two-finger D7 and switch to it from C','Turn any barre chord into a 7th chord'],
   recap:[['Add the ♭7','D7 is D major plus C: 1, 3, 5, ♭7. The ♭7 sits one fret below the 7th note of D major\'s scale (C♯). C → D7 → G resolves: the C slides down to B.'],
@@ -1391,6 +1406,7 @@ function lessonScreen(id){const C=LESSONS[id];return {
         <div class="keepclose"><span class="bicon">${ICON.banjo}</span><p>Keep your banjo close. Each step ends with something to try on it.</p></div>
         <div class="sectlbl">${n} short steps · about ${C.minutes} minutes</div>
         <div class="steplist">${C.steps.map((st,i)=>`<button class="card press" data-step="${i+1}"><span class="num" style="background:${NUMC[i%4]}">${i+1}</span><b>${st.t}</b><span class="chev">›</span></button>`).join('')}</div>
+        ${C.songs?`<div class="sectlbl">${C.songs.label}</div>${C.songs.list.map(x=>`<button class="row-btn card press" data-act="info" data-info="${x.info}"><span>${x.title}<small class="rowsub">${x.sub}</small></span><span>›</span></button>`).join('')}`:''}
         ${C.explore?`<div class="sectlbl">Free play</div><button class="row-btn card press" data-go="${C.explore}" data-stay="1"><span>Explore on your own<small class="rowsub">${C.exploreSub}</small></span><span>›</span></button>`:''}
         ${id==='fundamentals'?'<button class="row-btn card press" data-act="info" data-info="frets"><span>Why do frets get closer together?</span><span>›</span></button>':''}${DRAFT}`;
       $('#lbar',el).innerHTML=`<button class="btn primary press" data-act="lnext">Start lesson</button>`;return;}
@@ -1703,7 +1719,29 @@ const TUNE_SHEET=`<div class="tunehead"><span class="tile" style="background:var
   <p>Every lesson uses <b>open G tuning</b>. Play a note here, then pluck the same string on your banjo. Turn the peg slowly until the two sound the same.</p>
   <div class="strings tunestr">${[[5,'g','5th'],[4,'D','4th'],[3,'G','3rd'],[2,'B','2nd'],[1,'D','1st']].map(([s,n,l])=>`<button class="strbtn press" data-open="${s}" aria-label="Play the ${l} string, ${n}"><b>${n}</b><small>${l}</small></button>`).join('')}</div>
   <button class="btn primary press" data-act="tuneall">${ICON.play}Play each string, then strum</button>`;
+// Blackberry Blossom card (Seventh Chords): Em → B → Em vs Em → B7 → Em, strings 4→1. Checked against the pitch model:
+// Em 5-4-5-5 = G B E G · B 4-4-4-4 = F♯ B D♯ F♯ · B7 4-4-4-7 = F♯ B D♯ A (the barre plus the pinky three frets up on
+// the 1st string, so the roll, which skips the 4th string, still plays the A).
+const BB_EM=[[4,5],[3,4],[2,5],[1,5]],BB_B=[[4,4],[3,4],[2,4],[1,4]],BB_B7=[[4,4],[3,4],[2,4],[1,7]];
+// Played in rhythm with the boom-chick backing: one bar each of Em, B (or B7), Em, then a final Em bass note to land.
+const BB_BPM=100;
+// Blackberry Blossom's phrase: 3 bars of Em (boom-chick), 1 bar of B or B7 as a forward-reverse roll, 2 bars of Em.
+// The roll is the standard 3-2-1-5-1-2-3-1, with the open 5th string (G) as a drone, by the user's choice (2026-11-01).
+function bbPlay(seven){seqToken++;const bar=(sh,root,fifth)=>({root:bassOf(root),fifth:bassOf(fifth),chick:sh.map(([s,f])=>pitch(s,f).midi)});
+  const sh=seven?BB_B7:BB_B,at=s=>pitch(s,sh.find(x=>x[0]===s)[1]).midi,roll={...bar(sh,'B','F#'),roll:[3,2,1,5,1,2,3,1].map(s=>s===5?pitch(5,TUNING[5].start).midi:at(s))};
+  const em=bar(BB_EM,'E','B'),bars=[em,em,em,roll,em,em],toLbl=[0,0,0,1,2,2];let end=null; // timed from the first beat, after samples load
+  // Highlight the chord name that's sounding in the tapped button's label; clear it when the rhythm stops
+  const lbl=[...document.querySelectorAll(`.sheet.on [data-act="bb"][data-v="${seven?'b7':'b'}"] .bbc`)],mark=i=>document.querySelectorAll('.bbc').forEach(x=>x.classList.toggle('on',x===lbl[i]));
+  mark(-1);let seen=false;const clr=setInterval(()=>{if(backing)seen=true;else if(seen){mark(-1);clearInterval(clr);}},150); // wait for the rhythm to start (samples load first)
+  startBacking(bars,BB_BPM,bar=>mark(toLbl[bar]),()=>(end??=performance.now()+(24*60/BB_BPM-.25)*1000)>performance.now()&&!!document.querySelector('.sheet.on'));}
 const INFO={
+  blackberry:`<h3>Heard in real tunes: Blackberry Blossom</h3>
+    <p>Blackberry Blossom is a traditional fiddle tune in G. Its second part leans into E minor, so for a while Em feels like home, and B is its 5 chord. Many players turn that B into a B7. Listen to both: three bars of Em, one bar of B (or B7) as a forward-reverse roll, then two bars of Em.</p>
+    <div class="abpair" style="margin:0 0 14px"><button class="btn secondary press" data-act="bb" data-v="b">${ICON.play}<span class="bbc">Em</span> → <span class="bbc">B</span> → <span class="bbc">Em</span></button><button class="btn secondary press" data-act="bb" data-v="b7">${ICON.play}<span class="bbc">Em</span> → <span class="bbc">B7</span> → <span class="bbc">Em</span></button></div>
+    <p>Listen to the middle chord. B already has D♯, one fret below E. B7 adds A, which drops two frets to G. Two notes leaning in, like the C and F♯ in D7, so landing on Em sounds settled.</p>
+    <p>It's also a 7 chord landing somewhere other than home. The tune is in G, but B7 points at Em, the chord a 5th below it.</p>
+    <p><b>On your banjo</b> (strings 4 to 1): Em 5-4-5-5, B 4-4-4-4, and B7 4-4-4-7. That's the barre plus your pinky three frets up on the 1st string, just like D7 up the neck.</p>
+    <div class="draft" style="text-align:left">Draft explanation · pending review</div>`,
   scalenames:`<h3>Scale names, and what bluegrass uses</h3>
     <p>A scale's name has two parts: the note it starts on (<b>G</b>) and its type (<b>major</b>). The type is the recipe: which of the 12 notes it keeps. These are the ones you'll hear about most.</p>
     <table class="shtab"><tr><th>Type</th><th>What it keeps</th><th>Sound</th></tr>
@@ -1766,6 +1804,7 @@ document.addEventListener('click',e=>{
     case 'strum':return scr.strum();
     case 'lnext':return scr.next(el);
     case 'lprev':return scr.prev(el);
+    case 'bb':return bbPlay(t.dataset.v==='b7');
     case 'lhome':return scr.L().step>0?scr.goto(el,0):pop(); // in a chapter, back goes to its overview first
     case 'hint':return scr.hint(el);
     case 'x':return scr.x(el,d.x);
