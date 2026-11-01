@@ -241,11 +241,95 @@ A new chapter after Minor Chords, so "Chords From the Scale" becomes chapter 7. 
 All shapes were checked against the pitch model. Lesson prose stays draft pending musical review.
 
 ## Chapter 7: Chords From the Scale — user-approved plan 2026-10-30
-The seven chords of G major are built "skip one, take one" from the scale and computed from it (not hand-entered). Shapes put the root on the 3rd string, the 3 on the 2nd and the 5 on the 1st, so they climb the neck: G 0-0-0, Am 2-1-2, Bm 4-3-4, C 5-5-5, D 7-7-7, Em 9-8-9, F♯dim 11-10-10. Quality is shown by fret gaps: 4 then 3 is major, 3 then 4 is minor, 3 then 3 is diminished. Steps:
-1. Build chords from the scale: the step opens with G already built (G B D lit and numbered 1, 3, 5 in the scale strip, and shown on the fretboard). Tapping any other note builds that note's chord at once. The strip rotates so the chosen note comes first, numbered 1–7 from it, so the chord always sits on positions 1, 3 and 5 (step 5 does the same starting on D, with C as ♭7). The app also strums it and spells out the pattern ("Start on A, skip B, take C, skip D, take E"). The strip has 7 notes and teaches only stacking, while the fretboard teaches position: each chord always sits at its fixed spot on the ladder (G open, Am 2, Bm 4, C 5, D 7, Em 9, F♯dim 11). When G is selected, the fretboard shows both G shapes (open and the full barre at fret 12), with "Play open G" and "Play G at fret 12" buttons. An earlier version with an octave button and chords that kept climbing up the neck was dropped as confusing. The step is done after two more chords.
+The seven chords of G major are built from the scale by starting on any note, calling it 1 and taking notes 1, 3 and 5 (every other note; the earlier "skip one, take one" wording was dropped as unclear) and computed from it (not hand-entered). Shapes put the root on the 3rd string, the 3 on the 2nd and the 5 on the 1st, so they climb the neck: G 0-0-0, Am 2-1-2, Bm 4-3-4, C 5-5-5, D 7-7-7, Em 9-8-9, F♯dim 11-10-10. Quality is shown by fret gaps: 4 then 3 is major, 3 then 4 is minor, 3 then 3 is diminished. Steps:
+1. Build chords from the scale: the step opens with G already built (G B D lit and numbered 1, 3, 5 in the scale strip, and shown on the fretboard). Tapping any other note builds that note's chord at once. The strip is fixed (G A B C D E F♯, letters only, no numbers and no rotation). Only the selected note is outlined (the standard selection style), and a colored line underneath spells out the chord ("Notes 1, 3 and 5: A C E"). Step 5 uses the same strip, adding "♭7: C". Earlier rotating, numbered and octave versions were dropped as confusing. The app also strums it and spells out the pattern ("Start on A, skip B, take C, skip D, take E"). The strip has 7 notes and teaches only stacking, while the fretboard teaches position: each chord always sits at its fixed spot on the ladder (G open, Am 2, Bm 4, C 5, D 7, Em 9, F♯dim 11). When G is selected, the fretboard shows both G shapes (open and the full barre at fret 12), with "Play open G" and "Play G at fret 12" buttons. An earlier version with an octave button and chords that kept climbing up the neck was dropped as confusing. Step 1 is exploratory: Continue is always ready, and the banjo card doesn't scroll the page.
 2. Sort major and minor; F♯ stays "the odd one".
 3. Where minor comes from: a W/H strip shows the steps inside each chord's 1-to-3 gap. G major has only two half steps, B–C and F♯–G. A 1-to-3 gap that crosses one shrinks to 3 frets, which makes the chord minor (Am crosses B–C, Bm crosses B–C, Em crosses F♯–G). F♯ crosses one half step in each of its two gaps. The step is done once Am, Bm and Em have all been tapped.
-4. Put the open 4th string under F♯ A C to make D7. Only then is the chord named diminished (1, ♭3, ♭5). This ties back to the user's three-note rootless D7.
-5. Stack one more scale note on D to get C, which makes D7: the only dominant 7th in G.
+4. Two small gaps: compare F♯ A C with F♯ minor (F♯ A C♯) by moving the top note up a fret. C♯ isn't in G major, so F♯ gets the squeezed chord, which is only then named diminished (1, ♭3, ♭5).
+5. D7 is in the scale: stack one more note on D to get C, making D7. A "No D" button then removes the root, leaving F♯ A C, the chord from step 4. So F♯dim is D7 without its root, and this payoff appears once, at the end. (Revised 2026-10-30 so steps 4 and 5 no longer both conclude "it's D7".)
 6. Your turn: pick any three chords and play them as a loop, with a Play loop button.
 Roman numerals are held for Part 3 (Making Progressions). While a chapter is the last one, its recap hides the "Where this leads" box. The "build any chord" step also recognizes diminished triads. Lesson prose stays draft pending musical review.
+
+## Chord positions and neck areas in Chords From the Scale — user-approved 2026-10-30
+Every chord in the scale is offered in all its close shapes on the top three strings from the nut through fret 12, calculated from the pitch model and labeled by frets (G: 0-0-0, 4-3-5, 7-8-9, 12-12-12). Step 1 shows a Frets row for the selected chord. The chosen shape is shown in full color and the chord's other positions faintly. Step 6 (make a loop) adds a Neck area switch: Usual, Near the nut, Middle, High. Each moves every chord to its shape nearest that area. Near the nut, all seven fit within frets 0–4 (G 0-0-0, Am 2-1-2, Bm 4-3-4, C 0-1-2, D 2-3-4, Em 0-0-2, F♯dim 2-1-4). Per-chord picks override the area. The finished loop reports its fret range and nudges toward Near the nut. Why: most teaching shows only the climbing "usual" positions, which hides that the scale's chords can be played in one spot. This replaces the earlier open-G / G-at-12 buttons.
+
+## Boom-chick backing track in "make a loop" — user-approved 2026-10-30
+Step 6 of Chords From the Scale replaces "Play loop" with "Play backing", which plays until Stop. Each chord gets one bar of bluegrass boom-chick: bass root on beat 1, a short damped strum of the chord in its selected position on beat 2, bass 5 on beat 3 (on G that is the D, the open 4th string) and the strum again on beat 4. Bass notes sit in the D3–C♯4 range. Tempo choices are Slow 80, Medium 100 and Fast 120 BPM. Notes are scheduled on the Web Audio clock for steady timing. The fretboard and chord chips follow each bar. Changing tempo, neck area or a position restarts the track with the new settings. The track stops when the student leaves the step.
+
+## Make-a-loop chip picking — user-approved 2026-10-30
+In step 6 of Chords From the Scale, the chord chips themselves are the loop; there are no separate 1-2-3 slots. Tapping a chip picks it, shown with a dark outline, and picked chords play in the order tapped. Once three are picked, the other chips dim and are disabled. Tapping a picked chip un-picks it and re-enables the rest. While the backing track plays, the chord currently sounding gets a red ring.
+
+## Lesson clarity review — user-approved 2026-10-31
+A review of all seven chapters found that "1, 3, 5" meant two different things. The fixes:
+- **One meaning of 1, 3, 5.** Chord tones are always counted from the chord's own root, as in Building Chords and Minor Chords (A minor is 1, ♭3, 5). Chords From the Scale no longer says "call it 1". It builds chords by taking "every other note" of G major, with the notes listed under the strip as plain names. D7 is labeled 1, 3, 5, ♭7, with a note that D major's own 7th is C♯.
+- **Each chord's own scale.** Every chord-building step shows that root's major scale above the board, with 1, 3 and 5 lit. Minor steps also show the 3 dropping one fret (G♯ → G).
+- **Counting line.** In Chords From the Scale, the W/H recipe bar is replaced by a chromatic counting line that runs from the chord's first note to its last. Notes outside G major are faded, and brackets mark the two gaps. A big gap is 4 frets and a small gap is 3: big then small is major, small then big is minor. The small first gap is tied back to the lowered 3 from Minor Chords. Step 3 rings the scale's tight pairs (B–C, F♯–G), which explain the minor chords.
+- **Smaller fixes:**
+  - Fretboard Fundamentals avoids ♯ names and "letter neighbors" before Find Your Notes introduces them, and defines "octave".
+  - "Build any chord" shows note names, not ♭ labels, for minor and diminished results.
+  - The beginner D7 explains why the 3 can go.
+  - The loop step no longer says any three chords will fit.
+  - The Apply sheet credits E–F/B–C to Fretboard Fundamentals.
+
+## E minor step builds E major first — user-approved 2026-10-31
+Minor Chords step 2 is now "Turn E major into E minor". The student builds E major anywhere on the neck, guided by Picky with the E major scale strip shown. Then they make the one change, lowering G♯ to G, to get E minor. This repeats the major-to-minor relationship from step 1 (G → G minor), now with a chord the student built themselves. It reuses the guided flip from step 5 in a one-round form. Step 5 still flips D twice, in two places on the neck.
+Extended 2026-10-31: E major and E minor compare buttons appear, as in step 1. After the flip, the student finds every common E major up the neck:
+- F shape 2-1-0-2
+- D shape 6-4-5-6
+- Barre 9-9-9-9
+- F shape 14-13-12-14
+
+All four were checked against the pitch model. Their first E major counts if it matches one. Found spots stay faded on the board, and a chip row ("E major up the neck") tracks progress; tapping a found chip replays that chord. Chords that are valid but outside the four shapes get a nudge rather than credit. After each E major is found, the student flips it to E minor (drop the 3 one fret) before moving to the next spot. The mascot prompts "Now make it E minor". Progress shows in a **Positions** row placed between the scale strip and the fretboard. It has numbered dashed slots, one per position (four for E). The next open slot is selected automatically. A slot turns green, showing its frets, once both chords are built there. Slots fill in the order the student finishes positions, not in neck order, so any order works. Tapping a green slot brings that position's major and minor back onto the board for the E major / E minor buttons. The "Play your chord" button and the old "E major up the neck" chips are removed. The four positions stay fixed between the nut and fret 14, with no octave repeats: a shape played 12 frets higher (D shape at 16-18, barre at 21) doesn't count. The coach explains that it repeats an earlier position and points the student back below fret 14. The opening line says "E major has 4 possible positions to choose from, between the nut and fret 14." The first chord's spot counts as done, since its flip already happened. The step completes when all four spots have both chords. The headline is "E major, E minor, and up the neck".
+
+## A minor step matches E minor — user-approved 2026-10-31
+Minor Chords step 3 is now "A major, A minor, and up the neck", the same guided walkthrough as the E step. The student builds A major, flips it to A minor (C♯ → C), then finds and flips all four A major positions between the nut and fret 14:
+- barre 2-2-2-2
+- F shape 7-6-5-7
+- D shape 11-9-10-11
+- barre 14-14-14-14
+
+All four were checked against the pitch model. The scale strip, Positions slots, compare buttons, celebration toasts and octave-repeat message work as in the E step. The banjo card keeps the old practice of switching between A minor and E minor.
+
+## B minor step matches E and A — user-approved 2026-10-31
+Minor Chords step 4 is now "B major, B minor, and up the neck", the same guided walkthrough as the E and A steps (B major → B minor, D♯ → D). B major has four positions between the nut and fret 13, checked against the pitch model:
+- open-string shape 4-4-0-1 (F♯ B B D♯)
+- barre 4-4-4-4
+- F shape 9-8-7-9
+- D shape 13-11-12-13
+
+The open-string shape was added after the user's own first chord (4-x-0-1) didn't fill a slot. Open-string voicings count as positions, as E's 2-1-0-2 already did. The closing message keeps the bridge to the next chapter: E minor, A minor and B minor only use notes from the G major scale. The banjo card keeps the G–Em–Am–Bm run-through.
+
+All three walkthroughs: if the student's first major isn't one of the positions, the message after the flip says so ("That chord isn't one of the four positions, so slot 1 is still open"), so an empty slot is never unexplained.
+
+## Minor Chords Explore is a free-play major-to-minor page — user-approved 2026-10-31
+The Minor Chords recap's "Explore on your own" now opens a new page, "Any major, then its minor". It replaces the shared root/quality/shape picker, which was too complicated. The page:
+- **Starts blank.** There is no scale strip and no 1-3-5 labels; dots show note names.
+- **Step one:** the student builds any major chord, any root, anywhere on the neck including upper octaves, one note per string on at least three strings. The app recognizes and names it, with a celebration toast and a strum.
+- **Step two:** the student turns it into that chord's minor by moving one note. Building a different major in the meantime switches the target.
+- **When done:** "[Root] major" and "[Root] minor" buttons compare the two, and the board follows. The next tap on the neck starts a new chord. A "Minors you've made" line keeps a running list.
+
+Copy says "its minor" (the parallel minor, lowering the 3), not "relative minor", which in music theory means a different chord (e.g. A minor for C major). Building Chords' Explore page was later simplified the same way (see below).
+
+## Building Chords Explore is a free-play chord builder — user-approved 2026-11-01
+The root picker, major/minor switch, shape list and 1-3-5 scale strip are gone. The page starts as a blank board ("Any major chord, anywhere"):
+- **Build:** the student taps one note per string, on at least three of the four long strings, anywhere on the neck. Notes stay editable: tap again to lift, or Start over.
+- **Recognize:** when the notes form a major chord, the app names it with a celebration toast and a strum, and the coach names the banjo shape (F shape, D shape or barre shape) and where it sits. Open G counts as the barre shape, with the nut as the barre. Chords that match no common shape are still praised as correct.
+- **Other chords:** a minor or diminished chord is named, with a nudge to look for a major chord.
+- **Running list:** "Chords you've made" lists each chord and shape once.
+
+## Seventh Chords step 1 absorbs the beginner D7 — user-approved 2026-11-01
+This replaces steps 1 and 2 of the Chapter 6 plan above. The chapter now has four steps: Add the ♭7, C to D7, Full D7 up the neck, Your turn.
+- **Hear D vs D7:** step 1 still moves the doubled D down to C.
+- **Hear where it pulls:** after the change, "C → D → G" and "C → D7 → G" buttons compare plain D with D7. Copy names the move "resolving": the C note in D7 steps down to B. The C chord first sets up G as home.
+- **The 3 is optional:** after the first change to D7, the coach says the 3 is optional. The student can tap the F♯ (1st string, fret 4) any time to turn it off and on. With it off, the 1st string rings open D, so the chord becomes the beginner D7 (0-2-1-0).
+- **Why players prefer it:** copy says many players hear the beginner D7 resolve more cleanly. Both outer strings stay on D, and only C→B and A→G move. It also avoids the fret 1 + fret 4 stretch.
+- **Banjo card:** it now has the student play the two-finger D7 and follow it with G.
+- **Old step 2:** the separate "D7 teachers start with" step is removed as redundant.
+- **Framing (2026-11-01):** D7 is not presented as a teacher's shortcut for D. Copy says D and D7 both work before G, D7 adds the pull, and from C it's one finger away. "Beginner D7" became "two-finger D7", "most teachers start with" became "most players use", step 2's headline is "C to D7 is one finger", and the chapter subtitle is "What D7 adds, and why it leads to G".
+
+## Students build every chord a step proposes — user-approved 2026-11-01
+General rule for lesson steps: when a step asks the student to play a set of chords, the student builds each one on the fretboard, note by note. Playback buttons don't replace building, because the repetition is the point.
+- **Seventh Chords step 4 ("Your turn: G, C, D7, G"):** the student builds all four chords in order, one note on each of the four long strings, in any position on the neck. The board doesn't snap back to the nut, and replaying a chip scrolls to where that chord was built.
+  - Any correct voicing counts. D7 must include its D and its C; the F♯ and A are optional.
+  - Wrong notes get named. Faint dots show the chord just built. Hint shows the suggested shape (G open, C 2-0-1-2, D7 0-2-1-0).
+  - Finished chords become replay chips, and "Play all four" plays the progression back.

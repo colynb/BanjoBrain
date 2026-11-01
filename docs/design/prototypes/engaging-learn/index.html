@@ -247,6 +247,10 @@ button.rn{border:0;padding:0;cursor:pointer}.rn.rcur{transform:scale(1.2);box-sh
 .picky p:before{content:"";position:absolute;left:-8px;bottom:12px;border:8px solid transparent;border-right-color:var(--line);border-left:0}
 .picky p:after{content:"";position:absolute;left:-6px;bottom:13px;border:7px solid transparent;border-right-color:var(--card);border-left:0}
 .picky.pop p{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+/* Celebration toast: pops up above Back/Continue when the student completes something, then fades */
+.cheer{position:absolute;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:31;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:16px;background:var(--forest);color:#fff;box-shadow:0 8px 22px rgba(28,58,64,.25);opacity:0;transform:translateY(24px) scale(.96);pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1)}
+.cheer.on{opacity:1;transform:none}
+.cheer img{flex:0 0 44px;width:44px;height:44px;object-fit:contain}.cheer b{font-size:16.5px;font-weight:800;line-height:1.3}
 .mc-note{margin:6px 4px 0;font-size:12.5px;color:var(--ink2);text-align:center}
 .toolkit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding:10px;border-radius:14px;background:var(--sky)}
 .knownbtn{display:flex;align-items:center;gap:7px;width:100%;margin-top:8px;padding:8px 2px;border:0;background:none;color:var(--ink);font-weight:700;font-size:14.5px;text-align:left;cursor:pointer}
@@ -266,6 +270,8 @@ button.rn{border:0;padding:0;cursor:pointer}.rn.rcur{transform:scale(1.2);box-sh
 .onbanjo{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--ink);color:#F6EEDF;animation:enr .35s cubic-bezier(.2,.8,.2,1)}
 .onbanjo h4{margin:0;font-size:17px;font-weight:800;line-height:1.25;color:var(--mustard)}
 .onbanjo p{margin:3px 0 0;font-size:14.5px;line-height:1.4}
+.ob-tune{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:4px 0;border:0;background:none;color:var(--mustard);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.ob-tune svg{width:15px;height:15px;stroke:currentColor}
 .bicon{flex:0 0 var(--badge);height:var(--badge);border-radius:50%;display:grid;place-items:center;background:var(--mustard);color:var(--ink)}
 .keepclose{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;border-radius:14px;background:var(--sky)}
 .keepclose p{margin:0;font-size:14px;line-height:1.4;font-weight:600}
@@ -297,18 +303,50 @@ button.rn{border:0;padding:0;cursor:pointer}.rn.rcur{transform:scale(1.2);box-sh
 .qseg{display:flex;gap:4px;padding:3px;margin-top:10px;border-radius:12px;background:#EBE3D3}.qseg button{flex:1;height:38px;border-radius:9px;font-weight:700;font-size:14px;color:var(--ink2)}.qseg button.on{background:var(--navy);color:#fff}
 .cseq{display:flex;gap:6px;margin-top:10px}.cseq button{flex:1;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:17px;cursor:pointer}
 .cseq button{display:grid;place-items:center;padding:0;box-sizing:border-box}
-.cseq button.cs-now{border:2px solid var(--navy)}.cseq button.cs-done{background:#E3EDE0;border-color:#BFD3BA;color:var(--forest)}.cseq button.cs-on{box-shadow:inset 0 0 0 2px var(--rust)}
+.cseq button.cs-now{border:2px solid var(--navy)}.cseq button.cs-done{background:#E3EDE0;border-color:#BFD3BA;color:var(--forest)}.cseq button.cs-on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 .sc.d7{background:var(--navy);border-color:var(--navy);color:#fff}
+.posrow{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:-4px 0 12px}.posrow span{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-right:2px}
+.pp{height:32px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;cursor:pointer}
+.pp.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.areaseg{display:flex;align-items:center;gap:4px;margin:0 0 10px;padding:3px;border-radius:12px;background:var(--line)}
+.areaseg span{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);padding:0 6px 0 5px;white-space:nowrap}
+.areaseg button{flex:1;height:32px;padding:0 4px;border:0;border-radius:9px;background:none;color:var(--ink);font-weight:700;font-size:12.5px;white-space:nowrap;cursor:pointer}
+.areaseg button.on{background:var(--card);box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.areaseg.tempo{margin:10px 0 0}
 .dchips{display:flex;gap:5px;margin:0 0 12px}
+.scalestrip.letters .sc{padding:11px 0}.scalestrip.letters .sc b{font-size:18px}.scalestrip.letters .sc.sel{box-shadow:inset 0 0 0 2.5px var(--ink);border-color:var(--ink)}
+.scalestrip.mini .sc{padding:5px 0}.scalestrip.mini .sc b{font-size:15px}.scalestrip.mini .sc small{font-size:10px}
+.countline{display:grid;row-gap:4px;margin:0 2px 6px}
+.cl{height:32px;display:grid;place-items:center;font-size:13.5px;font-weight:800;color:var(--ink);border-radius:8px;margin:0 2px}
+.cl.out{color:#B9B09C;font-weight:600;font-size:12px}
+.cl.d1{background:var(--rust);color:#fff}.cl.d3{background:var(--mustard)}.cl.d5{background:var(--forest);color:#fff}
+.cl.hs{box-shadow:inset 0 0 0 2px var(--rust)}
+.cl-gap{grid-row:2;position:relative;height:26px;text-align:center}
+.cl-gap::before{content:"";position:absolute;top:0;height:7px;left:calc(50% / var(--n));right:calc(50% / var(--n));border:2px solid currentColor;border-top:0;border-radius:0 0 6px 6px}
+.cl-gap span{position:relative;top:9px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.cl-gap.big{color:var(--forest)}.cl-gap.small{color:var(--rust)}
+.posslots{display:flex;gap:8px;margin:0 0 12px}
+.pslot{flex:1;height:46px;border-radius:12px;border:2px dashed #CBBE9F;background:transparent;color:#A89C82;display:grid;place-items:center;align-content:center;gap:1px;font:inherit;padding:0}
+.pslot b{font-size:16px;font-weight:800;line-height:1}.pslot small{font-size:10.5px;font-weight:700}
+.pslot.cur{border-color:var(--ink);color:var(--ink);background:var(--card)}
+.pslot{position:relative}
+.pslot.cur:before{content:"";position:absolute;top:-13px;left:50%;margin-left:-6px;border:6px solid transparent;border-top:7px solid var(--ink);border-bottom:0;animation:slotbob 1.1s ease-in-out infinite}
+@keyframes slotbob{50%{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.pslot.cur:before{animation:none}}
+.pslot.done{border:2px solid var(--forest);background:var(--forest);color:#fff;cursor:pointer}
+.pslot.done.view{box-shadow:0 0 0 2px var(--cream),0 0 0 4px var(--forest)}
+.clcap{margin:0 2px 12px;font-size:12px;color:var(--ink2)}
+.notesline{display:flex;align-items:center;gap:6px;margin:0 2px 12px;font-size:14px;font-weight:700;color:var(--ink2)}
+.nl{min-width:30px;height:26px;padding:0 6px;border-radius:8px;display:inline-grid;place-items:center;font-weight:800;font-size:14px;color:#fff}
+.nl.d1{background:var(--rust)}.nl.d3{background:var(--mustard);color:var(--ink)}.nl.d5{background:var(--forest)}.nl.d7{background:var(--navy)}
 .recipe.wide{margin:2px 0 14px}.recipe.wide .rn{width:22px;height:22px;margin-left:-11px;font-size:10px}
 .recipe.wide .rn.r3{background:var(--mustard);color:var(--ink)}.recipe.wide .rn.off{background:var(--card);color:#B0A895;border:1.5px solid #CFC5B0}
 .rbr span.H.hot{background:var(--ink);color:#fff}
 .dchip{flex:1;min-width:0;height:52px;padding:0;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;align-content:center;gap:1px;cursor:pointer}
 .dchip b{font-size:14px;font-weight:800;white-space:nowrap}.dchip small{font-size:10px;font-weight:700;color:var(--ink2)}
 .dchip.q-maj{background:#E3EDE0;border-color:#BFD3BA}.dchip.q-min{background:#DCE6EC;border-color:#B8CAD6}.dchip.q-dim{background:#F3E3C3;border-color:#E2C88F}
-.dchip.on{box-shadow:inset 0 0 0 2px var(--rust)}
-.loop{display:flex;gap:6px;margin-top:10px}.loop span{flex:1;height:44px;border:1.5px dashed var(--line);border-radius:12px;display:grid;place-items:center;font-weight:800;color:var(--ink2)}
-.loop span.f{border-style:solid;background:var(--card);color:var(--ink)}
+.dchip.pick{box-shadow:inset 0 0 0 2.5px var(--ink)}.dchip.on{box-shadow:inset 0 0 0 2.5px var(--rust)}
+.dchip.dim{opacity:.38;cursor:default}
 .abpair{display:flex;gap:8px;margin-top:10px}.abpair .btn{height:46px;font-size:15px}.abpair .btn:disabled{opacity:.45}
 .nameit{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px 14px 12px 8px;border-radius:14px;background:#F3E3BF;border:1.5px solid #E6CC92}
 .nameit img{flex:0 0 52px;width:52px;height:52px;object-fit:contain}
@@ -399,6 +437,23 @@ async function strumNotes(midis,gap=STRUM_GAP,kind='banjo'){const ctx=audioCtx()
   const t0=ctx.currentTime+.03;bufs.forEach((b,i)=>{const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=b;src.playbackRate.value=items[i].rate;
     g.gain.value=1-i*.05;src.connect(g);g.connect(master);src.start(t0+i*gap/1000);});
   return t0;}
+// Boom-chick backing track. Each chord gets one bar: bass root (boom), short strum (chick), bass 5 (boom), strum (chick).
+// Notes are scheduled ahead on the Web Audio clock so the rhythm stays steady; damped with a quick fade so the chick is short.
+let backing=null;
+function stopBacking(){if(!backing)return;clearInterval(backing.timer);backing.timers.forEach(clearTimeout);backing=null;}
+async function startBacking(bars,bpm,onBar,alive){stopBacking();const ctx=audioCtx(),all=[...new Set(bars.flatMap(b=>[b.root,b.fifth,...b.chick]))];
+  const bufs={};await Promise.all(all.map(async m=>{const it=sampleFor('banjo',m);bufs[m]={buf:await loadSample(it.url),rate:it.rate};}));
+  const master=ctx.createGain();master.gain.value=.55;const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
+  const voice=(m,t,gain,dur)=>{const {buf,rate}=bufs[m],src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buf;src.playbackRate.value=rate;
+    g.gain.setValueAtTime(gain,t);g.gain.setTargetAtTime(0,t+dur,.04);src.connect(g);g.connect(master);src.start(t);src.stop(t+dur+.4);};
+  const beat=60/bpm,me={timer:0,timers:[],next:ctx.currentTime+.1,n:0};backing=me;
+  me.timer=setInterval(()=>{if(backing!==me)return;if(!alive()){stopBacking();return;}
+    while(me.next<ctx.currentTime+.15){const bar=Math.floor(me.n/4)%bars.length,k=me.n%4,b=bars[bar],t=me.next;
+      if(k===0||k===2)voice(k===0?b.root:b.fifth,t,.95,beat*.85);else b.chick.forEach((m,i)=>voice(m,t+i*.012,.5,.11));
+      if(k===0)me.timers.push(setTimeout(()=>{if(backing===me)onBar(bar);},Math.max(0,(t-ctx.currentTime)*1000)));
+      me.next+=beat;me.n++;}},25);}
+// Bass notes for the boom: the chord's root and 5, placed low (D3 up to C♯4, the 4th and 3rd string range)
+const bassOf=n=>50+((PC(n)-PC('D')+12)%12);
 function play(kind,midi){const {url,rate}=sampleFor(kind,midi),up=rate!==1;
   const base=cache[url]||(cache[url]=new Audio(url));const a=base.paused?base:base.cloneNode();
   a.preservesPitch=a.webkitPreservesPitch=a.mozPreservesPitch=false;a.playbackRate=up?2:1;a.currentTime=0;a.play().catch(()=>{});
@@ -415,10 +470,10 @@ const CH=[
   {id:'scales',title:'Understanding Scales',sub:'How notes fit together',bg:'var(--mustard)',icon:'steps'},
   {id:'chords',title:'Building Chords',sub:'Build any chord, anywhere',bg:'var(--rust)',icon:'triad'},
   {id:'minor',title:'Minor Chords',sub:'Move one note, change the mood',bg:'var(--rustd)',icon:'triad'},
-  {id:'seventh',title:'Seventh Chords',sub:'The D7 trick, and why it works',bg:'var(--ink)',icon:'triad'},
+  {id:'seventh',title:'Seventh Chords',sub:'What D7 adds, and why it leads to G',bg:'var(--ink)',icon:'triad'},
   {id:'diatonic',title:'Chords From the Scale',sub:'Seven chords that belong together',bg:'var(--forest)',icon:'steps'},
 ];
-const S={last:'fundamentals',fund:{step:0,p:0,s:1,f:0,msg:null,hint:false},fyn:{step:0,p:0},scl:{step:0,p:0},chd:{step:0,p:0},min:{step:0,p:0},sev:{step:0,p:0},dia:{step:0,p:0},notes:{note:'A',reveal:true,tap:null},scales:{root:'G',cur:-1,labels:'num',tap:null},chords:{root:'G',q:'maj',labels:'num',tap:null,view:'all',shape:0}};
+const S={minx:{},last:'fundamentals',fund:{step:0,p:0,s:1,f:0,msg:null,hint:false},fyn:{step:0,p:0},scl:{step:0,p:0},chd:{step:0,p:0},min:{step:0,p:0},sev:{step:0,p:0},dia:{step:0,p:0},notes:{note:'A',reveal:true,tap:null},scales:{root:'G',cur:-1,labels:'num',tap:null},chords:{root:'G',q:'maj',labels:'num',tap:null,view:'all',shape:0}};
 
 // ---------- Icons ----------
 const ICON={
@@ -497,6 +552,8 @@ function pop(){if(stack.length<2)return;seqToken++;const el=stack.pop(),prev=sta
 const cur=()=>stack[stack.length-1];
 function sheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('on');$('#scrim').classList.add('on');}
 function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');}
+let cheerT;function cheer(t){let el=$('#cheer');if(!el){el=document.createElement('div');el.id='cheer';el.className='cheer';el.setAttribute('role','status');el.innerHTML='<img src="/apps/mobile/assets/mascot-guide.png" alt=""><b></b>';document.getElementById('app').appendChild(el);}
+  el.querySelector('b').textContent=t;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(cheerT);cheerT=setTimeout(()=>el.classList.remove('on'),2600);}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1800);}
 
 const nav=(id,label)=>{const i=CH.findIndex(c=>c.id===id);return `<header class="nav"><button class="back press" data-act="back" aria-label="Back">${ICON.back}</button><span class="nav-label">${label||`Chapter ${i+1} of ${CH.length}`}</span><button class="icon-btn press" data-act="info" data-info="${id}" aria-label="About this page">?</button></header><h1 class="display page-h">${CH[i].title}</h1>`;};
@@ -527,7 +584,7 @@ fundamentals:{state:'fund',chapter:'fundamentals',minutes:5,
    init(L){L.s=null;L.carAt=null;},
    done(L){return L.p>=4},
    marks(L){const m=this.order.slice(0,L.p).map(s=>({s,f:0,label:pitch(s,0).name,fill:'var(--navy)',delay:0}));if(!this.done(L))m.push({s:this.order[L.p],f:0,target:true});return m;},
-   coach(L){return this.done(L)?['good','Those are your long strings, low to high: D, G, B, D. On the piano, strings 4 and 1 are both D, an octave apart.']
+   coach(L){return this.done(L)?['good','Those are your long strings, low to high: D, G, B, D. Strings 4 and 1 are both D: the same note, one higher than the other. Musicians call that an octave.']
       :L.p===0?['todo','Tap the open 4th string: the bottom long line, right next to the dark nut.']:['todo',`${pitch(this.order[L.p-1],0).name}! Now the open ${ord(this.order[L.p])} string, one line up.`];},
    tap(L,s,f){if(f===0&&s===this.order[L.p]){L.p++;return null;}
       if(f===0)return `That's the open ${ord(s)} string (${pitch(s,0).name}). Try the ${ord(this.order[L.p])} string.`;
@@ -546,8 +603,8 @@ fundamentals:{state:'fund',chapter:'fundamentals',minutes:5,
    init(L){L.s=1;L.f=0;L.carAt=null;},
    done(L){return L.p>=5},
    marks(L){return this.done(L)?[]:[{s:1,f:L.p+1,target:true}];},
-   coach(L){return this.done(L)?['good','D, D♯, E, F, F♯, G: five frets, five keys. Black keys count too.']
-      :L.p===0?['todo','You\'re on open D. Each fret moves the piano one key right.']:['todo',`${alias(pitch(1,L.p).name)}, one key up.`];},
+   coach(L){return this.done(L)?['good','Five frets, five piano keys. Black keys count too.']
+      :L.p===0?['todo','You\'re on open D. Each fret moves the piano one key right.']:['todo',`Fret ${L.p}: one key up.`];},
    tap(L,s,f){if(s===1&&f===L.p+1){L.p++;return null;}if(this.done(L))return null;
       return s!==1?'Stay on the 1st string (the top line) for this one.':`That's fret ${f}. Go one fret at a time: fret ${L.p+1} is next.`;}},
   {t:'E–F and B–C',head:'E–F and B–C are neighbors',banjo:{text:'On your 1st string, play frets 2 and 3 (E to F), then frets 9 and 10 (B to C). Hear how close each pair is?',replay:[[1,2],[1,3],[1,9],[1,10]]},piano:true,
@@ -558,10 +615,10 @@ fundamentals:{state:'fund',chapter:'fundamentals',minutes:5,
    scroll(L){return this.done(L)?null:this.targets[L.p][1];},
    marks(L){return this.done(L)?[]:[{s:1,f:this.targets[L.p][1],target:true}];},
    coach(L){const msgs=['Find E on the 1st string: it\'s at fret 2.','E. Now tap F, the very next fret.','E to F: one fret, no black key between. Now find B, further up at fret 9.','B. And C is the very next fret…'];
-      return this.done(L)?['good','B to C: one fret again. E–F and B–C are the only letter neighbors with no black key between them.']:['todo',msgs[L.p]];},
+      return this.done(L)?['good','B to C: one fret again. E–F and B–C are the only white-key neighbors on the piano with no black key between them.']:['todo',msgs[L.p]];},
    tap(L,s,f){const t=this.targets[L.p];if(t&&s===t[0]&&f===t[1]){L.p++;return null;}return this.done(L)?null:`That's ${alias(pitch(s,f).name)}. Look for the pulsing circle on the 1st string.`;}},
   {t:'Your turn',head:'Your turn: find the note',banjo:{text:'Without looking at the screen, find G on your 1st string and B on your 3rd string. Count frets up from the open note.',replay:[[1,5],[3,4]]},piano:true,
-   why:'Count up from the open string, one fret per key. From D: D♯, E, F, F♯, G…',
+   why:'Count up from the open string, one fret per piano key. Watch the piano to see where you land.',
    prompts:[{s:1,note:'G',f:5},{s:3,note:'B',f:4}],
    init(L){L.s=1;L.f=0;L.carAt=null;},
    top(L){return taskCards(L,this.prompts.map(q=>noteCard(q.note,`on the ${ord(q.s)} string`,at(q.s,q.f))));},
@@ -672,13 +729,19 @@ function knownHTML(root,q){const CD=chordDef(root,q),M=chordDef(root,'maj'),row=
   return `<h3 class="khead">${ICON.cap}Apply what you've learned</h3><div class="known">
     ${row('Open strings: D G B D','The four long strings, low to high.','Fretboard Fundamentals')}
     ${row('1 fret = 1 piano key','Every fret is a half step, black keys included.','Fretboard Fundamentals')}
-    ${row('E–F and B–C: 1 fret','No black key between them, so they\'re a half step apart.','Find Your Notes')}
+    ${row('E–F and B–C: 1 fret','No black key between them, so they\'re a half step apart.','Fretboard Fundamentals')}
     ${row('Major scale: W W H W W W H','Whole, whole, half, whole, whole, whole, half.','Understanding Scales')}
     ${row(`${M.name}: ${M.sp.map((n,k)=>degChip(M.lab[k],k)+n).join(' ')}`,'A major chord is notes 1, 3 and 5 of its scale.','Building Chords')}
     ${q==='min'?row(`${CD.name}: ${CD.sp.map((n,k)=>degChip(CD.lab[k],k)+n).join(' ')}`,`Lower the 3 one fret: ${M.sp[1]} becomes ${CD.sp[1]}.`,'Minor Chords'):''}</div>`;}
 // Wide chord shapes (more than 5 frets) get a playful nudge toward closer notes
 function stretchMsg(span){return span<=4?'':` That's a stretch across ${span+1} frets, though! After you recover from that extraordinary achievement, see if grouping the notes closer together feels better.`;}
+// The chord's own major scale, with 1, 3 and 5 lit. Minor shows the 3 dropping one fret.
+function chordScaleStrip(root,q){const CD=chordDef(root,q);
+  return `<div class="sectlbl learned" style="margin:0 2px 6px">${ICON.cap}${spell(root,root)} major scale · ${q==='min'?`${CD.name} uses 1, ♭3 and 5`:'the chord uses 1, 3 and 5'}</div>
+    <div class="scalestrip mini" style="margin:0 0 ${q==='min'?8:12}px">${MAJOR[root].map((n,i)=>`<div class="sc ${[0,2,4].includes(i)?'d'+(i+1):''}"><b>${spell(root,n)}</b><small>${i+1}</small></div>`).join('')}</div>
+    ${q==='min'?`<div class="notesline">Lower the 3 one fret: <span class="nl d3">${CD.major3}</span>→<span class="nl d3">${CD.sp[1]}</span></div>`:''}`;}
 function buildStep(o){const root=o.root,q=o.q||'maj',CD=chordDef(root,q),st=L=>chordState(L,root,q);return {...o,noSel:true,
+  top(){return chordScaleStrip(root,q);},
   init(L){L.s=null;L.f=null;L.pick={};},
   done(L){const c=st(L);return c.degs.length===3&&!c.bad.length&&(!o.allFretted||!c.open.length);},
   marks(L){const c=st(L),m=[];
@@ -720,7 +783,7 @@ function anyChordStep(){const list=L=>[4,3,2,1].filter(s=>L.pick[s]!=null).map(s
     banjo:{text:'Play the chord you built, then try building a different one. Can you make one the app hasn\'t named yet?',strum:true},
     init(L){L.s=null;L.f=null;L.pick={};L.hint=false;},
     done(L){const {l,ch}=info(L);return l.length>=3&&!!ch;},
-    marks(L){const {l,ch}=info(L);return l.map(([s,f])=>{const n=pitch(s,f).name,k=ch?ch.t.indexOf(n):-1;return k<0?dot(s,f,sharp(n)):dot(s,f,ch.lab[k],DEGC[k],k===1?'var(--ink)':'#fff');});},
+    marks(L){const {l,ch}=info(L);return l.map(([s,f])=>{const n=pitch(s,f).name,k=ch?ch.t.indexOf(n):-1;return k<0?dot(s,f,sharp(n)):dot(s,f,ch.q==='maj'?ch.lab[k]:ch.sp[k],DEGC[k],k===1?'var(--ink)':'#fff');});},
     extra(L){const {l,ch}=info(L);return `<button class="btn secondary press strum" data-act="x" data-x="strum" ${l.length?'':'disabled'}>${ICON.play}Play your chord</button>${knownBtn(ch?ch.root:'G',ch&&ch.q!=='dim'?ch.q:'maj')}`;},
     x(L,v,el,scr){if(v==='strum')scr.strum(list(L));},
     coach(L){const {l,ch,distinct,names}=info(L),fr=l.map(([,f])=>f).filter(f=>f>0),span=fr.length?Math.max(...fr)-Math.min(...fr):0;
@@ -728,53 +791,125 @@ function anyChordStep(){const list=L=>[4,3,2,1].filter(s=>L.pick[s]!=null).map(s
       if(l.length<3)return ['todo',`${[...new Set(names)].map(sharp).join(' and ')} so far. Add notes on at least three strings.`];
       if(ch)return ['good',(ch.q==='maj'?`Hey, you just built the ${ch.label} chord! ${ch.sp[0]}, ${ch.sp[1]} and ${ch.sp[2]} are its 1, 3 and 5.`
         :ch.q==='min'?`That's ${ch.label}! Its 3 sits one fret lower than in ${ch.sp[0]} major, which gives it that darker sound. Minor chords are the next chapter.`
-        :`That's ${ch.label}! Two small gaps of 3 frets each give it that tense sound. You'll meet it again in Chords From the Scale.`)+stretchMsg(span)];
-      if(distinct<3)return ['todo',`Only ${NUMW[distinct]} different note${distinct>1?'s':''} so far. A chord needs three: a 1, 3 and 5.`];
+        :`That's ${ch.label}! It has a tense, unsettled sound. You'll find out what makes it in Chords From the Scale.`)+stretchMsg(span)];
+      if(distinct<3)return ['todo',`Only ${NUMW[distinct]} different note${distinct>1?'s':''} so far. A chord needs three different notes.`];
       return ['todo','That\'s not a major or minor chord, so I can\'t name it yet. Try moving one note.'];},
     tap(L,s,f){if(L.pick[s]===f)delete L.pick[s];else L.pick[s]=f;return null;}};}
 
 // Guided flip: Picky asks for a major chord, then minor, then the same again somewhere else on the neck.
-// Phases: 0 build major · 1 flip to minor · 2 major somewhere else · 3 flip that one · 4 done
-function flipStep(root){const MJ=chordDef(root,'maj'),MN=chordDef(root,'min'),qOf=L=>L.ph%2?'min':'maj',
+// o.once: one round only (build major, flip to minor). o.strip: show the root's scale strip under Picky.
+// o.spots (with once): after the flip, find each listed major voicing up the neck ([[frets 4th..1st], shape name]).
+// Phases (once+spots): 0 build major · 1 flip to minor · 2 compare, then hunt (L.hunting) · 3 all found and flipped.
+// In the hunt, each major found (L.toFlip) is then flipped to minor before the next one (L.flipped).
+function flipStep(root,o={}){const once=!!o.once,spots=once?o.spots||null:null,last=once?(spots?3:2):4,isDone=L=>L.ph>=last,an=n=>/^[AEF]/.test(n)?'an':'a',
+  MJ=chordDef(root,'maj'),MN=chordDef(root,'min'),
+  cmp=L=>once&&L.ph>=2&&!L.hunting, // compare view: the flipped minor is on the board
+  hunt=L=>!!spots&&L.ph>=2&&!!L.hunting,
+  curMj=L=>L.curMaj||L.maj1,curMn=L=>spots&&L.ph>=2?L.curMin:L.min1, // the chords the compare buttons play: the latest spot's
+  qOf=L=>!once?(L.ph%2?'min':'maj'):hunt(L)?(L.toFlip!=null?'min':'maj'):L.ph===0?'maj':'min',
   list=pk=>[4,3,2,1].filter(s=>pk[s]!=null).map(s=>[s,pk[s]]),same=(a,b)=>a&&JSON.stringify(list(a))===JSON.stringify(list(b)),
   full=c=>c.degs.length===3&&!c.bad.length,
-  SAY=[`Start by building a ${MJ.name} chord, anywhere on the neck.`,`Awesome, that's ${MJ.name}! Now change it to a ${MN.name} chord.`,
-    `There's your ${MN.name}. Now try a ${MJ.name} chord somewhere else on the neck.`,`Nice, a second ${MJ.name}. Flip this one to minor too.`,
-    `Two ${MN.name} chords in two places. Same move both times: find the 3 and drop it one fret.`];
-  return {t:'Your turn',head:`Your turn: flip ${root} to minor`,noSel:true,
-  why:'Picky will walk you through it. Build each chord on your banjo first, then tap it here.',
-  banjo:{text:`Strum ${MJ.name}, then move one finger to make ${MN.name}. Go back and forth until the move feels easy, then try it in your second spot.`,strum:true,replay:L=>list(L.pick)},
-  init(L){L.s=null;L.f=null;L.pick={};L.ph=0;L.maj1=null;L.fresh=false;},
-  done:L=>L.ph>=4,
-  top(L){return `<div class="picky${L.phPop?' pop':''}"><img src="/apps/mobile/assets/mascot-guide.png" alt=""><p>${SAY[Math.min(L.ph,4)]}</p></div>`;},
-  marks(L){const q=L.ph===2&&!L.fresh?'min':qOf(L),CD=q==='min'?MN:MJ,c=chordState(L,root,q),m=[];
-    if(L.ph>=2&&L.maj1&&L.fresh)for(const [s,f] of list(L.maj1))if(L.pick[s]!==f)m.push({s,f,fill:'#8A8577',ghost:true}); // first chord, faint
-    if(L.hint&&L.ph<4)for(const s of [4,3,2,1])if(!c.good.includes(s))for(let f=0;f<=MAX_FRET;f++){const k=c.t.indexOf(pitch(s,f).name);if(k>=0)m.push({s,f,fill:DEGC[k],ghost:true});}
+  spotList=k=>spots[k][0].map((f,i)=>[4-i,f]),
+  fits=(k,pk)=>{const l=list(pk||{});return l.length>=3&&l.every(([s,f])=>spots[k][0][4-s]===f);},
+  // A shape played 12 frets higher repeats a position; it isn't a new one
+  octaveOf=pk=>{const d={};for(const [s,f] of list(pk||{}))d[s]=f-12;return spots.findIndex((_,k)=>fits(k,d));},
+  nextSpot=L=>spots.findIndex((_,k)=>!L.found.includes(k)),
+  // Positions: numbered slots filled in the order the student finishes them (not neck order). The next open slot is selected.
+  slotRow=L=>`<div class="sectlbl" style="margin:0 2px 6px">Positions</div><div class="posslots" role="group" aria-label="Positions">${spots.map((_,i)=>{const p=L.pairs[i],cur=!p&&i===L.pairs.length;
+    return p?`<button class="pslot done press${L.view===i?' view':''}" data-act="x" data-x="slot:${i}" aria-label="Position ${i+1}: frets ${list(p.maj).map(x=>x[1]).join('-')}, major and minor done"><b>${i+1}</b><small>${list(p.maj).map(x=>x[1]).join('-')}</small></button>`
+      :`<div class="pslot${cur?' cur':''}" aria-label="Position ${i+1}${cur?', current':''}"><b>${i+1}</b></div>`;}).join('')}</div>`,
+  say=L=>{if(!once)return [`Start by building ${an(MJ.name)} ${MJ.name} chord, anywhere on the neck.`,`Now change it to ${an(MN.name)} ${MN.name} chord.`,
+      `Now try ${an(MJ.name)} ${MJ.name} chord somewhere else on the neck.`,`Flip this one to minor too.`,
+      `Two ${MN.name} chords in two places. Same move both times: find the 3 and drop it one fret.`][Math.min(L.ph,4)];
+    if(L.ph===0)return spots?`Start by building ${an(MJ.name)} ${MJ.name} chord. ${MJ.name} has ${spots.length} possible positions to choose from, between the nut and fret ${Math.max(...spots.flatMap(x=>x[0]))}.`
+      :`Start by building ${an(MJ.name)} ${MJ.name} chord, anywhere on the neck.`;
+    if(L.ph===1)return `Now move one finger to make it ${MN.name}.`;
+    if(!spots)return `That's ${MN.name}. Same chord shape, one note lowered.`;
+    if(L.ph>=3)return `All ${NUMW[spots.length]} spots, from the nut to fret ${Math.max(...spots.at(-1)[0])}: ${MJ.name} and ${MN.name} in each one.`;
+    if(!L.hunting)return `Compare the two below. Then let's find every ${MJ.name} up the neck, and turn each one minor: tap the first note of your next one.`;
+    if(L.toFlip!=null)return `Now make this one ${MN.name}.`;
+    const n=L.flipped.length;return n?`${n} of ${spots.length} done. Find the next ${MJ.name} up the neck.`:`Find ${an(MJ.name)} ${MJ.name} in a new spot on the neck.`;};
+  return {t:o.t||'Your turn',head:o.head||`Your turn: flip ${root} to minor`,noSel:true,
+  why:o.why||'We\'ll walk you through it one chord at a time. Build each chord on your banjo first, then tap it here.',
+  banjo:{text:o.banjo||`Strum ${MJ.name}, then move one finger to make ${MN.name}. Go back and forth until the move feels easy, then try it in your second spot.`,strum:true,replay:L=>list(L.pick)},
+  init(L){L.s=null;L.f=null;L.pick={};L.ph=0;L.maj1=null;L.min1=null;L.fresh=false;L.hunting=false;L.found=[];L.flipped=[];L.toFlip=null;L.just=null;L.alt=false;L.curMaj=null;L.curMin=null;L.pairs=[];L.view=null;},
+  done:isDone,
+  top(L){return `<div class="picky${L.phPop?' pop':''}"><img src="/apps/mobile/assets/mascot-guide.png" alt=""><p>${say(L)}</p></div>${o.strip?chordScaleStrip(root,qOf(L)):''}${spots?slotRow(L):''}`;},
+  marks(L){
+    if(cmp(L)&&L.maj1){const a=L.alt,show=a?L.maj1:L.pick,other=a?L.pick:L.maj1,CD=a?MJ:MN,m=[];
+      for(const [s,f] of list(other))if(show[s]!==f)m.push({s,f,fill:DEGC[1],ghost:true});
+      for(const [s,f] of list(show)){const k=CD.t.indexOf(pitch(s,f).name);m.push(dot(s,f,CD.lab[k],DEGC[k],k===1?'var(--ink)':'#fff'));}
+      return m;}
+    if(hunt(L)&&(L.just!=null||L.showPair)&&L.curMaj&&L.curMin){const a=L.alt,sh=a?L.curMaj:L.curMin,ot=a?L.curMin:L.curMaj,CD=a?MJ:MN,m=[];
+      for(const [s,f] of list(ot))if(sh[s]!==f)m.push({s,f,fill:DEGC[1],ghost:true});
+      for(const [s,f] of list(sh)){const k=CD.t.indexOf(pitch(s,f).name);m.push(dot(s,f,CD.lab[k],DEGC[k],k===1?'var(--ink)':'#fff'));}
+      return m;}
+    if(hunt(L)){const m=[],fl=L.toFlip!=null||L.just!=null,CD=fl?MN:MJ;
+      for(const k of L.flipped)if(k!==L.just)for(const [s,f] of spotList(k))m.push({s,f,fill:'#8A8577',ghost:true}); // finished spots, faint
+      if(L.hint&&L.toFlip!=null){for(const [s,f] of list(L.pick))if(pitch(s,f).name===MAJOR[root][2]&&f>0)m.push({s,f:f-1,fill:DEGC[1],ghost:true});}
+      else{const nx=nextSpot(L);if(L.hint&&nx>=0)for(const [s,f] of spotList(nx))if(L.pick[s]!==f)m.push({s,f,fill:DEGC[MJ.t.indexOf(pitch(s,f).name)],ghost:true});}
+      for(const [s,f] of list(L.pick)){const k=CD.t.indexOf(pitch(s,f).name);m.push(k<0?dot(s,f,nameAt(s,f),'#9A9585'):dot(s,f,CD.lab[k],DEGC[k],k===1?'var(--ink)':'#fff'));}
+      return m;}
+    const q=!once&&L.ph===2&&!L.fresh?'min':qOf(L),CD=q==='min'?MN:MJ,c=chordState(L,root,q),m=[];
+    if(!once&&L.ph>=2&&L.maj1&&L.fresh)for(const [s,f] of list(L.maj1))if(L.pick[s]!==f)m.push({s,f,fill:'#8A8577',ghost:true}); // first chord, faint
+    if(L.hint&&!isDone(L))for(const s of [4,3,2,1])if(!c.good.includes(s))for(let f=0;f<=MAX_FRET;f++){const k=c.t.indexOf(pitch(s,f).name);if(k>=0)m.push({s,f,fill:DEGC[k],ghost:true});}
     for(const [s,f] of list(L.pick)){const k=c.t.indexOf(pitch(s,f).name);m.push(k<0?dot(s,f,nameAt(s,f),'#9A9585'):dot(s,f,CD.lab[k],DEGC[k],k===1?'var(--ink)':'#fff'));}
     return m;},
-  hintFret(L){const c=chordState(L,root,qOf(L)),s=[4,3,2,1].find(s=>!c.good.includes(s));return s?Math.min(...c.t.flatMap(n=>fretsOf(s,n)).filter(f=>f>0)):null;},
-  extra(L){const q=L.ph>=4?'min':qOf(L);return `<button class="btn secondary press strum" data-act="x" data-x="strum" ${list(L.pick).length?'':'disabled'}>${ICON.play}Play your chord</button>${knownBtn(root,q)}`;},
-  x(L,v,el,scr){if(v==='strum')scr.strum(list(L.pick));},
-  coach(L){if(L.ph>=4)return ['good',`${MN.name}: ${MN.sp.join(', ')}. One finger moved and the whole mood changed. That works for every major chord you can build.`];
-    if(L.ph===2&&!L.fresh)return ['good',`${MN.name}: ${MN.sp.join(', ')}. Now tap the first note of your next ${MJ.name}. Your first one stays faded on the board.`];
+  hintFret(L){if(hunt(L)){if(L.toFlip!=null)return (Math.min(...spots[L.toFlip][0])+Math.max(...spots[L.toFlip][0]))/2;const nx=nextSpot(L);if(nx<0)return null;const fr=spots[nx][0];return (Math.min(...fr)+Math.max(...fr))/2;}
+    const c=chordState(L,root,qOf(L)),s=[4,3,2,1].find(s=>!c.good.includes(s));return s?Math.min(...c.t.flatMap(n=>fretsOf(s,n)).filter(f=>f>0)):null;},
+  extra(L){const q=isDone(L)&&!spots?'min':qOf(L);
+    if(!once)return `<button class="btn secondary press strum" data-act="x" data-x="strum" ${list(L.pick).length?'':'disabled'}>${ICON.play}Play your chord</button>${knownBtn(root,q)}`;
+    const ab=`<div class="abpair"><button class="btn secondary press" data-act="x" data-x="maj" ${curMj(L)?'':'disabled'}>${ICON.play}${MJ.name}</button><button class="btn secondary press" data-act="x" data-x="min" ${curMn(L)?'':'disabled'}>${ICON.play}${MN.name}</button></div>`;
+    return ab+knownBtn(root,q);},
+  x(L,v,el,scr){if(v==='strum')return scr.strum(list(L.pick));
+    // Compare buttons: play the student's own major and minor; while the minor is on the board, the board follows
+    // Once a spot has both chords, the buttons always put that pair on the board (the student's own taps come back on their next tap)
+    const pair=hunt(L)&&L.toFlip==null&&L.curMaj&&L.curMin,swap=cmp(L)||pair,
+      show=c=>{if(pair){L.showPair=true;const fr=list(c).map(x=>x[1]);scrollToFret(el.querySelector('#fb'),(Math.min(...fr)+Math.max(...fr))/2,true);}};
+    if(v==='maj'&&curMj(L)){if(swap){L.alt=true;show(curMj(L));scr.update(el,false);}return scr.strum(list(curMj(L)));}
+    if(v==='min'&&curMn(L)){if(swap){L.alt=false;show(curMn(L));scr.update(el,false);}return scr.strum(list(curMn(L)));}
+    if(v.startsWith('slot:')){const p=L.pairs[+v.slice(5)];if(!p)return;if(L.toFlip!=null)return scr.strum(list(p.maj)); // a new major is waiting to be flipped: just play
+      L.curMaj={...p.maj};L.curMin={...p.min};L.view=+v.slice(5);
+      if(hunt(L)&&L.toFlip==null){L.showPair=true;L.alt=true;}const fr=list(p.maj).map(x=>x[1]);scrollToFret(el.querySelector('#fb'),(Math.min(...fr)+Math.max(...fr))/2,true);scr.update(el,false);return scr.strum(list(p.maj));}},
+  coach(L){if(isDone(L))return ['good',o.doneMsg?o.doneMsg(L):`${MN.name}: ${MN.sp.join(', ')}. One finger moved and the whole mood changed. That works for every major chord you can build.`];
+    if(cmp(L))return ['good',(o.flipMsg?o.flipMsg(L):`${MN.name}: ${MN.sp.join(', ')}.`)+(spots&&!L.found.length?` That chord isn't one of the ${NUMW[spots.length]} positions, so slot 1 is still open. Try one of the positions next.`:'')];
+    if(!once&&L.ph===2&&!L.fresh)return ['good',`${MN.name}: ${MN.sp.join(', ')}. Now tap the first note of your next ${MJ.name}. Your first one stays faded on the board.`];
     const q=qOf(L),CD=q==='min'?MN:MJ,c=chordState(L,root,q),pk=list(L.pick);
+    if(hunt(L)){if(L.just!=null)return ['good',`${MN.name} at the ${spots[L.just][1]}, frets ${list(L.pick).map(x=>x[1]).join('-')}. Same move as before: the 3 dropped one fret. Tap the first note of the next ${MJ.name}. Finished spots stay faded on the board.`];
+      if(L.toFlip!=null){if(!pk.length)return ['todo',`Tap your ${MJ.name} again, then change it to ${MN.name}.`,true];
+        if(pk.some(([s,f])=>pitch(s,f).name===MAJOR[root][2]))return ['todo',`Found it: the ${spots[L.toFlip][1]}. Now one note turns it minor. Which one, and which way does it move?`,true];}
+      else if(full(c)&&pk.length>=3){if(L.found.some(k=>fits(k,L.pick)))return ['todo','You already found that one. Try another spot up the neck.',true];
+        const oc=octaveOf(L.pick),hi=Math.max(...spots.flatMap(x=>x[0]));
+        if(oc>=0)return ['todo',`That's ${MJ.name}: the ${spots[oc][1]} at frets ${spots[oc][0].join('-')}, moved 12 frets higher. Past fret 12 the neck repeats, so it's the same position again. Look for the positions between the nut and fret ${hi}.`,true];
+        return ['todo',`That's ${MJ.name}, but not one of the ${NUMW[spots.length]} positions. Look between the nut and fret ${hi}, with your fingers within three or four frets, one note per string.`,true];}}
     if(!pk.length)return ['todo',`Tap the ${orList(CD.sp)} you found on each string.`,true];
     if(q==='min'&&pk.some(([s,f])=>pitch(s,f).name===MAJOR[root][2]))return ['todo','One note turns major into minor. Which one, and which way does it move?',true];
     if(c.bad.length)return ['todo',`${c.bad.map(s=>`${alias(pitch(s,L.pick[s]).name)} on the ${ord(s)} string`).join(' and ')} ${c.bad.length>1?'aren\'t':'isn\'t'} in ${CD.name}. Move it or lift it.`,true];
-    if(L.ph===2&&full(c)&&same(L.pick,L.maj1))return ['todo',`That's the same spot as your first ${MJ.name}. Try a different place on the neck.`,true];
+    if(!once&&L.ph===2&&full(c)&&same(L.pick,L.maj1))return ['todo',`That's the same spot as your first ${MJ.name}. Try a different place on the neck.`,true];
     const miss=[0,1,2].filter(k=>!c.degs.includes(k)),free=[4,3,2,1].filter(s=>L.pick[s]==null);
     return ['todo',`${c.degs.length?`You have the ${c.degs.map(k=>`${CD.lab[k]} (${CD.sp[k]})`).join(' and ')}. `:''}Still need the ${miss.map(k=>`${CD.lab[k]} (${CD.sp[k]})`).join(' and ')}${free.length?`, on the ${orList(free.map(ord))} string`:''}.`,true];},
-  tap(L,s,f){L.phPop=false;L.hint=false;
-    if(L.ph===2&&!L.fresh){L.pick={};L.fresh=true;} // first tap of the second chord starts a clean board
+  tap(L,s,f){L.phPop=false;L.hint=false;L.alt=false;L.showPair=false;
+    if(!once&&L.ph===2&&!L.fresh){L.pick={};L.fresh=true;} // first tap of the second chord starts a clean board
+    if(spots&&L.ph===2&&!L.hunting){L.hunting=true;L.pick={};} // first tap after the flip starts the hunt on a clean board
+    if(hunt(L)&&L.just!=null){L.pick={};L.just=null;}     // each new chord starts clean; found ones stay faded
     if(L.pick[s]===f)delete L.pick[s];else L.pick[s]=f;
-    if(L.ph>=4)return null;
+    if(isDone(L))return null;
     const q=qOf(L),c=chordState(L,root,q);
-    if(full(c)&&!(L.ph===2&&same(L.pick,L.maj1))){if(L.ph===0)L.maj1={...L.pick};if(L.ph===2)L.fresh=true;
-      L.ph++;L.phPop=true;L.strumNext=list(L.pick);if(L.ph===2)L.fresh=false;return null;}
+    if(hunt(L)){
+      if(L.toFlip!=null){if(full(c)){const k=L.toFlip;L.curMin={...L.pick};L.flipped.push(k);L.pairs.push({k,maj:{...L.curMaj},min:{...L.curMin}});L.view=L.pairs.length-1;L.cheer=L.pairs.length>=spots.length?`All ${NUMW[spots.length]} positions done!`:`Position ${L.pairs.length} done!`;L.toFlip=null;L.just=k;L.phPop=true;L.strumNext=list(L.pick);if(L.flipped.length>=spots.length)L.ph=3;return null;}
+        const n=pitch(s,f).name;if(L.pick[s]===f&&!MN.t.includes(n)&&n!==MAJOR[root][2])return `${alias(n)} isn't in ${MN.name}. Count up from the open ${pitch(s,0).name} to find ${MN.sp.join(', ')}.`;
+        return null;}
+      if(full(c)){const k=spots.findIndex((_,k)=>!L.found.includes(k)&&fits(k,L.pick));
+        if(k>=0){L.cheer=`Found one: ${MJ.name} at frets ${list(L.pick).map(x=>x[1]).join('-')}!`;L.found.push(k);L.curMaj={...L.pick};L.curMin=null;L.view=null;L.toFlip=k;L.phPop=true;L.strumNext=list(L.pick);return null;}}
+      const n=pitch(s,f).name;if(L.pick[s]===f&&!MJ.t.includes(n))return `${alias(n)} isn't in ${MJ.name}. Count up from the open ${pitch(s,0).name} to find ${MJ.sp.join(', ')}.`;
+      return null;}
+    if(full(c)&&!(!once&&L.ph===2&&same(L.pick,L.maj1))){L.cheer=q==='maj'?`Awesome, that's ${MJ.name}!`:`Nice, that's ${MN.name}!`;if(L.ph===0)L.maj1={...L.pick};if(!once&&L.ph===2)L.fresh=true;
+      if(once&&L.ph===1){L.min1={...L.pick};L.curMaj={...L.maj1};L.curMin={...L.pick};L.pairs=[];L.view=null;L.hunting=false;L.found=spots?spots.map((_,k)=>k).filter(k=>fits(k,L.maj1)):[];L.flipped=[...L.found];if(L.found.length){L.pairs.push({k:L.found[0],maj:{...L.maj1},min:{...L.pick}});L.view=0;}}
+      L.ph++;L.phPop=true;L.strumNext=list(L.pick);if(!once&&L.ph===2)L.fresh=false;return null;}
     const n=pitch(s,f).name,CD=q==='min'?MN:MJ;
     if(L.pick[s]===f&&!CD.t.includes(n)&&!(q==='min'&&n===MAJOR[root][2]))return `${alias(n)} isn't in ${CD.name}. Count up from the open ${pitch(s,0).name} to find ${CD.sp.join(', ')}.`;
     return null;},
-  afterTap(L,scr){if(L.strumNext){const l=L.strumNext;L.strumNext=null;setTimeout(()=>scr.strum(l),350);}},
+  afterTap(L,scr){if(L.cheer){cheer(L.cheer);L.cheer=null;}if(L.strumNext){const l=L.strumNext;L.strumNext=null;setTimeout(()=>scr.strum(l),350);}},
   };}
 
 Object.assign(LESSONS,{
@@ -857,7 +992,7 @@ scales:{state:'scl',chapter:'scales',minutes:6,explore:'scalesX',exploreSub:'Pla
     doneMsg:'A B C♯ D E F♯ G♯ A: A major. Same recipe, different starting note.'}),
   ]},
 
-chords:{state:'chd',chapter:'chords',minutes:8,explore:'chordsX',exploreSub:'Try any root and every chord shape',
+chords:{state:'chd',chapter:'chords',minutes:8,explore:'chordsX',exploreSub:'Build any major chord and learn its shape',
   why:'A chord is a few notes played at the same time. A major chord takes notes 1, 3 and 5 from its scale. You already know how to find any note, so you can build a chord anywhere on the neck, in whatever way fits your hand.',
   outcomes:['Pick the 1, 3 and 5 of a major chord','Find a chord note on every string','Build chords that fit your hand'],
   recap:[['1, 3 and 5, together','A major chord is notes 1, 3 and 5 of its scale, played at the same time.'],
@@ -894,11 +1029,11 @@ chords:{state:'chd',chapter:'chords',minutes:8,explore:'chordsX',exploreSub:'Try
           :`This G doesn't match one of the three common banjo shapes, and that's fine: it's still G major. Most players lean on three: the <b>F shape</b>, the <b>D shape</b> and the <b>barre</b>.`};},
     doneMsg:()=>'Another G chord, and both are right: any mix of 1, 3 and 5 is G major.',noThree:true}),
   buildStep({t:'Build C major',head:'Build a C chord',root:'C',banjo:{text:'Strum your C chord, then switch to your G chord and back.',strum:true,replay:L=>[4,3,2,1].map(s=>[s,L.pick[s]])},
-    why:'C major is C, E and G. Find a comfortable C chord on your banjo first, then tap it here.',
+    why:'Read the 1, 3 and 5 off the C major scale above: C, E and G. Find a comfortable C chord on your banjo first, then tap it here.',
     first:'Tap the C, E or G you found on each string.',
     doneMsg:(L,c,names,d)=>`C major, your way.${d>=0?` ${names[d]} shows up twice: with four strings and three notes, one repeats. Which one you double changes the sound a little, so let your ear decide.`:''}`}),
   buildStep({t:'Build D major',head:'Build a D chord',root:'D',banjo:{text:'Strum your D chord, then switch between your G, C and D. Which ones are easiest to move between?',strum:true,replay:L=>[4,3,2,1].map(s=>[s,L.pick[s]])},
-    why:'D major is D, F♯ and A. Find a comfortable D chord on your banjo first, then tap it here.',
+    why:'The recipe gives D major an F♯, so its 1, 3 and 5 are D, F♯ and A. Find a comfortable D chord on your banjo first, then tap it here.',
     first:'Tap the D, F♯ or A you found on each string.',
     doneMsg:()=>'D major, built from scratch. Chord charts are made the same way: 1, 3 and 5, in spots that sound good and fit a hand.'}),
   anyChordStep(),
@@ -908,41 +1043,51 @@ chords:{state:'chd',chapter:'chords',minutes:8,explore:'chordsX',exploreSub:'Try
 // ---------- Chapter 5: Minor chords. Same builder, with the 3 lowered one fret (♭3), measured from each chord's own root. ----------
 const GMAJ_V=[[3,4],[2,3],[1,5]],GMIN_V=[[3,3],[2,3],[1,5]];
 // Chapter 6 shapes (strings 4..1). D7_EASY is the beginner D7 (0-2-1-0): no F♯, which would need a stretch to 1st string fret 4.
+const d7=L=>L.no3?D7_EASY:D7_FULL; // step 1 lets the student turn off the F♯: the 1st string then rings open D (the easy D7, 0-2-1-0)
 const SEVC='var(--navy)',D_MAJ=[[4,0],[3,2],[2,3],[1,4]],D7_FULL=[[4,0],[3,2],[2,1],[1,4]],D7_EASY=[[4,0],[3,2],[2,1],[1,0]],
   C_MAJ=[[4,2],[3,0],[2,1],[1,2]],G_OPEN=[[4,0],[3,0],[2,0],[1,0]],D_BARRE=[[4,7],[3,7],[2,7],[1,7]],D7_BARRE=[[4,7],[3,7],[2,7],[1,10]];
-// Chapter 7: the seven chords of G major, stacked "skip one, take one" from the scale. Quality comes from the gaps
+// Chapter 7: the seven chords of G major: from any scale note, notes 1, 3 and 5 (every other note). Quality comes from the gaps
 // (4 then 3 frets = major, 3 then 4 = minor, 3 then 3 = diminished). Shapes put the root on the 3rd string, 3 on the 2nd, 5 on the 1st.
 const GSC=MAJOR.G.slice(0,7),PC=n=>NAMES.indexOf(n);
 const near=(open,n,r)=>{const f=(PC(n)-PC(open)+12)%12;return f+12-r<Math.abs(f-r)?f+12:f;};
 const DIA=GSC.map((n,i)=>{const t=[0,2,4].map(k=>GSC[(i+k)%7]),g1=(PC(t[1])-PC(t[0])+12)%12,g2=(PC(t[2])-PC(t[1])+12)%12,q=g1===4?'maj':g2===4?'min':'dim',r=(PC(t[0])-PC('G')+12)%12;
-  return {i,t,q,g1,g2,name:sharp(t[0])+(q==='maj'?'':q==='min'?'m':'dim'),full:`${sharp(t[0])} ${q==='maj'?'major':q==='min'?'minor':'diminished'}`,shape:[[3,r],[2,near('B',t[1],r)],[1,near('D',t[2],r)]]};});
+  return {i,t,q,g1,g2,lab:q==='maj'?['1','3','5']:q==='min'?['1','♭3','5']:['1','♭3','♭5'],name:sharp(t[0])+(q==='maj'?'':q==='min'?'m':'dim'),full:`${sharp(t[0])} ${q==='maj'?'major':q==='min'?'minor':'diminished'}`,shape:[[3,r],[2,near('B',t[1],r)],[1,near('D',t[2],r)]]};});
 const diaDots=(c,lab)=>c.shape.map(([s,f],k)=>dot(s,f,lab?lab[k]:sharp(c.t[k]),DEGC[k],k===1?'var(--ink)':'#fff'));
-// G also lives at fret 12 as a full barre (the top of the ladder). Shown and playable when G is selected.
-const G12=[[4,12],[3,12],[2,12],[1,12]],g12Dots=()=>G12.map(([s,f])=>{const n=pitch(s,f).name,k=['G','B','D'].indexOf(n);return dot(s,f,sharp(n),DEGC[k],k===1?'var(--ink)':'#fff');});
-const DIM7=[[4,0],[3,11],[2,10],[1,10]]; // D under F♯dim (11-10-10) = D7
-// Animate a re-rendered scale strip (FLIP): notes slide left to their new spots; notes that wrap to the end come in from the right
-function stripPos(el){const m={};el.querySelectorAll('.scalestrip .sc').forEach(b=>m[b.dataset.x]=b.getBoundingClientRect().left);return m;}
-function slideStrip(el,before){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  el.querySelectorAll('.scalestrip .sc').forEach(b=>{const old=before[b.dataset.x];if(old==null)return;const dx=old-b.getBoundingClientRect().left;if(Math.abs(dx)<1)return;
-    const wrap=dx<0;b.style.transition='none';b.style.transform=`translateX(${wrap?b.offsetWidth*1.2:dx}px)`;if(wrap)b.style.opacity='0';
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transition='transform .42s cubic-bezier(.2,.8,.2,1), opacity .3s ease .08s, background .2s, color .2s, border-color .2s';b.style.transform='';b.style.opacity='';}));});}
-// The scale recipe bar (same look as Understanding Scales), run G to the A at fret 14 so every chord's 1-to-3 fits.
-// A chord's 1-to-3 span is lit: root red, 3 mustard, the two W/H brackets between them at full strength.
-function chordRecipe(c){const fr=[0,2,4,5,7,9,11,12,14],N=14,pos=i=>`calc(14px + (100% - 28px) * ${fr[i]/N})`,span=i=>`calc((100% - 28px) * ${(fr[i+1]-fr[i])/N})`,
-  inG=k=>c&&k>=c.i&&k<c.i+2,cls=k=>!c?'':k===c.i?' root':k===c.i+2?' r3':k===c.i+1?'':' off';
-  return `<div class="recipe wide" aria-label="G major scale: whole, whole, half, whole, whole, whole, half">
-    <div class="rtrack"></div>${c?`<div class="rfill" style="left:${pos(c.i)};width:calc((100% - 28px) * ${(fr[c.i+2]-fr[c.i])/N})"></div>`:''}
-    ${fr.slice(0,-1).map((f,k)=>{const w=fr[k+1]-f===2;return `<div class="rbr ${!c||inG(k)?'done':'todo'}" style="left:${pos(k)};width:${span(k)}"><span class="${w?'W':'H'}${inG(k)&&!w?' hot':''}">${w?'W':'H'}</span></div>`;}).join('')}
-    ${fr.map((f,k)=>`<span class="rn${cls(k)}" style="left:${pos(k)}">${sharp([...GSC,GSC[0],GSC[1]][k])}</span>`).join('')}
-  </div>`;} // B D G → B♭ D G, root on the 1st string: only the 3rd-string finger moves
+// Every close shape of each chord on the top three strings (3rd, 2nd, 1st), any order of 1-3-5, low string lowest.
+// Kept from the nut through fret 12, sorted up the neck. The usual shape (root on the 3rd string) is DIA[i].shape.
+const POS=DIA.map(c=>{const out=[];for(let r=0;r<3;r++){const n=[0,1,2].map(k=>c.t[(r+k)%3]);
+    for(let f3=0;f3<=MAX_FRET;f3++){if(pitch(3,f3).name!==n[0])continue;const p2=pitch(3,f3).midi+(PC(n[1])-PC(n[0])+12)%12,p1=p2+(PC(n[2])-PC(n[1])+12)%12,f2=p2-pitch(2,0).midi,f1=p1-pitch(1,0).midi;
+      if(f2>=0&&f1>=0&&Math.max(f2,f1)<=MAX_FRET&&Math.min(f3,f2,f1)<=12)out.push([f3,f2,f1]);}}
+  return out.sort((a,b)=>Math.min(...a)-Math.min(...b)||a[0]-b[0]);});
+// Fixed G major strip (letters only). The selected note gets the standard outline; the line below spells the chord out in color.
+const letterStrip=(sel,label)=>`<div class="sectlbl learned" style="margin:0 2px 6px">${ICON.cap}${label}</div><div class="scalestrip pick letters" style="margin:0 0 8px">${GSC.map((n,i)=>`<button class="sc press${i===sel?' sel':''}" data-act="x" data-x="${i}" aria-pressed="${i===sel}"><b>${sharp(n)}</b></button>`).join('')}</div>`;
+const notesLine=(labs,names)=>`<div class="notesline">${typeof labs==='string'?labs:`Notes ${labs.join(', ').replace(/, (?=[^,]*$)/,' and ')}`}: ${names.map((n,k)=>`<span class="nl d${[1,3,5,7][k]}">${n}</span>`).join('')}</div>`;
+const posShape=p=>[[3,p[0]],[2,p[1]],[1,p[2]]],posLabel=p=>p.join('-'),shapeMid=sh=>{const f=sh.map(x=>x[1]);return (Math.min(...f)+Math.max(...f))/2;};
+// Neck areas: each chord takes the shape whose lowest fret is nearest the area's center (ties go lower)
+const AREAS=[['usual','Usual'],['nut','Near the nut'],['mid','Middle'],['high','High']],AREA_C={nut:1,mid:6,high:11};
+const usualIdx=i=>POS[i].findIndex(p=>p.join()===DIA[i].shape.map(x=>x[1]).join());
+const areaIdx=(i,a)=>{if(!AREA_C[a])return usualIdx(i);let b=0;POS[i].forEach((p,k)=>{const d=Math.abs(Math.min(...p)-AREA_C[a]),bd=Math.abs(Math.min(...POS[i][b])-AREA_C[a]);if(d<bd)b=k;});return b;};
+const posIdx=(L,i)=>L.pos?.[i]??areaIdx(i,L.area||'usual'),shapeOf=(L,i)=>posShape(POS[i][posIdx(L,i)]);
+// Selected shape in full color, the chord's other positions faint so the student sees it all over the neck
+const posDots=(L,i)=>{const c=DIA[i],cur=posIdx(L,i);return [...POS[i].flatMap((p,k)=>k===cur?[]:posShape(p).map(([s,f])=>({s,f,fill:DEGC[c.t.indexOf(pitch(s,f).name)],ghost:true}))),
+  ...shapeOf(L,i).map(([s,f])=>{const k=c.t.indexOf(pitch(s,f).name);return dot(s,f,sharp(c.t[k]),DEGC[k],k===1?'var(--ink)':'#fff');})];};
+const posRow=(L,i)=>`<div class="posrow"><span>Frets</span>${POS[i].map((p,k)=>`<button class="pp press${k===posIdx(L,i)?' on':''}" data-act="x" data-x="pos:${k}">${posLabel(p)}</button>`).join('')}</div>`;
+const DIM7=[[4,0],[3,11],[2,10],[1,10]],F_SHARP_MIN=[[3,11],[2,10],[1,11]]; // D under F♯dim (11-10-10) = D7; F♯ A C♯ for comparison
+// Counting line: every fret from a chord's first note to its last, like G > G♯ > A… Faded notes aren't in G major.
+// Brackets show the two gaps (4 frets = big, 3 = small). hs rings the scale's tight pairs (B–C, F♯–G) when asked.
+function countLine(c,{hs=false}={}){const r=PC(c.t[0]),n=c.g1+c.g2,cells=[...Array(n+1)].map((_,k)=>NAMES[(r+k)%12]),
+    role=k=>k===0?1:k===c.g1?3:k===n?5:0,inG=nm=>GSC.includes(nm),tight=k=>hs&&inG(cells[k])&&((k<n&&inG(cells[k+1]))||(k>0&&inG(cells[k-1])));
+  const gap=(a,b)=>`<div class="cl-gap ${b-a===4?'big':'small'}" style="grid-column:${a+1}/${b+2};--n:${b-a+1}"><span>${b-a} frets · ${b-a===4?'big':'small'}</span></div>`;
+  return `<div class="countline" style="grid-template-columns:repeat(${n+1},1fr)" aria-label="${cells.map(sharp).join(', ')}">${cells.map((nm,k)=>`<span class="cl${role(k)?' d'+role(k):inG(nm)?'':' out'}${tight(k)?' hs':''}">${sharp(nm)}</span>`).join('')}${gap(0,c.g1)}${gap(c.g1,n)}</div>
+    <div class="clcap">Each note to the right is one fret higher. Faded notes aren't in G major.</div>`;}
 Object.assign(LESSONS,{
-minor:{state:'min',chapter:'minor',minutes:6,explore:'chordsX',exploreQ:'min',exploreSub:'Switch any chord between major and minor',
+minor:{state:'min',chapter:'minor',minutes:6,explore:'minorX',exploreSub:'Build any major chord, then turn it minor',
   why:'Minor chords sound darker, sometimes sad. You already know how to build major chords. Move one note down a single fret and you have a minor chord.',
   outcomes:['Hear the difference between major and minor','Turn a major chord into minor by moving one finger','Build E minor, A minor and B minor'],
   recap:[['Lower the 3','Move the 3 of a major chord down one fret and it becomes minor: 1, ♭3, 5.'],
          ['1 and 5 stay put','Only one note changes. The root and the 5 are the same in major and minor.'],
          ['Count from the chord\'s own root','The ♭3 of E minor comes from E major\'s 3 (G♯ → G), not from G. Each chord uses its own scale.']],
-  bridge:'Add one note to a major chord and it starts to pull: the D7 that teachers swap in for D.',
+  bridge:'Add one note to a major chord and it starts to pull. Next: D7, the chord that leads to G.',
   muted5:'That\'s the short 5th string. It stays muted while we build chords on the long strings.',
   steps:[
   {t:'Lower the 3',head:'One fret changes the mood',noSel:true,
@@ -960,65 +1105,63 @@ minor:{state:'min',chapter:'minor',minutes:6,explore:'chordsX',exploreQ:'min',ex
       return `That's ${alias(pitch(s,f).name)}. The 3 is B, on the 3rd string at fret 4. Tap the fret just below it.`;},
     onDone(L,scr){setTimeout(()=>scr.strum(GMIN_V),350);},
     nameIt:()=>'<b>Musicians call this a minor chord.</b> Its recipe is <b>1, ♭3, 5</b>. The ♭ (flat) means one fret lower than the major scale\'s 3. Everything else stays the same.'},
-  buildStep({t:'Build E minor',head:'Build an E minor chord',root:'E',q:'min',explainThree:true,banjo:{text:'Strum your E minor, then your G major from the last chapter. Hear how much darker E minor sounds?',strum:true,replay:L=>[4,3,2,1].map(s=>[s,L.pick[s]])},
-    why:'E major is E, G♯ and B. Lower the 3 one fret and E minor is E, G and B. Find it on your banjo first, then tap it here.',
-    first:'Tap the E, G or B you found on each string. Your open strings might help.',
-    doneMsg:(L,c,names,d)=>`E minor, your way.${c.open.length?' Open G and B strings already belong to E minor, which is why it\'s so easy to play.':''}${d>=0?` ${names[d]} is played twice.`:''}`}),
-  buildStep({t:'Build A minor',head:'Build an A minor chord',root:'A',q:'min',banjo:{text:'Strum your A minor, then switch to your E minor and back.',strum:true,replay:L=>[4,3,2,1].map(s=>[s,L.pick[s]])},
-    why:'A major is A, C♯ and E. Lower the 3 and A minor is A, C and E: no sharps or flats at all. Find it on your banjo first.',
-    first:'Tap the A, C or E you found on each string.',
-    doneMsg:(L,c,names,d)=>`A minor: A, C and E.${d>=0?` ${names[d]} shows up twice.`:''}`}),
-  buildStep({t:'Build B minor',head:'Build a B minor chord',root:'B',q:'min',banjo:{text:'Play G major, then E minor, A minor and B minor. All four belong together, and you\'ll find out why next.',strum:true,replay:L=>[4,3,2,1].map(s=>[s,L.pick[s]])},
-    why:'B major is B, D♯ and F♯. Lower the 3 and B minor is B, D and F♯. Find it on your banjo first, then tap it here.',
-    first:'Tap the B, D or F♯ you found on each string.',
-    doneMsg:()=>'B minor. Notice something? E minor, A minor and B minor only use notes from the G major scale.'}),
+  flipStep('E',{once:true,strip:true,t:'E major and E minor',head:'E major, E minor, and up the neck',
+    spots:[[[2,1,0,2],'F shape'],[[6,4,5,6],'D shape'],[[9,9,9,9],'barre shape'],[[14,13,12,14],'F shape']], // checked against the pitch model: E G♯ B E, G♯ B E G♯, B E G♯ B, E G♯ B E
+    why:'Build E major first: E, G♯ and B, read off the scale above. Then make the one change that turns it minor. After that, you\'ll find E major all the way up the neck and turn each one minor.',
+    banjo:'Strum your E major, then move one finger to make E minor. Then do the same in each spot you found, from the nut up to fret 14: E major, then drop the 3 one fret for E minor.',
+    flipMsg:L=>`E minor: E, G and B. Only the G♯ moved, down one fret to G.${L.pick[3]===0||L.pick[2]===0?' Open G and B strings already belong to E minor, which is why it\'s so easy to play.':''} Tap E major and E minor to compare.`,
+    doneMsg:()=>'Four spots, each with E major and E minor: the F shape near the nut, the D shape around fret 5, the barre at fret 9 and the F shape again at fret 12. In every one, E minor is the same move: drop the 3 one fret. Tap any position to bring it back, then compare E major and E minor.'}),
+  flipStep('A',{once:true,strip:true,t:'A major and A minor',head:'A major, A minor, and up the neck',
+    spots:[[[2,2,2,2],'barre shape'],[[7,6,5,7],'F shape'],[[11,9,10,11],'D shape'],[[14,14,14,14],'barre shape']], // checked against the pitch model: E A C♯ E, A C♯ E A, C♯ E A C♯, E A C♯ E
+    why:'Build A major first: A, C♯ and E, read off the scale above. Then make the one change that turns it minor. After that, you\'ll find A major all the way up the neck and turn each one minor.',
+    banjo:'Strum your A major, then move one finger to make A minor. Then do the same in each spot you found, from fret 2 up to fret 14: A major, then drop the 3 one fret for A minor. Finish by switching between A minor and your E minor.',
+    flipMsg:()=>'A minor: A, C and E, with no sharps or flats at all. Only the C♯ moved, down one fret to C. Tap A major and A minor to compare.',
+    doneMsg:()=>'Four spots, each with A major and A minor: the barre at fret 2, the F shape around fret 6, the D shape around fret 10 and the barre again at fret 14. In every one, A minor is the same move: drop the 3 one fret. Tap any position to bring it back, then compare A major and A minor.'}),
+  flipStep('B',{once:true,strip:true,t:'B major and B minor',head:'B major, B minor, and up the neck',
+    spots:[[[4,4,0,1],'open-string shape'],[[4,4,4,4],'barre shape'],[[9,8,7,9],'F shape'],[[13,11,12,13],'D shape']], // checked against the pitch model: F♯ B B D♯, F♯ B D♯ F♯, B D♯ F♯ B, D♯ F♯ B D♯
+    why:'Build B major first: B, D♯ and F♯, read off the scale above. Then make the one change that turns it minor. After that, you\'ll find B major all the way up the neck and turn each one minor.',
+    banjo:'Strum your B major, then move one finger to make B minor. Do the same in each spot you found. Then play G major, E minor, A minor and B minor in a row. All four belong together, and you\'ll find out why in a later chapter.',
+    flipMsg:()=>'B minor: B, D and F♯. Only the D♯ moved, down one fret to D. Tap B major and B minor to compare.',
+    doneMsg:()=>'Four spots, each with B major and B minor: the open-string shape near the nut, the barre at fret 4, the F shape around fret 8 and the D shape around fret 12. In every one, B minor is the same move: drop the 3 one fret. Notice something else? E minor, A minor and B minor only use notes from the G major scale.'}),
   flipStep('D'),
   ]},
 seventh:{state:'sev',chapter:'seventh',minutes:6,
-  why:'Teachers often have beginners play D7 instead of D. It\'s easier to reach from C, and it pulls toward G. Here\'s what the 7 adds and why it works.',
-  outcomes:['Hear what the ♭7 adds to a chord','Play the beginner D7 and switch to it from C','Turn any barre chord into a 7th chord'],
-  recap:[['Add the ♭7','D7 is D major plus C: 1, 3, 5, ♭7. The ♭7 sits one fret below the 7th note of D major\'s scale (C♯).'],
-         ['The beginner D7','0-2-1-0 skips the F♯ to avoid a stretch. It keeps the C, the note that makes it a D7.'],
+  why:'D and D7 both work before a G chord. D7 adds a pull toward G, and from C it\'s only one finger away. Here\'s what the 7 adds and why it works.',
+  outcomes:['Hear what the ♭7 adds to a chord','Play the two-finger D7 and switch to it from C','Turn any barre chord into a 7th chord'],
+  recap:[['Add the ♭7','D7 is D major plus C: 1, 3, 5, ♭7. The ♭7 sits one fret below the 7th note of D major\'s scale (C♯). C → D7 → G resolves: the C slides down to B.'],
+         ['The two-finger D7','0-2-1-0 leaves out the F♯ (the 3): no stretch, and it still resolves to G. It keeps the C, the note that makes it a D7.'],
          ['Pivot on the C','From C to D7, your 2nd-string finger stays on fret 1. Only one new finger goes down.'],
          ['Barre plus pinky','On any barre chord, a pinky three frets up on the 4th or 1st string turns it into a 7th chord. The root on the 3rd string stays put.']],
   bridge:'Next: why G, C and D7 fit together, using the G major scale you already know.',
   muted5:'That\'s the short 5th string. It stays muted while we work on chords.',
   steps:[
   {t:'Add the ♭7',head:'One note adds a pull',noSel:true,
-    banjo:{text:'Strum your D chord, then tap D and D7 above and listen for the pull. Holding this D7 on the banjo takes a stretch, so the next step shows the easy way.',strum:true,replay:D7_FULL},
+    banjo:{text:'Strum your D chord. Then play D7 without the F♯: 3rd string fret 2, 2nd string fret 1, with the 4th and 1st strings open. It\'s the D7 most players use here: no stretch, and it still sounds like D7. Strum it until both fingers land together, then try G after it.',strum:true,replay:D7_EASY},
     why:'Here\'s a D chord: D, F♯ and A, with D on two strings. Move the extra D on the 2nd string down two frets and listen.',
-    init(L){L.s=null;L.f=null;L.low=false;L.alt=false;},
+    init(L){L.s=null;L.f=null;L.low=false;L.alt=false;L.res=false;L.cv=false;L.no3=false;},
     done:L=>L.low,
-    marks(L){const sev=L.low&&!L.alt;return [dot(4,0,'1',DEGC[0],'#fff'),dot(3,2,'5',DEGC[2],'#fff'),sev?dot(2,1,'♭7',SEVC,'#fff'):dot(2,3,'1',DEGC[0],'#fff'),dot(1,4,'3',DEGC[1],'var(--ink)'),...(L.low?[sev?{s:2,f:3,fill:DEGC[0],ghost:true}:{s:2,f:1,fill:SEVC,ghost:true}]:[])];},
+    marks(L){if(L.cv)return [dot(4,2,'3',DEGC[1],'var(--ink)'),dot(3,0,'5',DEGC[2],'#fff'),dot(2,1,'1',DEGC[0],'#fff'),dot(1,2,'3',DEGC[1],'var(--ink)')]; // C chord: E G C E
+      if(L.res)return [dot(4,0,'5',DEGC[2],'#fff'),dot(3,0,'1',DEGC[0],'#fff'),dot(2,0,'3',DEGC[1],'var(--ink)'),dot(1,0,'5',DEGC[2],'#fff'),...(L.via==='d7'?[{s:2,f:1,fill:SEVC,ghost:true}]:[])];
+      const sev=L.low&&!L.alt;return [dot(4,0,'1',DEGC[0],'#fff'),dot(3,2,'5',DEGC[2],'#fff'),sev?dot(2,1,'♭7',SEVC,'#fff'):dot(2,3,'1',DEGC[0],'#fff'),...(sev&&L.no3?[{s:1,f:4,fill:DEGC[1],ghost:true},dot(1,0,'1',DEGC[0],'#fff')]:[dot(1,4,'3',DEGC[1],'var(--ink)')]),...(L.low?[sev?{s:2,f:3,fill:DEGC[0],ghost:true}:{s:2,f:1,fill:SEVC,ghost:true}]:[])];},
     hintFret:()=>1,scroll:()=>0,
-    extra(L){return `<div class="abpair"><button class="btn secondary press" data-act="x" data-x="maj">${ICON.play}D</button><button class="btn secondary press" data-act="x" data-x="sev" ${L.low?'':'disabled'}>${ICON.play}D7</button></div>`;},
-    x(L,v,el,scr){if(L.low){L.alt=v==='maj';scr.update(el,false);}scr.strum(v==='maj'?D_MAJ:D7_FULL);},
-    coach(L){return L.low?['good','Hear the lean? D, F♯ and A didn\'t move. Adding C gives the chord a pull, like it wants to go somewhere next. Tap D and D7 to compare.']:['todo','The 2nd string has a second D at fret 3. Move it down two frets.',true];},
-    tap(L,s,f){if(s===2&&f===1){L.low=true;L.alt=false;return null;}
+    extra(L){return `<div class="abpair"><button class="btn secondary press" data-act="x" data-x="maj">${ICON.play}D</button><button class="btn secondary press" data-act="x" data-x="sev" ${L.low?'':'disabled'}>${ICON.play}D7</button></div><div class="abpair" style="margin-top:8px"><button class="btn secondary press" data-act="x" data-x="resd" ${L.low?'':'disabled'}>${ICON.play}C → D → G</button><button class="btn secondary press" data-act="x" data-x="res" ${L.low?'':'disabled'}>${ICON.play}C → D7 → G</button></div>`;},
+    // C → D7 → G (4–5–1): C sets up G as home, then D7 (without the F♯ if the student turned it off) lands on open G.
+    // The C note (♭7) drops one fret to B, G's 3. C → D → G plays the same with plain D, for comparison.
+    async x(L,v,el,scr){if(v==='res'||v==='resd'){if(!L.low)return;const plain=v==='resd';L.res=false;L.alt=false;L.cv=true;L.via=null;scr.update(el,false);scr.strum(C_MAJ);let t=seqToken;await wait(1100);if(t!==seqToken)return;
+        L.cv=false;L.alt=plain;scr.update(el,false);scr.strum(plain?D_MAJ:d7(L));t=seqToken;await wait(1100);if(t!==seqToken)return;L.res=true;L.via=plain?'d':'d7';scr.update(el,false);return scr.strum(G_OPEN);}
+      if(L.low){L.res=false;L.cv=false;L.alt=v==='maj';scr.update(el,false);}scr.strum(v==='maj'?D_MAJ:d7(L));},
+    coach(L){return L.res&&L.via==='d'?['good','That\'s C → D → G. It lands, but gently. Now tap C → D7 → G and listen to the middle chord: the C note adds the lean that makes G feel like home.']
+      :L.res&&L.no3?['good','Without the F♯, many players hear it land even more cleanly. The 1st and 4th strings ring D in both chords, so only two notes move: the C slides down one fret to B, and the A steps down to G. That\'s the D7 most players use: 0-2-1-0. It\'s easier to hold, too: the full D7 needs fret 1 and fret 4 at once, a stretch. Tap fret 4 on the 1st string to bring the F♯ back.']
+      :L.res?['good','That\'s where the pull goes. Musicians call it <b>resolving</b>: the C note in D7 steps down one fret to B, and the chord lands on G. The C chord first sets up G as home, so the landing is easier to hear. Try it again with the F♯ off.']
+      :L.low&&L.no3?['good','The F♯ is off, so the 1st string rings open D. It\'s still D7: the C is what makes it one. Tap C → D7 → G and listen for whether it still resolves. Tap the F♯ spot again to bring it back.']:L.low?['good','Hear the lean? D, F♯ and A didn\'t move. Adding C makes the chord want to move on, toward G. In D7 the 3 is optional: tap the F♯ (1st string, fret 4) any time to turn it off and on. Then compare C → D → G with C → D7 → G.']:['todo','The 2nd string has a second D at fret 3. Move it down two frets.',true];},
+    tap(L,s,f){L.res=false;L.cv=false;if(s===1&&f===4&&L.low){L.no3=!L.no3;L.alt=false;return null;}
+      if(s===2&&f===1){L.low=true;L.alt=false;return null;}
       if(s===2&&f===3){if(L.low){L.alt=true;return null;}return 'That\'s the extra D. Move it down two frets.';}
       if(s===2&&f===2)return 'That\'s C♯, the 7th note of D major\'s scale. D7 uses the note one fret lower.';
       return `That's ${alias(pitch(s,f).name)}. Move the 2nd string's D (fret 3) down two frets.`;},
     onDone(L,scr){setTimeout(()=>scr.strum(D7_FULL),350);},
     nameIt:()=>'<b>Musicians call this a seventh chord</b>, written D7. Its recipe is <b>1, 3, 5, ♭7</b>. D major\'s scale has C♯ as its 7th note. D7 uses C, one fret lower, so it\'s a ♭7, just like the ♭3 in minor chords.'},
-  {t:'The beginner D7',head:'The D7 teachers start with',noSel:true,
-    banjo:{text:'Play the beginner D7: 3rd string fret 2, 2nd string fret 1, with the 4th and 1st strings open. Strum it until both fingers land together.',strum:true,replay:D7_EASY},
-    why:'That full D7 needs fret 1 and fret 4 at once: a stretch. So most teachers leave out the F♯ and play just two fingers.',
-    targets:[[3,2],[2,1]],
-    init(L){L.s=null;L.f=null;L.got=[];},
-    done(L){return L.got.length>=2},
-    marks(L){const m=[dot(4,0,'1',DEGC[0],'#fff'),dot(1,0,'1',DEGC[0],'#fff')];
-      if(L.got.includes(3))m.push(dot(3,2,'5',DEGC[2],'#fff'));if(L.got.includes(2))m.push(dot(2,1,'♭7',SEVC,'#fff'));
-      for(const [s,f] of this.targets)if(!L.got.includes(s))m.push(tgt(s,f));return m;},
-    extra(L){return `<button class="btn secondary press strum" data-act="x" data-x="play" ${this.done(L)?'':'disabled'}>${ICON.play}Play D7</button>`;},
-    x(L,v,el,scr){if(v==='play')scr.strum(D7_EASY);},
-    coach(L){if(this.done(L))return ['good','That\'s the D7 most teachers start with: D, A, C, D. The F♯ (the 3) is missing, but the C is there, and the C is what makes it a D7.'];
-      return ['todo',L.got.length?'One more finger.':'Two fingers: A on the 3rd string at fret 2, and C on the 2nd string at fret 1. The 4th and 1st strings stay open.'];},
-    tap(L,s,f){const t=this.targets.find(([ts,tf])=>ts===s&&tf===f);if(t){if(!L.got.includes(s))L.got.push(s);return null;}
-      if(s===1&&f===4)return 'That\'s the F♯ the full D7 uses. It\'s a stretch from fret 1, which is why the beginner D7 leaves it out.';
-      if(f===0&&(s===4||s===1))return `The ${ord(s)} string stays open: that's D.`;
-      return `That's ${alias(pitch(s,f).name)}. Look for the pulsing circles.`;},
-    onDone(L,scr){setTimeout(()=>scr.strum(D7_EASY),350);}},
-  {t:'C to D7',head:'Why teachers pick D7',noSel:true,
+  {t:'C to D7',head:'C to D7 is one finger',noSel:true,
     banjo:{text:'Switch between C and D7 a few times. Keep your 2nd-string finger down the whole time and let the other fingers do the moving.',strum:true,replay:D7_EASY},
     why:'Here\'s the C chord. Watch the 2nd string: C and D7 both have C there, at fret 1.',
     init(L){L.s=null;L.f=null;L.moved=false;L.alt=false;},
@@ -1029,7 +1172,7 @@ seventh:{state:'sev',chapter:'seventh',minutes:6,
       return [dot(4,0,'D'),dot(3,2,'A'),pv,dot(1,0,'D'),{s:4,f:2,fill:'var(--navy)',ghost:true},{s:1,f:2,fill:'var(--navy)',ghost:true}];},
     extra(L){return `<div class="abpair"><button class="btn secondary press" data-act="x" data-x="c">${ICON.play}C</button><button class="btn secondary press" data-act="x" data-x="d7" ${L.moved?'':'disabled'}>${ICON.play}D7</button></div>`;},
     x(L,v,el,scr){if(L.moved){L.alt=v==='c';scr.update(el,false);}scr.strum(v==='c'?C_MAJ:D7_EASY);},
-    coach(L){return L.moved?['good','One new finger, and the C stays put. Going from C to a full D chord would move three fingers. That\'s why teachers reach for D7.']
+    coach(L){return L.moved?['good','One new finger, and the C stays put. Going from C to a D chord moves three fingers. Plain D still works, but before a G, D7 is easier to reach and adds the pull.']
       :['todo','Keep the 2nd-string finger on fret 1 (the red dot). Lift the others and put one finger on the 3rd string at fret 2.'];},
     tap(L,s,f){if(s===3&&f===2){L.moved=true;L.alt=false;return null;}
       if(L.moved&&f===2&&(s===4||s===1)){L.alt=true;return null;}
@@ -1061,124 +1204,155 @@ seventh:{state:'sev',chapter:'seventh',minutes:6,
     nameIt:()=>'<b>This works on every barre chord.</b> The 4th and 1st strings both hold the 5, and three frets above the 5 is the ♭7. The root stays on the 3rd string, so the chord never loses its 1. Barre at fret 5 with a pinky at 8 is C7. Barre at 12 with a pinky at 15 is G7.'},
   {t:'Your turn',head:'Your turn: G, C, D7, G',noSel:true,
     banjo:{text:'Play G, C, D7, G on your banjo, four strums each. Then loop it.',strum:true,replay:G_OPEN},
-    why:'Play the chords in order. Listen to what D7 does right before you land back on G.',
-    seq:[['G',G_OPEN],['C',C_MAJ],['D7',D7_EASY],['G',G_OPEN]],
-    init(L){L.s=null;L.f=null;L.p=0;L.show=null;},
+    why:'Build each chord in order, one note on each long string, anywhere on the neck. Listen to what D7 does right before you land back on G.',
+    // The student builds every chord on all four long strings, in any position on the neck. Any voicing counts.
+    // Hint shows a suggested shape near the nut. No scroll(): it would snap the board back to the nut on every tap.
+    // D7 needs its D and its C; the F♯ and A are optional.
+    seq:[['G',G_OPEN,['G','B','D']],['C',C_MAJ,['C','E','G']],['D7',D7_EASY,['D','F#','A','C'],['D','C']],['G',G_OPEN,['G','B','D']]],
+    col:{G:'var(--forest)',C:'var(--rust)',D7:'var(--navy)'}, // one color per chord: chip and fretboard dots match
+    init(L){L.s=null;L.f=null;L.p=0;L.pick={};L.got=[];L.show=null;},
     done(L){return L.p>=4},
-    marks(L){if(L.show==null)return [];return this.seq[L.show][1].map(([s,f])=>dot(s,f,nameAt(s,f),s===2&&f===1?'var(--rust)':'var(--navy)'));},
-    extra(L){return `<div class="cseq">${this.seq.map(([n],i)=>`<button class="press${i<L.p?' cs-done':i===L.p?' cs-now':''}${i===L.show?' cs-on':''}" data-act="x" data-x="${i}">${n}</button>`).join('')}</div>`;},
-    // Any chord can be played any time; tapping the next one in order moves the step along
-    x(L,v,el,scr){const i=+v;if(i===L.p)L.p++;L.show=i;scr.strum(this.seq[i][1]);scr.update(el,false);},
-    coach(L){const m=['Tap G to start. Play each one on your banjo too.','G. Now C.','C. Now D7: keep the 2nd-string finger on fret 1.','D7. Hear how it leans? Its C wants to drop one fret to B, the open 2nd string in G. Tap G.'];
-      return this.done(L)?['good','Home. That one-fret drop on the 2nd string, C to B, is a big part of why D7 leads so well back to G.']:['todo',m[L.p]];},
-    tap(){return null;}},
+    hintFret:()=>0,
+    list(pk){return [4,3,2,1].filter(s=>pk[s]!=null).map(s=>[s,pk[s]]);},
+    check(L){const c=this.seq[L.p],l=this.list(L.pick),names=l.map(([s,f])=>pitch(s,f).name),bad=l.filter(([s,f])=>!c[2].includes(pitch(s,f).name)),u=new Set(names);
+      return {l,bad,ok:l.length===4&&!bad.length&&(c[3]?c[3].every(n=>u.has(n))&&u.size>=3:u.size===3)};},
+    marks(L){const sh=L.show!=null?L.show:L.p>=4?3:null;if(sh!=null)return L.got[sh].map(([s,f])=>dot(s,f,nameAt(s,f),this.col[this.seq[sh][0]]));
+      const m=[];if(L.p>0&&L.p<4)for(const [s,f] of L.got[L.p-1])if(L.pick[s]!==f)m.push({s,f,fill:this.col[this.seq[L.p-1][0]],ghost:true}); // faint dots: the chord you just built, in its color
+      if(L.hint&&L.p<4)for(const [s,f] of this.seq[L.p][1])if(L.pick[s]!==f)m.push(tgt(s,f));
+      for(const [s,f] of this.list(L.pick))m.push(dot(s,f,nameAt(s,f),this.col[this.seq[L.p][0]]));return m;},
+    extra(L){return `<div class="cseq">${this.seq.map(([n],i)=>{const c=this.col[n];return `<button class="press${i<L.p?' cs-done':i===L.p?' cs-now':''}${i===L.show?' cs-on':''}" style="${i<L.p?`background:${c};border-color:${c};color:#fff`:i===L.p?`border-color:${c};color:${c}`:''}" data-act="x" data-x="${i}" ${i<L.p?'':'disabled'}>${n}</button>`;}).join('')}</div>`
+      +(this.done(L)?`<button class="btn secondary press strum" data-act="x" data-x="all">${ICON.play}Play all four</button>`:'');},
+    async x(L,v,el,scr){if(v==='all'){const t=++seqToken;for(let i=0;i<4;i++){L.show=i;scr.update(el,false);strumNotes(L.got[i].map(([s,f])=>pitch(s,f).midi),60);await wait(1100);if(t!==seqToken)return;}L.show=null;return scr.update(el,false);}
+      const i=+v;if(i>=L.p)return;L.show=L.show===i?null:i;scr.update(el,false);if(L.show!=null){const fr=L.got[i].map(x=>x[1]);scrollToFret($('#fb',el),(Math.min(...fr)+Math.max(...fr))/2,true);scr.strum(L.got[i]);}},
+    coach(L){if(this.done(L))return ['good','Home. Wherever you play it, D7\'s C sits one fret above B, a note of G, and wants to drop into it. That pull is a big part of why D7 leads so well back to G. Tap Play all four to hear your progression.'];
+      const c=this.seq[L.p],{l,bad}=this.check(L);
+      if(bad.length)return ['todo',`${bad.map(([s,f])=>`${alias(pitch(s,f).name)} on the ${ord(s)} string`).join(' and ')} ${bad.length>1?'aren\'t':'isn\'t'} in ${c[0]}. Move it or lift it.`,true];
+      if(l.length>=3&&L.p===2&&!l.some(([s,f])=>pitch(s,f).name==='C'))return ['todo','D7 needs its C. Add a C on one of the strings.',true];
+      if(l.length)return ['todo',`${[...new Set(l.map(([s,f])=>sharp(pitch(s,f).name)))].join(', ')} so far. Keep going: one note on each of the four long strings.`,true];
+      return ['todo',['Build G anywhere on the neck, one note on each long string. The easiest: all four open.','Nice, that\'s G. Now build C, anywhere you like. Near the nut, try 2-0-1-2. The faint dots show your G.','That\'s C. Now D7, anywhere you like. From the 2-0-1-2 C, keep the 2nd string at fret 1 and play 0-2-1-0. Up the neck, try the barre at fret 7 with your pinky at fret 10.','That\'s D7. Hear how it leans? Its C wants to drop one fret to B. Land on G, anywhere on the neck.'][L.p],true];},
+    tap(L,s,f){L.show=null;if(L.pick[s]===f)delete L.pick[s];else L.pick[s]=f;
+      if(this.check(L).ok){L.got[L.p]=this.list(L.pick);const g=L.got[L.p];L.p++;L.pick={};L.hint=false;setTimeout(()=>strumNotes(g.map(([s,f])=>pitch(s,f).midi),60),300);}
+      return null;}},
   ]},
 diatonic:{state:'dia',chapter:'diatonic',minutes:8,
-  why:'G, C and D7 sound right together for a reason: they all come from the same scale. Stack the notes of G major and you get seven chords that belong together.',
+  why:'G, C and D7 sound right together for a reason: they all come from the same scale. Start on any note of G major, take every other note, and you get seven chords that belong together.',
   outcomes:['Build a chord on any note of the G major scale','Tell major, minor and diminished apart by counting frets','See where D7 comes from'],
-  recap:[['Skip one, take one','Every chord in G comes from the G major scale: start on any note, then take every other note.'],
-         ['Three major, three minor','G, C and D are major. Am, Bm and Em are minor, because a half step (B–C or F♯–G) sits inside their 1-to-3 gap and shrinks it to 3 frets.'],
-         ['One diminished','F♯, A, C has two small gaps. Put D underneath and it becomes D7.'],
-         ['D7 lives here','Stack one more scale note on D and you get D7, the chord that pulls back to G.']],
+  recap:[['Every other note','Start on any note of G major and take every other note. Those three notes make a chord.'],
+         ['Big and small gaps','A big gap is 4 frets, a small gap is 3. Big then small is major. Small then big is minor: the lowered 3 from Minor Chords.'],
+         ['Three major, three minor','G, C and D are major. Am, Bm and Em are minor, because their first gap takes in B–C or F♯–G, the scale\'s two tight pairs.'],
+         ['One diminished','F♯, A, C: two small gaps. It\'s D7 without the D.'],
+         ['D7 lives here','Take one more every-other note above D and you get C. D, F♯, A, C is D7, the chord that pulls back to G.']],
   bridge:'',
   muted5:'That\'s the short 5th string. It stays muted while we work on chords.',
   steps:[
   {t:'Stack the scale',head:'Build chords from the scale',noSel:true,
-    banjo:{text:'Play the chords you built on the top three strings. They climb the neck: G open, Am at fret 2, Bm at 4, C at 5, D at 7, Em at 9, F♯dim at 11, and the G barre at 12.',strum:true,replay:G_OPEN},
-    why:'A chord needs three notes. Here\'s how to pick them from one scale: start on any note, skip the next one, take the one after, then skip and take once more.',
-    init(L){L.s=null;L.f=null;L.last=0;L.made=[0];},
-    done:L=>L.made.length>=3,
+    banjo:{text:'Play the chords you built on the top three strings, in the usual spots: G open, Am at fret 2, Bm at 4, C at 5, D at 7, Em at 9, F♯dim at 11. Then pick one chord and play every position listed under Frets.',strum:true,replay:G_OPEN},
+    why:'A chord needs three notes. Here\'s a quick way to pick them from one scale: start on any note and take every other note. Starting on G gives G, B and D, the G chord you already know.',
+    init(L){L.s=null;L.f=null;L.last=0;L.made=[0];L.pos={};},
+    done:()=>true,quietBanjo:true, // exploring: Continue is always ready, and the banjo card doesn't pull the page down
     // The strip starts on the chosen note, so its chord is always positions 1, 3 and 5
-    top(L){return `<div class="sectlbl learned" style="margin:0 2px 6px">${ICON.cap}G major scale, starting on ${sharp(GSC[L.last])} · tap a note to build its chord</div><div class="scalestrip pick" style="margin:0 0 12px">${[0,1,2,3,4,5,6].map(k=>{const i=(L.last+k)%7;return `<button class="sc press ${k===0||k===2||k===4?'d'+(k+1):''}" data-act="x" data-x="${i}"><b>${sharp(GSC[i])}</b><small>${k+1}</small></button>`;}).join('')}</div>`;},
-    marks:L=>L.last===0?[...diaDots(DIA[0]),...g12Dots()]:diaDots(DIA[L.last]),
-    extra(L){return L.last===0?`<div class="abpair"><button class="btn secondary press" data-act="x" data-x="play">${ICON.play}Play open G</button><button class="btn secondary press" data-act="x" data-x="g12">${ICON.play}Play G at fret 12</button></div>`
-      :`<button class="btn secondary press strum" data-act="x" data-x="play">${ICON.play}Play chord</button>`;},
-    x(L,v,el,scr){const fb=el.querySelector('#fb');
-      if(v==='play'){scrollToFret(fb,DIA[L.last].shape[0][1],true);return scr.strum(DIA[L.last].shape);}
-      if(v==='g12'){scrollToFret(fb,12,true);return scr.strum(G12);}
-      const i=+v,before=stripPos(el);L.last=i;if(!L.made.includes(i))L.made.push(i);L.msg=null;scr.update(el,false);slideStrip(el,before);scrollToFret(el.querySelector('#fb'),DIA[i].shape[0][1]);scr.strum(DIA[i].shape);},
+    top(L){const c=DIA[L.last];return letterStrip(c.i,'G major scale · tap a note to build its chord')+notesLine('Every other note',c.t.map(sharp))+posRow(L,L.last);},
+    marks:L=>posDots(L,L.last),
+    extra(){return `<button class="btn secondary press strum" data-act="x" data-x="play">${ICON.play}Play chord</button>`;},
+    x(L,v,el,scr){const fb=el.querySelector('#fb'),go=()=>{const sh=shapeOf(L,L.last);scrollToFret(fb,shapeMid(sh),true);scr.strum(sh);};
+      if(v==='play')return go();
+      if(v.startsWith('pos:')){L.pos[L.last]=+v.slice(4);scr.update(el,false);return go();}
+      const i=+v;L.last=i;if(!L.made.includes(i))L.made.push(i);L.msg=null;scr.update(el,false);go();},
     coach(L){const c=DIA[L.last],t=c.t.map(sharp),sk=[1,3].map(k=>sharp(GSC[(L.last+k)%7]));
-      const how=`Start on ${t[0]}, skip ${sk[0]}, take ${t[1]}, skip ${sk[1]}, take ${t[2]}.${c.i===0?' G also lives at fret 12 as a full barre.':''}`;
-      if(this.done(L))return ['good',`${how} Every chord in G comes from its scale this way. Try the rest too.`];
-      return ['todo',`${how} ${L.made.length<2?'Tap another note to build its chord the same way.':'Tap one more note.'}`];},
+      const how=`Start on ${t[0]} and take every other note of the scale (wrapping back to G after F♯): ${t[0]}, ${t[1]} and ${t[2]}.`;
+      return ['todo',`${how} ${L.made.length<3?'Tap any other note to build its chord the same way.':'Every chord in G comes from its scale this way. Each one also lives in other spots: try the frets under the strip.'}`];},
     tap(){return null;}},
   {t:'Major or minor?',head:'Major or minor?',noSel:true,
     banjo:{text:'Play all seven on the top three strings, from G up to F♯dim at frets 11, 10, 10. Listen for which ones sound bright and which sound dark.',strum:true,replay:G_OPEN},
-    why:'Count the frets from each chord\'s 1 to its 3, as if they were on one string. 4 frets makes it major. 3 frets makes it minor. Tap each note to check.',
+    why:'Those seven chords don\'t all sound alike: some are bright, some dark. The line below counts every fret from a chord\'s first note to its last. A big gap is 4 frets, a small gap is 3. Big then small is major. Small then big is minor.',
     init(L){L.s=null;L.f=null;L.sel=null;L.seen=[];},
     done:L=>L.seen.length>=7,
-    top(L){return `<div class="dchips">${DIA.map(c=>{const k=L.seen.includes(c.i);return `<button class="dchip press${k?' q-'+c.q:''}${L.sel===c.i?' on':''}" data-act="x" data-x="${c.i}"><b>${k?(c.q==='dim'?sharp(c.t[0])+'?':c.name):sharp(c.t[0])}</b><small>${k?(c.q==='maj'?'major':c.q==='min'?'minor':'odd one'):'tap'}</small></button>`;}).join('')}</div>`;},
+    top(L){return `<div class="dchips">${DIA.map(c=>{const k=L.seen.includes(c.i);return `<button class="dchip press${k?' q-'+c.q:''}${L.sel===c.i?' on':''}" data-act="x" data-x="${c.i}"><b>${k?(c.q==='dim'?sharp(c.t[0])+'?':c.name):sharp(c.t[0])}</b><small>${k?(c.q==='maj'?'major':c.q==='min'?'minor':'odd one'):'tap'}</small></button>`;}).join('')}</div>${L.sel!=null?countLine(DIA[L.sel]):''}`;},
     marks:L=>L.sel!=null?diaDots(DIA[L.sel]):[],
     x(L,v,el,scr){const i=+v,c=DIA[i];L.sel=i;if(!L.seen.includes(i))L.seen.push(i);scr.update(el,false);scrollToFret(el.querySelector('#fb'),c.shape[0][1]);scr.strum(c.shape);},
     coach(L){if(this.done(L))return ['good','Three major (G, C, D), three minor (Am, Bm, Em), and one odd one: F♯. The next step looks at it.'];
       if(L.sel==null)return ['todo','Tap each note to see its chord.'];
-      const c=DIA[L.sel],a=sharp(c.t[0]),b=sharp(c.t[1]);
-      if(c.q==='dim')return ['todo',`${a} to ${b} is 3 frets, so it should be minor. But ${b} to ${sharp(c.t[2])} is 3 frets too. Hold that thought.`];
-      return ['todo',`${a} to ${b}: ${c.g1} frets. ${c.q==='maj'?'Major.':'Minor.'} ${7-L.seen.length?`${NUMW[7-L.seen.length].replace(/^./,x=>x.toUpperCase())} to go.`:''}`];},
+      const c=DIA[L.sel],a=sharp(c.t[0]),b=sharp(c.t[1]),z=sharp(c.t[2]),left=7-L.seen.length?` ${NUMW[7-L.seen.length].replace(/^./,x=>x.toUpperCase())} to go.`:'';
+      if(c.q==='dim')return ['todo',`${a} to ${b} is a small gap, so it looks minor. But ${b} to ${z} is small too. Hold that thought.${left}`];
+      return ['todo',c.q==='maj'?`${a} to ${b} is a big gap, ${b} to ${z} a small one: major.${left}`
+        :`${a} to ${b} is a small gap, ${b} to ${z} a big one: minor. That small first gap is the lowered 3 from Minor Chords.${left}`];},
     tap(){return null;}},
   {t:'Where minor comes from',head:'How minor got into a major scale',noSel:true,
     banjo:{text:'On your 3rd string, play A, B, C (frets 2, 4, 5). Hear the small last step? That B–C half step is what makes A to C only 3 frets.',strum:false,replay:[[3,2],[3,4],[3,5]]},
-    why:'The G major recipe is W W H W W W H. A chord\'s 1 to 3 covers two of those steps. Two whole steps make 4 frets. A whole step and a half step make only 3.',
+    why:'Why did three chords come out minor? Look at the faded notes. Most neighbors in G major have one between them, 2 frets apart. B–C and F♯–G have none: they\'re a tight pair, just 1 fret apart (a half step). A gap that takes in a tight pair comes out one fret short.',
     init(L){L.s=null;L.f=null;L.sel=null;L.seen=[];},
     done:L=>[1,2,5].every(i=>L.seen.includes(i)),
     top(L){const c=L.sel!=null?DIA[L.sel]:null,notes=[...GSC,GSC[0],GSC[1]],gaps=[...STEPS,STEPS[0]];
       const inN=k=>c&&k>=c.i&&k<=c.i+2,inG=k=>c&&k>=c.i&&k<c.i+2;
       return `<div class="dchips">${DIA.map(d=>`<button class="dchip press${L.seen.includes(d.i)?' q-'+d.q:''}${L.sel===d.i?' on':''}" data-act="x" data-x="${d.i}"><b>${d.q==='dim'?sharp(d.t[0])+'?':d.name}</b></button>`).join('')}</div>
-        ${chordRecipe(c)}`;},
+        ${c?countLine(c,{hs:true}):''}`;},
     marks:L=>L.sel!=null?diaDots(DIA[L.sel]):[],
     x(L,v,el,scr){const i=+v,c=DIA[i];L.sel=i;if(!L.seen.includes(i))L.seen.push(i);scr.update(el,false);scrollToFret(el.querySelector('#fb'),c.shape[0][1]);scr.strum(c.shape);},
-    coach(L){if(this.done(L)&&(L.sel==null||DIA[L.sel].q==='min'))return ['good','G major has only two half steps: B–C and F♯–G. Any chord whose 1-to-3 gap crosses one of them is minor. That\'s how three minor chords ended up in a major scale.'];
+    coach(L){if(this.done(L)&&(L.sel==null||DIA[L.sel].q==='min'))return ['good','G major has only two tight pairs: B–C and F♯–G. Any chord whose first gap takes one in comes out small, so it\'s minor. That\'s how three minor chords got into a major scale.'];
       if(L.sel==null)return ['todo','Tap Am to see which steps sit between its 1 and its 3.'];
       const c=DIA[L.sel],a=sharp(c.t[0]),b=sharp(c.t[1]),st=[0,1].map(k=>STEPS[(c.i+k)%7]===2?'whole':'half'),left=[1,2,5].filter(i=>!L.seen.includes(i)).map(i=>DIA[i].name);
       const more=left.length?` Try ${orList(left)}.`:'';
-      if(c.q==='maj')return ['todo',`${a} to ${b}: whole + whole = 4 frets. No half step in the way, so it stays major.${more}`];
-      if(c.q==='min')return ['todo',`${a} to ${b}: ${st[0]} + ${st[1]} = 3 frets. The ${st[0]==='half'?`${a}–${sharp(GSC[(c.i+1)%7])}`:`${sharp(GSC[(c.i+1)%7])}–${b}`} half step sneaks in, so it's minor.${more}`];
-      return ['todo',`${a} to ${b} crosses the F♯–G half step, and ${b} to ${sharp(c.t[2])} crosses B–C. Two small gaps. More on that next.${more}`];},
+      if(c.q==='maj')return ['todo',`${a} to ${b}: 2 + 2 = 4 frets. No tight pair in the way, so the first gap is big: major.${more}`];
+      if(c.q==='min')return ['todo',`${a} to ${b} takes in the ${st[0]==='half'?`${a}–${sharp(GSC[(c.i+1)%7])}`:`${sharp(GSC[(c.i+1)%7])}–${b}`} tight pair: 2 + 1 = 3 frets. Small first gap: minor.${more}`];
+      return ['todo',`${a} to ${b} takes in F♯–G, and ${b} to ${sharp(c.t[2])} takes in B–C. Both gaps come out small. More on that next.${more}`];},
     tap(){return null;}},
   {t:'The odd one',head:'Two small gaps',noSel:true,
-    banjo:{text:'Play F♯, A, C on the top three strings (frets 11, 10, 10), then add the open 4th string. The same three notes sit lower too: 3rd string fret 5, 2nd and 1st fret 7.',strum:true,replay:DIM7},
-    why:'F♯, A, C: 3 frets, then 3 frets again. Two small gaps give it a tense, unfinished sound. Now put a D underneath.',
-    init(L){L.s=null;L.f=null;L.add=false;L.alt=false;},
-    done:L=>L.add,
-    marks(L){const c=DIA[6];if(!L.add||L.alt)return [...diaDots(c,['1','♭3','♭5']),...(L.add?[{s:4,f:0,fill:DEGC[0],ghost:true}]:[tgt(4,0)])];
-      return [dot(4,0,'1',DEGC[0],'#fff'),dot(3,11,'3',DEGC[1],'var(--ink)'),dot(2,10,'5',DEGC[2],'#fff'),dot(1,10,'♭7',SEVC,'#fff')];},
-    scroll:()=>9,
-    extra(L){return `<div class="abpair"><button class="btn secondary press" data-act="x" data-x="dim">${ICON.play}${L.add?'F♯dim':'F♯ A C'}</button><button class="btn secondary press" data-act="x" data-x="d7" ${L.add?'':'disabled'}>${ICON.play}D7</button></div>`;},
-    x(L,v,el,scr){if(L.add){L.alt=v==='dim';scr.update(el,false);}scr.strum(v==='dim'?DIA[6].shape:DIM7);},
-    coach(L){return L.add?['good','Same three notes, new job. With D underneath, F♯, A and C become the top of D7: D, F♯, A, C.']:['todo','Tap the open 4th string to put a D underneath.'];},
-    tap(L,s,f){if(s===4&&f===0){L.add=true;L.alt=false;return null;}return 'Tap the open 4th string, right by the nut.';},
-    onDone(L,scr){setTimeout(()=>scr.strum(DIM7),350);},
-    nameIt:()=>'<b>Musicians call F♯, A, C a diminished chord</b>: 1, ♭3, ♭5, two small gaps stacked. With D underneath, the same notes become D7. That\'s why a three-note F♯dim can stand in for D7.'},
+    banjo:{text:'Play F♯, A, C on the top three strings (frets 11, 10, 10). Then move your 1st-string finger up to fret 11 for F♯ minor, and back again. Hear how much more tense the first one sounds?',strum:true,replay:DIA[6].shape},
+    why:'One chord didn\'t fit: F♯, A, C. F♯ to A is a small gap, like a minor chord. But a minor chord\'s second gap is big, and A to C is small too. Compare it with a real minor chord.',
+    init(L){L.s=null;L.f=null;L.up=false;L.alt=false;},
+    done:L=>L.up,
+    marks(L){const mn=L.up&&!L.alt;return [dot(3,11,'1',DEGC[0],'#fff'),dot(2,10,'♭3',DEGC[1],'var(--ink)'),mn?dot(1,11,'5',DEGC[2],'#fff'):dot(1,10,'♭5',DEGC[2],'#fff'),
+      ...(L.up?[{s:1,f:mn?10:11,fill:DEGC[2],ghost:true}]:[tgt(1,11)])];},
+    scroll:()=>10,
+    extra(L){return `<div class="abpair"><button class="btn secondary press" data-act="x" data-x="dim">${ICON.play}F♯ A C</button><button class="btn secondary press" data-act="x" data-x="min" ${L.up?'':'disabled'}>${ICON.play}F♯ A C♯</button></div>`;},
+    x(L,v,el,scr){if(L.up){L.alt=v==='dim';scr.update(el,false);}scr.strum(v==='dim'?DIA[6].shape:F_SHARP_MIN);},
+    coach(L){return L.up?['good','F♯, A, C♯ is F♯ minor: small gap, then big. But C♯ isn\'t in G major. The scale only has C, so F♯ gets the squeezed version. Tap both to compare.']
+      :['todo','Move the C on the 1st string up one fret, to C♯, and listen.'];},
+    tap(L,s,f){if(s===1&&f===11){L.up=true;L.alt=false;return null;}if(s===1&&f===10){if(L.up){L.alt=true;return null;}return 'That\'s the C. Move it up one fret.';}
+      return 'Move the C on the 1st string (fret 10) up one fret.';},
+    onDone(L,scr){setTimeout(()=>scr.strum(F_SHARP_MIN),350);},
+    nameIt:()=>'<b>Musicians call F♯, A, C a diminished chord</b>: <b>1, ♭3, ♭5</b>. Its 5 sits one fret below a minor chord\'s, so both gaps are small. That squeeze is what makes it sound tense.'},
   {t:'Where D7 comes from',head:'D7 is in the scale',noSel:true,
     banjo:{text:'Barre at fret 7 for D, then add your pinky at fret 10 on the 1st string for D7. Every note you\'re holding is in the G major scale.',strum:true,replay:D7_BARRE},
-    why:'The D chord is D, F♯ and A: skip one, take one, starting on D. Keep going one more time and see what you get.',
-    init(L){L.s=null;L.f=null;L.sev=false;L.alt=false;},
+    why:'Back to the D chord: every other note starting on D gives D, F♯ and A. Take one more every-other note and see what you get.',
+    init(L){L.s=null;L.f=null;L.sev=false;L.view='d7';},
     done:L=>L.sev,
-    top(L){const on=L.sev&&!L.alt;return `<div class="sectlbl learned" style="margin:0 2px 6px">${ICON.cap}G major scale, starting on D</div><div class="scalestrip pick" style="margin:0 0 12px">${[0,1,2,3,4,5,6].map(k=>{const i=(4+k)%7,lit=k===0||k===2||k===4||(on&&k===6);return `<button class="sc press ${lit?'d'+(k+1):''}" data-act="x" data-x="${i}"><b>${sharp(GSC[i])}</b><small>${k===6?'♭7':k+1}</small></button>`;}).join('')}</div>`;},
-    marks(L){const on=L.sev&&!L.alt;return [dot(4,7,'5',DEGC[2],'#fff'),dot(3,7,'1',DEGC[0],'#fff'),dot(2,7,'3',DEGC[1],'var(--ink)'),on?dot(1,10,'♭7',SEVC,'#fff'):dot(1,7,'5',DEGC[2],'#fff')];},
+    top(L){const on=L.sev&&L.view!=='d';return letterStrip(4,'G major scale')+(on?notesLine(['1','3','5','♭7'],['D','F♯','A','C']):notesLine(['1','3','5'],['D','F♯','A']));},
+    marks(L){const on=L.sev&&L.view!=='d',noD=L.sev&&L.view==='nod';return [dot(4,7,'5',DEGC[2],'#fff'),noD?{s:3,f:7,fill:DEGC[0],ghost:true}:dot(3,7,'1',DEGC[0],'#fff'),dot(2,7,'3',DEGC[1],'var(--ink)'),on?dot(1,10,'♭7',SEVC,'#fff'):dot(1,7,'5',DEGC[2],'#fff')];},
     scroll:()=>8,
-    extra(L){return `<div class="abpair"><button class="btn secondary press" data-act="x" data-x="d">${ICON.play}D</button><button class="btn secondary press" data-act="x" data-x="d7" ${L.sev?'':'disabled'}>${ICON.play}D7</button></div>`;},
-    x(L,v,el,scr){if(v==='d'||v==='d7'){if(L.sev){L.alt=v==='d';scr.update(el,false);}return scr.strum(v==='d'?D_BARRE:D7_BARRE);}
+    extra(L){return `<div class="abpair"><button class="btn secondary press" data-act="x" data-x="d">${ICON.play}D</button><button class="btn secondary press" data-act="x" data-x="d7" ${L.sev?'':'disabled'}>${ICON.play}D7</button><button class="btn secondary press" data-act="x" data-x="nod" ${L.sev?'':'disabled'}>${ICON.play}No D</button></div>`;},
+    x(L,v,el,scr){if(v==='d'||v==='d7'||v==='nod'){if(L.sev){L.view=v;L.msg=null;scr.update(el,false);}return scr.strum(v==='d'?D_BARRE:v==='d7'?D7_BARRE:[[4,7],[2,7],[1,10]]);}
       const i=+v;play('banjo',pitch(3,(PC(GSC[i])-PC('G')+12)%12).midi);
-      if(i===3){L.sev=true;L.alt=false;L.msg=null;scr.update(el,false);setTimeout(()=>scr.strum(D7_BARRE),350);return;}
-      L.msg=i===2?'B is the one you skip. Take the note after it.':[4,6,1].includes(i)?`${sharp(GSC[i])} is already in the D chord. Start after A: skip one, take one.`:'Start after A: skip one, take the next.';scr.update(el,false);},
-    coach(L){return L.sev?['good','D, F♯, A, C: D7, straight from the G major scale. Stack one more note on the other chords and you get other kinds of 7th chords. Only D gets this one, the pull you heard in the last chapter.']
-      :['todo','D, F♯, A are lit up. Starting after A, skip one note and take the next.'];},
+      if(i===3){L.sev=true;L.view='d7';L.msg=null;scr.update(el,false);setTimeout(()=>scr.strum(D7_BARRE),350);return;}
+      L.msg=i===2?'B comes right after A. Skip it and take the next one.':[4,6,1].includes(i)?`${sharp(GSC[i])} is already in the D chord. Keep going: after A, skip one and take the next.`:`${sharp(GSC[i])} isn't next. After A, skip one note and take the next.`;scr.update(el,false);},
+    coach(L){if(L.sev&&L.view==='nod')return ['good','Take away the D and F♯, A, C are left: the squeezed chord from the last step. F♯dim is D7 without its root, which is why it can stand in for D7.'];
+      return L.sev?['good','D, F♯, A, C: D7, straight from the G major scale. D major\'s own 7th note is C♯; this C is one fret lower, the same ♭7 from Seventh Chords. Now tap No D and look at what\'s left.']
+      :['todo','D, F♯ and A are every other note starting on D. Take one more every-other note: after A, skip one and tap the next.'];},
     tap(L,s,f){return null;}},
   {t:'Your turn',head:'Your turn: make a loop',noSel:true,
-    banjo:{text:'Play your three chords on the banjo, four strums each, and loop them. Then pick three different ones.',strum:true,replay:G_OPEN},
-    why:'Pick any three chords from G major, in any order. Play them as a loop.',
-    init(L){L.s=null;L.f=null;L.loop=[];L.sel=null;},
+    banjo:{text:'Play your three chords on the banjo, four strums each, and loop them. Then switch to Near the nut and play the same loop: it all fits within frets 0 to 4.',strum:true,replay:G_OPEN},
+    why:'Now put them to work. Pick any three of the seven chords and play them as a loop. They all come from one scale, so they belong together. Some mixes sound better than others: let your ear decide.',
+    init(L){stopBacking();L.s=null;L.f=null;L.loop=[];L.sel=null;L.pos={};L.area='usual';L.playing=false;L.bpm=L.bpm||100;},
     done:L=>L.loop.length>=3,
-    top(L){return `<div class="dchips">${DIA.map(c=>`<button class="dchip press q-${c.q}${L.sel===c.i?' on':''}" data-act="x" data-x="${c.i}"><b>${c.name}</b></button>`).join('')}</div>`;},
-    marks:L=>L.sel!=null?diaDots(DIA[L.sel]):[],
-    extra(L){return `<div class="loop">${[0,1,2].map(k=>`<span class="${L.loop[k]!=null?'f':''}">${L.loop[k]!=null?DIA[L.loop[k]].name:k+1}</span>`).join('')}</div>
-      <div class="abpair"><button class="btn secondary press" data-act="x" data-x="clear" ${L.loop.length?'':'disabled'}>Clear</button><button class="btn secondary press" data-act="x" data-x="play" ${L.loop.length>=3?'':'disabled'}>${ICON.play}Play loop</button></div>`;},
-    async x(L,v,el,scr){if(v==='clear'){L.loop=[];L.sel=null;return scr.update(el,false);}
-      if(v==='play'){for(const i of [...L.loop,...L.loop]){if(!el.isConnected)return;L.sel=i;scr.update(el,false);scrollToFret(el.querySelector('#fb'),DIA[i].shape[0][1]);scr.strum(DIA[i].shape);await wait(1100);}return;}
-      const i=+v;L.sel=i;if(L.loop.length<3)L.loop.push(i);scr.update(el,false);scrollToFret(el.querySelector('#fb'),DIA[i].shape[0][1]);scr.strum(DIA[i].shape);},
-    coach(L){const n=L.loop.map(i=>DIA[i].name);if(this.done(L))return ['good',`${n.join(', ')}: your first progression. Tap Play loop, then play it on your banjo. Every chord comes from one scale, so they all belong together.`];
-      return ['todo',n.length?`${n.join(', ')} so far. ${NUMW[3-n.length].replace(/^./,x=>x.toUpperCase())} more.`:'Pick any three chords, in any order.'];},
+    top(L){return `<div class="areaseg" role="group" aria-label="Neck area"><span>Neck area</span>${AREAS.map(([k,n])=>`<button class="press${L.area===k?' on':''}" data-act="x" data-x="area:${k}">${n}</button>`).join('')}</div>
+      <div class="dchips">${DIA.map(c=>{const p=L.loop.includes(c.i),off=!p&&L.loop.length>=3;return `<button class="dchip press q-${c.q}${p?' pick':''}${off?' dim':''}${L.playing&&L.sel===c.i?' on':''}" data-act="x" data-x="${c.i}" ${off?'disabled':''} aria-pressed="${p}"><b>${c.name}</b><small>${posLabel(POS[c.i][posIdx(L,c.i)])}</small></button>`;}).join('')}</div>${L.sel!=null?posRow(L,L.sel):''}`;},
+    marks:L=>L.sel!=null?posDots(L,L.sel):[],
+    extra(L){return `<div class="abpair"><button class="btn secondary press" data-act="x" data-x="clear" ${L.loop.length?'':'disabled'}>Clear</button><button class="btn ${L.playing?'primary':'secondary'} press" data-act="x" data-x="play" ${L.loop.length>=3?'':'disabled'}>${L.playing?'■ Stop':ICON.play+'Play backing'}</button></div>
+      <div class="areaseg tempo" role="group" aria-label="Tempo"><span>Tempo</span>${[[80,'Slow'],[100,'Medium'],[120,'Fast']].map(([b,n])=>`<button class="press${L.bpm===b?' on':''}" data-act="x" data-x="bpm:${b}">${n}</button>`).join('')}</div>`;},
+    async x(L,v,el,scr){const fb=el.querySelector('#fb'),show=i=>{const sh=shapeOf(L,i);scrollToFret(fb,shapeMid(sh),true);scr.strum(sh);};
+      const bars=()=>L.loop.map(i=>({root:bassOf(DIA[i].t[0]),fifth:bassOf(DIA[i].t[2]),chick:shapeOf(L,i).map(([s,f])=>pitch(s,f).midi)}));
+      const run=()=>{L.playing=true;startBacking(bars(),L.bpm,bar=>{L.sel=L.loop[bar];scr.update(el,false);scrollToFret(fb,shapeMid(shapeOf(L,L.sel)));},()=>el.isConnected&&S.dia.step===6&&L.playing);};
+      if(v==='clear'){stopBacking();L.playing=false;L.loop=[];L.sel=null;return scr.update(el,false);}
+      if(v.startsWith('bpm:')){L.bpm=+v.slice(4);scr.update(el,false);if(L.playing)run();return;}
+      if(v.startsWith('area:')){L.area=v.slice(5);L.pos={};scr.update(el,false);if(L.playing)run();else if(L.sel!=null)show(L.sel);return;}
+      if(v.startsWith('pos:')){if(L.sel==null)return;L.pos[L.sel]=+v.slice(4);scr.update(el,false);if(L.playing)run();else show(L.sel);return;}
+      if(v==='play'){if(L.playing){stopBacking();L.playing=false;return scr.update(el,false);}run();return scr.update(el,false);}
+      // Chips toggle: picked ones join the loop in the order tapped; tapping a picked one takes it out
+      const i=+v;if(L.loop.includes(i)){L.loop=L.loop.filter(x=>x!==i);L.sel=L.loop.length?L.loop[L.loop.length-1]:null;if(L.playing&&L.loop.length<3){stopBacking();L.playing=false;}scr.update(el,false);return;}
+      if(L.loop.length>=3)return;L.loop.push(i);L.sel=i;scr.update(el,false);if(L.playing)run();else show(i);},
+    coach(L){const n=L.loop.map(i=>DIA[i].name);if(this.done(L)){const fr=L.loop.flatMap(i=>POS[i][posIdx(L,i)]),lo=Math.min(...fr),hi=Math.max(...fr);
+        return ['good',`${n.join(', ')}: your first progression, played within frets ${lo} to ${hi}. Tap Play backing and play along on your banjo.${L.area==='usual'?' Now try Near the nut: same chords, less hand movement.':' Every chord comes from one scale, so they all belong together.'}`];}
+      return ['todo',n.length?`${n.join(', ')} so far. ${NUMW[3-n.length].replace(/^./,x=>x.toUpperCase())} more. Tap a picked chord again to take it out.`:'Tap any three chords. They play in the order you pick them.'];},
     tap(){return null;}},
   ]},
 });
@@ -1229,8 +1403,8 @@ function lessonScreen(id){const C=LESSONS[id];return {
     const ob=$('#onbanjo',el),showB=done&&st.banjo;let ni=$('#nameit',el);if(!ni){ni=document.createElement('div');ni.id='nameit';ob.before(ni);}
     const nm=done&&st.nameIt?st.nameIt(L):null,nh=nm&&typeof nm==='object'?nm:{body:nm};
     ni.innerHTML=nm&&nh.info?`<div class="infocard"><span class="ii" aria-hidden="true">i</span><div><p>${nh.body}</p>${nh.more?`<button class="morelink press" data-act="info" data-info="${nh.more}">More on chord shapes ›</button>`:''}</div></div>`
-      :nm?`<div class="nameit"><img src="/apps/mobile/assets/mascot-guide.png" alt=""><div>${nh.head?`<h3 class="ni-h">${nh.head}</h3>`:`<small>There's a word for that</small>`}<p>${nh.body}</p></div></div>`:'';if(showB&&!ob.firstChild){ob.innerHTML=`<div class="onbanjo"><span class="bicon">${ICON.banjo}</span><div><h4>Get out your banjo!</h4><p>${st.banjo.text}</p></div></div>`;
-      setTimeout(()=>{const ls=$('#lesson',el);ls.scrollTo({top:ls.scrollHeight,behavior:'smooth'})},250);}else if(!showB)ob.innerHTML='';
+      :nm?`<div class="nameit"><img src="/apps/mobile/assets/mascot-guide.png" alt=""><div>${nh.head?`<h3 class="ni-h">${nh.head}</h3>`:`<small>There's a word for that</small>`}<p>${nh.body}</p></div></div>`:'';if(showB&&!ob.firstChild){ob.innerHTML=`<div class="onbanjo"><span class="bicon">${ICON.banjo}</span><div><h4>Get out your banjo!</h4><p>${st.banjo.text}</p><button class="ob-tune press" data-act="tune">${ICON.fork}Make sure you are tuned in open G ›</button></div></div>`;
+      if(!st.quietBanjo)setTimeout(()=>{const ls=$('#lesson',el);ls.scrollTo({top:ls.scrollHeight,behavior:'smooth'})},250);}else if(!showB)ob.innerHTML='';
     $('#lbar',el).innerHTML=`<button class="btn secondary press" data-act="lprev">Back</button><button class="btn primary press${done?' ready':' soft'}" data-act="lnext">Continue</button>`;},
   fret(el,s,f){const L=this.L(),st=C.steps[L.step-1];if(!st)return;
     if(s===5&&!C.use5){L.msg=C.muted5;return this.update(el,false);}
@@ -1338,83 +1512,107 @@ scalesX:{
   async playAll(el){const t=++seqToken;for(let i=0;i<8;i++){if(t!==seqToken)return;this.hit(el,i);await wait(NOTE_GAP);}},
 },
 
+// Minor Chords free play: blank board. Build any major chord (any root, any octave), then turn it into its minor.
+// Phases: 0 build a major · 1 turn it minor · 2 done (compare; the next board tap starts a new chord)
+minorX:{
+  render:()=>`${xhead('minor','Any major, then its minor','Build any major chord, anywhere on the neck. Once it\'s recognized, turn it into its minor.')}
+    <div id="mxpicky"></div><div class="boardwrap" id="fb"></div><div id="mxbtns"></div>
+    <div class="coach" id="xcoach" aria-live="polite"></div>${DRAFT}</div>
+  ${xbar('minor')}`,
+  mount(el){S.minx={pick:{},ph:0,alt:false,pop:false,done:[]};this.update(el);},
+  list(pk){return [4,3,2,1].filter(s=>pk[s]!=null).map(s=>[s,pk[s]]);},
+  info(pk){const l=this.list(pk),names=l.map(([s,f])=>pitch(s,f).name);return {l,names,ch:l.length>=3?nameChord(names):null};},
+  minName(M){return nameChord([M.rootN,NAMES[(NAMES.indexOf(M.rootN)+3)%12],NAMES[(NAMES.indexOf(M.rootN)+7)%12]]).label;},
+  update(el){const M=S.minx,shown=M.ph===2&&M.alt?M.maj:M.pick,{l,names,ch}=this.info(M.pick),marks=[];
+    if(M.ph===2){const other=M.alt?M.pick:M.maj;for(const [s,f] of this.list(other))if(shown[s]!==f)marks.push({s,f,fill:'var(--mustard)',ghost:true});}
+    for(const [s,f] of this.list(shown))marks.push(dot(s,f,sharp(pitch(s,f).name),'var(--navy)'));
+    $('#fb',el).innerHTML=board({from:0,to:MAX_FRET,L:NECK_L,mute5:true,marks});
+    const say=M.ph===0?(M.done.length?'Build another major chord, anywhere on the neck.':'Build any major chord, anywhere on the neck. Tap one note per string.')
+      :M.ph===1?`Now turn ${M.majName} into ${this.minName(M)}.`:'Compare them below. Then tap the neck to build another major chord.';
+    $('#mxpicky',el).innerHTML=`<div class="picky${M.pop?' pop':''}"><img src="/apps/mobile/assets/mascot-guide.png" alt=""><p>${say}</p></div>`;M.pop=false;
+    $('#mxbtns',el).innerHTML=(M.ph>0?`<div class="abpair"><button class="btn secondary press" data-act="x" data-x="maj">${ICON.play}${M.majName}</button><button class="btn secondary press" data-act="x" data-x="min" ${M.ph===2?'':'disabled'}>${ICON.play}${M.ph===2?M.minLabel:this.minName(M)}</button></div>`:'')
+      +(M.done.length?`<p class="muted" style="margin:10px 2px 0;font-size:13.5px">Minors you've made: ${M.done.join(', ')}</p>`:'');
+    let kind='todo',text;
+    if(M.ph===2){kind='good';text=`${M.majName} to ${M.minLabel}: one note dropped one fret. Tap ${M.majName} and ${M.minLabel} to compare.`;}
+    else if(!l.length)text='Tap the notes of a major chord, one per string, on at least three strings.';
+    else if(l.length<3)text=`${[...new Set(names)].map(sharp).join(' and ')} so far. Add notes on at least three strings.`;
+    else if(M.ph===0)text=ch&&ch.q==='min'?`That's ${ch.label}, a minor chord. Start from a major chord this time.`:ch&&ch.q==='dim'?`That's ${ch.label}. Look for a major chord.`:'Not a major chord yet. Move a note and listen.';
+    else text=ch&&ch.q==='maj'&&ch.t[0]===M.rootN?`That's still ${M.majName}. Which note turns it minor, and which way does it move?`
+      :ch&&ch.q==='min'?`That's ${ch.label}, but we're after ${this.minName(M)}. Move one note of your ${M.majName}.`:`Not quite. Move one note of your ${M.majName} to make ${this.minName(M)}.`;
+    $('#xcoach',el).outerHTML=coachHTML(kind,text,'xcoach');},
+  fret(el,s,f){if(s===5)return toast('The 5th string is muted on this page');const M=S.minx;M.alt=false;
+    if(M.ph===2){M.pick={};M.ph=0;}
+    if(M.pick[s]===f)delete M.pick[s];else M.pick[s]=f;play('banjo',pitch(s,f).midi);
+    const {l,ch}=this.info(M.pick),mid=()=>l.map(([s,f])=>pitch(s,f).midi);
+    if(ch&&ch.q==='maj'&&(M.ph===0||ch.t[0]!==M.rootN)){M.ph=1;M.maj={...M.pick};M.majName=ch.label;M.rootN=ch.t[0];M.pop=true;cheer(`That's ${ch.label}!`);setTimeout(()=>strumNotes(mid()),350);}
+    else if(M.ph===1&&ch&&ch.q==='min'&&ch.t[0]===M.rootN){M.ph=2;M.minLabel=ch.label;M.pop=true;M.done.push(ch.label);cheer(`Nice, that's ${ch.label}!`);setTimeout(()=>strumNotes(mid()),350);}
+    this.update(el);},
+  x(el,v){const M=S.minx,mids=pk=>this.list(pk).map(([s,f])=>pitch(s,f).midi);
+    if(v==='maj'&&M.maj){if(M.ph===2){M.alt=true;this.update(el);}return strumNotes(mids(M.maj));}
+    if(v==='min'&&M.ph===2){M.alt=false;this.update(el);return strumNotes(mids(M.pick));}},
+},
+
+// Building Chords free play: blank board. Build any major chord, anywhere (any root, any octave). The app names it,
+// strums it and, when it matches, names the banjo shape (F shape, D shape, barre). Notes stay editable.
 chordsX:{
-  render:()=>`${xhead('chords','Any chord, anywhere','Pick a root and major or minor, then choose what to show: every chord note, or a common shape players use.')}
-    <div class="boardwrap" id="fb"></div>
-    <div class="pickhead"><span>Show on the neck</span><button class="toggle sm press" data-act="names" id="names">Note names</button></div>
-    <div class="picks" id="picks"></div>
-    <div class="rootlbl"><span>Start here</span><span>More roots</span></div>
-    <div class="roots">${['G','C','D'].map(r=>`<button class="rootbtn press" data-root="${r}">${r}</button>`).join('')}<span style="width:6px"></span>${['A','B','E','F'].map(r=>`<button class="rootbtn press" data-root="${r}">${r}</button>`).join('')}</div>
-    <div class="qseg" role="group" aria-label="Chord quality"><button class="press" data-q="maj">Major</button><button class="press" data-q="min">Minor</button></div>
-    <div class="sectlbl" id="sect"></div>
-    <div class="scalestrip" id="strip"></div>
-    <button class="btn secondary press strum" data-act="strum" id="strumbtn"></button>
+  render:()=>`${xhead('chords','Any major chord, anywhere','Build a major chord anywhere on the neck. We\'ll name it and tell you which shape your hand is making.')}
+    <div id="cxpicky"></div><div class="boardwrap" id="fb"></div><div id="cxbtns"></div>
     <div class="coach" id="xcoach" aria-live="polite"></div>${DRAFT}</div>
   ${xbar('chords')}`,
-  mount(el){const from=stack[stack.length-2]?.dataset.id,q=LESSONS[from]?.exploreQ;if(LESSONS[from])S.chords.q=q||'maj';
-    if(from==='minor'){const lb=$('.lhead .nav-label',el);if(lb)lb.innerHTML=lb.innerHTML.replace('Building Chords','Minor Chords');$('.lessonbar',el).outerHTML=xbar('minor');} // shared page, opened from chapter 5
-    this.update(el)},
-  tones(){return TONES(S.chords.root,S.chords.q)},
-  // Four-string shapes, strings 4→1. Strings 4 and 1 are both D (an octave apart), so giving them the
-  // same fret makes them the same note: that outer note is the one played twice.
-  shapes(){const t=this.tones(),out=[];
-    for(let a=0;a<=MAX_FRET;a++)for(let b=0;b<=MAX_FRET;b++)for(let c=0;c<=MAX_FRET;c++){const fr=[a,b,c,a],names=fr.map((f,i)=>pitch(4-i,f).name);
-      if(!names.every(n=>t.includes(n))||new Set(names).size<3)continue;
-      const fx=fr.filter(f=>f>0);if(fx.length&&Math.max(...fx)-Math.min(...fx)>3)continue;if(fr.includes(0)&&fx.length&&Math.max(...fx)>4)continue;
-      out.push({fr,dbl:t.indexOf(names[0])});}
-    return out.sort((x,y)=>Math.min(...x.fr)-Math.min(...y.fr));}, // every shape up to fret 22
-  shapeLabel(fr){const lo=Math.min(...fr),hi=Math.max(...fr);return hi===0?'Open strings':lo===hi?`All at fret ${lo}`:`Frets ${lo}–${hi}`;},
-  update(el,anim=true){const C=S.chords,{root,labels,tap,view}=C,CD=chordDef(root,C.q),tones=this.tones(),col=['var(--rust)','var(--mustard)','var(--forest)'],marks=[],deg=CD.lab;
-    const lbl=(k,name)=>labels==='num'?deg[k]:CD.sp[k];
-    const shapes=this.shapes();if(C.shape>=shapes.length)C.shape=0;const sh=shapes[C.shape];
-    if(view==='shapes'){for(let s=1;s<=4;s++)for(let f=0;f<=MAX_FRET;f++){const k=tones.indexOf(pitch(s,f).name);if(k>=0&&sh.fr[4-s]!==f)marks.push({s,f,fill:col[k],ghost:true});}
-      sh.fr.forEach((f,i)=>{const s=4-i,p=pitch(s,f),k=tones.indexOf(p.name),isTap=tap&&tap.s===s&&tap.f===f;
-        marks.push({s,f,label:lbl(k,p.name),fill:col[k],text:k===1?'var(--ink)':'#fff',dbl:k===sh.dbl,delay:anim?i*90:0,ring:isTap,pulse:isTap});});}
-    else for(let s=1;s<=4;s++)for(let f=0;f<=MAX_FRET;f++){const p=pitch(s,f),k=tones.indexOf(p.name);if(k<0)continue;
-      const isTap=tap&&tap.s===s&&tap.f===f;marks.push({s,f,label:lbl(k,p.name),fill:col[k],text:k===1?'var(--ink)':'#fff',delay:anim?(f*25+s*10):0,ring:isTap,pulse:isTap});}
-    if(tap&&!marks.some(m=>m.s===tap.s&&m.f===tap.f)){const p=pitch(tap.s,tap.f);marks.push({...tap,label:sharp(p.name),fill:'#9A9585',ring:true,delay:0});}
-    const wrap=$('#fb',el);wrap.innerHTML=board({from:0,to:MAX_FRET,L:820,mute5:true,marks}); // tighter neck so more chord notes fit on screen
-    if(view==='shapes')scrollToFret(wrap,(Math.min(...sh.fr)+Math.max(...sh.fr))/2+.5,true);
-    else if(C.reveal){C.reveal=false;scrollToFret(wrap,7,true);}
-    el.querySelectorAll('[data-root]').forEach(x=>x.classList.toggle('on',x.dataset.root===root));
-    $('#names',el).classList.toggle('on',labels==='name');el.querySelectorAll('[data-q]').forEach(x=>x.classList.toggle('on',x.dataset.q===C.q));
-    const names=CD.sp,isShape=view==='shapes',d=sh.dbl,dn=names[d];
-    $('#picks',el).innerHTML=`<button class="pick press${isShape?'':' on'}" data-view="all"><b>Every ${names.join(' · ')}</b><span>whole neck</span></button>`+
-      shapes.map((x,i)=>`<button class="pick press${isShape&&i===C.shape?' on':''}" data-shape="${i}"><b>${this.shapeLabel(x.fr)}</b><span><i style="background:${col[x.dbl]}"></i>${names[x.dbl]} twice</span></button>`).join('');
-    $('#sect',el).textContent=C.q==='min'?`How ${CD.name} is built: ${root} major with the 3 one fret lower`:`How ${CD.name} is built`;
-    $('#strip',el).innerHTML=MAJOR[root].map((n,i)=>`<div class="sc ${[0,2,4].includes(i)?'d'+(i+1):''}"><b>${C.q==='min'&&i===2?CD.sp[1]:spell(root,n)}</b><small>${C.q==='min'&&i===2?'♭3':i+1}</small>${isShape&&i===[0,2,4][d]?'<em>×2</em>':''}</div>`).join('');
-    $('#xcoach',el).outerHTML=isShape
-      ?coachHTML('todo',`A common ${root} shape: frets ${sh.fr.join('-')}, strings 4 to 1. ${dn} (the ${deg[d]}) is circled because it's played twice: four strings, three notes. Faint dots are the other ${names.join(', ')} notes you could use instead.`,'xcoach')
-      :coachHTML('todo',`Every ${names.join(', ')} on the neck belongs to ${CD.name}. Pick a shape above to see one way players hold them together.`,'xcoach');
-    $('#strumbtn',el).innerHTML=`${ICON.play}Hear ${CD.name}`;},
-  fret(el,s,f){if(s===5)return toast('The 5th string is muted on this page');S.chords.tap={s,f};this.update(el,false);play('banjo',pitch(s,f).midi);},
-  // One note at a time, then a smooth strum
-  async strum(){const t=++seqToken;let m;
-    if(S.chords.view==='shapes'){m=this.shapes()[S.chords.shape].fr.map((f,i)=>pitch(4-i,f).midi);}
-    else{const tones=this.tones();let r=50;while(NAMES[r%12]!==tones[0])r++;m=[r,r+(S.chords.q==='min'?3:4),r+7];} // lowest root from D3
-    for(const x of m){if(t!==seqToken)return;play('banjo',x);await wait(NOTE_GAP);}await wait(NOTE_GAP/2);if(t===seqToken)strumNotes(m,60);},
+  mount(el){S.chx={pick:{},last:null,pop:false,made:[]};this.update(el);},
+  list(pk){return [4,3,2,1].filter(s=>pk[s]!=null).map(s=>[s,pk[s]]);},
+  info(pk){const l=this.list(pk),names=l.map(([s,f])=>pitch(s,f).name),ch=l.length>=3?nameChord(names):null;
+    let shape=null,at='';
+    if(ch&&ch.q==='maj'){const fx=l.map(([,f])=>f).filter(f=>f>0),span=fx.length?Math.max(...fx)-Math.min(...fx):0,deg=([s,f])=>ch.t.indexOf(pitch(s,f).name);
+      if(span<=3){const m=SHAPES.find(([,d])=>l.every(x=>d[4-x[0]]===deg(x)));shape=m?m[0]:null;}
+      const fr=l.map(([,f])=>f),lo=Math.min(...fr),hi=Math.max(...fr);at=hi===0?'with open strings':lo===hi?`at fret ${lo}`:`around frets ${lo}–${hi}`;}
+    return {l,names,ch,shape,at,key:l.map(x=>x.join(':')).join(',')};},
+  update(el){const M=S.chx,{l,names,ch,shape,at}=this.info(M.pick),isMaj=ch&&ch.q==='maj',marks=[];
+    for(const [s,f] of l)marks.push(dot(s,f,sharp(pitch(s,f).name),'var(--navy)'));
+    $('#fb',el).innerHTML=board({from:0,to:MAX_FRET,L:NECK_L,mute5:true,marks});
+    const say=isMaj?'Try another one: a different major chord, or the same one somewhere else on the neck.'
+      :M.made.length?'Build another major chord, anywhere on the neck.':'Build any major chord, anywhere on the neck. Tap one note per string.';
+    $('#cxpicky',el).innerHTML=`<div class="picky${M.pop?' pop':''}"><img src="/apps/mobile/assets/mascot-guide.png" alt=""><p>${say}</p></div>`;M.pop=false;
+    $('#cxbtns',el).innerHTML=(l.length?`<div class="abpair"><button class="btn secondary press" data-act="x" data-x="play" ${l.length>=3?'':'disabled'}>${ICON.play}${isMaj?ch.label:'Play it'}</button><button class="btn secondary press" data-act="x" data-x="clear">Start over</button></div>`:'')
+      +(M.made.length?`<p class="muted" style="margin:10px 2px 0;font-size:13.5px">Chords you've made: ${M.made.join(', ')}</p>`:'');
+    let kind='todo',text;
+    if(isMaj){kind='good';const dn=names.length===4?ch.sp[ch.t.indexOf(names[0])]:null;
+      text=`${ch.label} ${at}${shape?(at==='with open strings'?`. That's the <b>${shape}</b>, with the nut as your barre`:`, using the <b>${shape}</b>`):''}.${dn&&names[0]===names[3]?` ${dn} is played twice: four strings, three notes.`:''}${shape?'':' It isn\'t one of the three common shapes, and that\'s fine: it\'s still '+ch.label+'.'}`;}
+    else if(!l.length)text='Tap the notes of a major chord, one per string, on at least three strings.';
+    else if(l.length<3)text=`${[...new Set(names)].map(sharp).join(' and ')} so far. Add notes on at least three strings.`;
+    else text=ch&&ch.q==='min'?`That's ${ch.label}, a minor chord. Look for a major chord.`:ch&&ch.q==='dim'?`That's ${ch.label}. Look for a major chord.`:'Not a major chord yet. Move a note and listen.';
+    $('#xcoach',el).outerHTML=coachHTML(kind,text,'xcoach');},
+  fret(el,s,f){if(s===5)return toast('The 5th string is muted on this page');const M=S.chx;
+    if(M.pick[s]===f)delete M.pick[s];else M.pick[s]=f;play('banjo',pitch(s,f).midi);
+    const {l,ch,shape,at,key}=this.info(M.pick);
+    if(ch&&ch.q==='maj'&&key!==M.last){M.last=key;M.pop=true;cheer(`That's ${ch.label}!`);
+      const item=`${ch.label}${shape?` (${shape})`:''}`;if(!M.made.includes(item))M.made.push(item);
+      setTimeout(()=>strumNotes(l.map(([s,f])=>pitch(s,f).midi)),350);}
+    this.update(el);},
+  x(el,v){const M=S.chx;
+    if(v==='play')return strumNotes(this.list(M.pick).map(([s,f])=>pitch(s,f).midi));
+    if(v==='clear'){M.pick={};M.last=null;this.update(el);}},
 },
 };
 
 const TUNE_SHEET=`<div class="tunehead"><span class="tile" style="background:var(--mustard)">${ICON.fork}</span><h3>Tune to open G by ear</h3></div>
   <p>Every lesson uses <b>open G tuning</b>. Play a note here, then pluck the same string on your banjo. Turn the peg slowly until the two sound the same.</p>
   <div class="strings tunestr">${[[5,'g','5th'],[4,'D','4th'],[3,'G','3rd'],[2,'B','2nd'],[1,'D','1st']].map(([s,n,l])=>`<button class="strbtn press" data-open="${s}" aria-label="Play the ${l} string, ${n}"><b>${n}</b><small>${l}</small></button>`).join('')}</div>
-  <button class="btn primary press" data-act="tuneall">${ICON.play}Play each string, then strum</button>
-  <div class="eartip"><b>Listen for the wobble</b><span>When two notes are almost the same, you'll hear a slow “wah-wah” pulse. Keep turning until it fades away.</span></div>
-  <p class="muted" style="margin-top:10px">Tuning by ear trains the same listening you'll use in every lesson, so it's worth the extra minute.</p>`;
+  <button class="btn primary press" data-act="tuneall">${ICON.play}Play each string, then strum</button>`;
 const INFO={
   shapes:'<h3>Chord shapes</h3><p>Banjo players name chords by the <b>shape</b> your hand makes and where it sits on the neck. There are three movable major shapes, named after the open chords they come from:</p><table class="shtab"><tr><th>Shape</th><th>Strings 4·3·2·1</th><th>G at frets</th></tr><tr><td><b>F shape</b></td><td>1 · 3 · 5 · 1</td><td>5 · 4 · 3 · 5</td></tr><tr><td><b>D shape</b></td><td>3 · 5 · 1 · 3</td><td>9 · 7 · 8 · 9</td></tr><tr><td><b>Barre</b></td><td>5 · 1 · 3 · 5</td><td>12 across</td></tr></table><p>Leave out the 4th string and it\'s still the same shape.</p><p><b>The part worth remembering:</b> play G open (that\'s a barre too: the nut holds down every string at once, like one big finger), then the F shape at fret 5, the D shape at fret 9 and the barre at fret 12. That\'s one chord climbing the whole neck, and the same three shapes in the same order work for every major chord.</p><p style="color:var(--ink2);font-size:13.5px"><b>Theory-book note:</b> you may see these called root position, first inversion and second inversion. Those names come from which chord note sounds lowest, so they can change when you leave out a string even though your hand hasn\'t moved. You don\'t need them to play.</p><div class="draft" style="text-align:left">Draft explanation · pending review</div>',
   lesson:'<h3>How this lesson works</h3><p>Each step asks you to do one thing on the fretboard or piano. The circle that pulses shows where to tap, and the box under the instruments responds to every tap.</p><p>Continue always works, so you can skip ahead or jump to any step with the bars at the top. Nothing is scored.</p>',
   notes:'<h3>How this page works</h3><p>Pick a note from the bar at the bottom. Every place it lives, from open to fret 22, lights up. Swipe the neck to see them all. Turn “Show” off to hunt for it yourself—each tap plays and names the note.</p>',
   scales:'<h3>How this page works</h3><p>The scale is laid out on string 3, open through fret 12. Tap a number, a dot on the neck, or play the whole scale.</p>',
-  chords:'<h3>How this page works</h3><p>Pick a root, then choose what to show on the neck right under the fretboard.</p><p><b>Every note</b> lights up the chord\'s 1, 3 and 5 everywhere on the four long strings. Each <b>shape</b> shows one way to strum the chord on all four strings; one note is played twice, and it\'s circled.</p>',
+  chords:'<h3>How this page works</h3><p>Tap one note per string to build a chord, anywhere on the neck, on at least three of the four long strings. When your notes make a major chord, we name it, strum it and tell you which shape your hand is making: the F shape, the D shape or the barre.</p><p>Tap a note again to lift it, or Start over to clear the neck.</p>',
   frets:'<h3>Why do frets get closer together?</h3><p>Each fret shortens the vibrating string by the same small proportion—about 5.6%. As the string gets shorter, that same proportion is a smaller distance, so frets crowd together up the neck.</p><p>Twelve frets halve the string, which is exactly one octave higher.</p><div class="draft" style="text-align:left">Draft explanation · pending review</div>',
+  minor:'<h3>How this page works</h3><p>Build any major chord, anywhere on the neck, one note per string on at least three strings. Once the app recognizes it, change one note to make its minor. Then compare the two and start another.</p>',
   account:'<h3>Preview account</h3><p style="color:var(--ink2)">Your exploring is saved to your account across devices.</p><div class="list"><button>Sound credits</button><button>Sign out</button><button style="color:var(--rust)">Delete account</button></div>',
 };
 
 // ---------- Events ----------
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-step],[data-view],[data-shape],[data-dot],[data-s],[data-k],[data-go],[data-act],[data-open],[data-demo],[data-note],[data-deg],[data-lbl],[data-root],[data-q]');if(!t)return;
+  const t=e.target.closest('[data-step],[data-dot],[data-s],[data-k],[data-go],[data-act],[data-open],[data-demo],[data-note],[data-deg],[data-lbl],[data-root]');if(!t)return;
   const el=cur(),scr=SCREENS[el.dataset.id],d=t.dataset;
   if(d.step)return scr.goto(el,+d.step);
   if(d.dot){const pg=t.parentElement.previousElementSibling;return pg.scrollTo({left:+d.dot*(pg.firstElementChild.offsetWidth+12),behavior:'smooth'});}
@@ -1426,11 +1624,7 @@ document.addEventListener('click',e=>{
   if(d.note){S.notes.note=d.note;S.notes.tap=null;scr.update(el);const l=scr.locs().sort((a,b)=>a.f-b.f)[0];if(l){play('banjo',pitch(l.s,l.f).midi);if(S.notes.reveal)scrollToFret($('#fb',el),l.f);}return;}
   if(d.deg)return scr.hit(el,+d.deg);
   if(d.lbl){S[el.dataset.id.replace(/X$/,'')].labels=d.lbl;return scr.update(el,false);}
-  if(d.view){S.chords.reveal=S.chords.view!==d.view;S.chords.view=d.view;S.chords.tap=null;return scr.update(el);}
-  if(d.shape){S.chords.view='shapes';S.chords.shape=+d.shape;S.chords.tap=null;scr.update(el);return scr.strum();}
   if(d.root&&scr.setRoot)return scr.setRoot(el,d.root);
-  if(d.q){seqToken++;S.chords.q=d.q;S.chords.tap=null;S.chords.shape=0;scr.update(el);return scr.strum();}
-  if(d.root){seqToken++;S.chords.root=d.root;S.chords.tap=null;S.chords.shape=0;scr.update(el);return scr.strum();}
   switch(d.act){
     case 'back':return pop();
     case 'home':while(stack.length>2)stack.splice(stack.length-2,1)[0].remove();return pop();
@@ -1485,7 +1679,7 @@ const ORD=['','1st','2nd','3rd','4th','5th'];
 function showLaunch(){const app=document.getElementById('app'),el=document.createElement('div');el.className='launch';el.id='launch';
   el.innerHTML=`<div class="l-phase l-load" role="status" aria-live="polite"><img class="l-mascot" src="/apps/mobile/assets/mascot-guide.png" alt=""><h1 class="display l-word">BanjoBrain</h1>${launchNeck()}<p class="l-status">Tuning up to open G…</p></div>
   <div class="l-phase l-welcome" aria-hidden="true"><h1 class="display l-word">BanjoBrain</h1><p class="l-promise">Real, practical music theory for bluegrass banjo.</p>
-    <div class="scene">${SCENE}<img src="/apps/mobile/assets/mascot-guide.png" alt=""><div class="bubble">Hi, I'm Picky. Let's figure out how your banjo works.</div></div>
+    <div class="scene">${SCENE}<img src="/apps/mobile/assets/mascot-guide.png" alt=""><div class="bubble">Hi there! Let's figure out how your banjo works.</div></div>
     <div class="l-cta"><button class="btn primary press" data-launch="start">Get started</button><button class="link press" data-launch="signin">I already have an account</button></div></div>`;
   app.appendChild(el);return el;}
 async function boot(){const el=showLaunch(),status=$('.l-status',el),wait=ms=>new Promise(r=>setTimeout(r,ms)),fast=matchMedia('(prefers-reduced-motion:reduce)').matches;

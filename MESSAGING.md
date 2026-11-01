@@ -22,7 +22,7 @@ Each lesson should answer:
 3. How can I transform or transfer it to a different context?
 4. What can I independently figure out afterward?
 
-Jargon comes after discovery: students do the thing first, then Picky names it ("There's a word for that"). A term should label something the student has already experienced, never be a prerequisite for it.
+Jargon comes after discovery: students do the thing first, then the mascot names it ("There's a word for that"). A term should label something the student has already experienced, never be a prerequisite for it.
 
 Learning model: **Recognize → Transform → Apply → Understand**; interaction flow **Learn → Play → Check → Complete**. Those are complementary descriptions, not necessarily UI labels for every step.
 
@@ -44,3 +44,6 @@ The user confirmed that Understanding Scales comes before Building Chords. Curre
 
 ## Fundamentals leads with piano — user-approved 2026-10-28
 The Fundamentals index is primarily a review of piano keys and an introduction to banjo strings. Lead with the piano comparison immediately: playable keyboard, white/black keys, adjacent E–F and B–C, then connect one fret to the next key and introduce open-G string starting pitches. The index keyboard starts at first-string D4 and sounds matching piano/banjo pitches together. Detailed fret-spacing mechanics are optional, after the string links. Preserve existing string subpages and flat visual conventions.
+
+## Mascot name
+"Picky" is the team's internal name for the thumb-pick mascot. Never show it to students: no "Picky says", "I'm Picky" or "Picky's tip". The mascot speaks through speech bubbles without introducing itself, and copy refers to guidance as "we" or simply gives the instruction. (User decision, 2026-10-31.)
