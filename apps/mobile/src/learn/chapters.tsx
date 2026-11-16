@@ -6,7 +6,7 @@ import { C, DEGC, NUMC, SEVC } from './theme';
 import { CountLine, DChip, DChips, LearnedLabel, NotesLine, PosRow, Row, ScaleStrip, Seg } from './widgets';
 import { BAR, downUp, play as playNote, seqCurrent, seqNext, startBacking, stopBacking, strumNotes, wait } from './audio';
 import {
-  AREAS, DIA, GMAJ, GSC, MAJOR, MAX_FRET, NUMW, PC, POS, STEPS, TUNING, alias, areaIdx, bassOf, cap, chordShape, chordState, listPick, nameAt, nudge, orList, ord,
+  AREAS, DIA, GMAJ, GSC, MAJOR, MAX_FRET, NUMW, PC, POS, TUNING, alias, areaIdx, bassOf, cap, chordShape, chordState, listPick, nameAt, nudge, ord,
   pitch, posShape, shapeMid, sharp, type Pos,
 } from './music';
 import { anyChordStep, buildStep, degDot, dot, findStep, flipStep, ghost, play, recipeStep, seqStep, taskTop, tgt, type LState, type Lesson, type Scr, type Step } from './steps';
@@ -605,45 +605,22 @@ export const LESSONS: Record<string, Lesson> = {
       {
         t: 'Major or minor?', head: 'Major or minor?', noSel: true,
         banjo: { text: 'Play all seven on the top three strings, from G up to F♯dim (frets 11, 10, 10). Which sound bright, which dark?', strum: true, replay: G_OPEN },
-        why: 'Some of these chords sound bright, some dark. The line below counts the frets between notes: a big gap is 4, a small gap is 3. Big then small is major. Small then big is minor.',
+        why: 'Some of these chords sound bright, some dark. The line below counts the frets between notes: a big gap is 4, a small gap is 3. Big then small is major. Small then big is minor. Outlined notes are 1 fret apart (B–C and F♯–G).',
         init(L) { L.s = null; L.f = null; L.sel = null; L.seen = []; },
         done: (L: LState) => L.seen.length >= 7,
         top(L, scr) {
           return <View><DChips>{DIA.map(c => { const k = L.seen.includes(c.i); return <DChip key={c.i} q={k ? c.q : null} on={L.sel === c.i} onPress={() => scr.x(String(c.i))}
             title={k ? (c.q === 'dim' ? sharp(c.t[0]) + '?' : c.name) : sharp(c.t[0])} sub={k ? (c.q === 'maj' ? 'major' : c.q === 'min' ? 'minor' : 'odd one') : 'tap'} />; })}</DChips>
-            {L.sel != null && <CountLine c={DIA[L.sel]} />}</View>;
-        },
-        marks: (L: LState) => (L.sel != null ? diaDots(DIA[L.sel]) : []),
-        x(L, v, scr) { const i = +v, c = DIA[i]; L.sel = i; if (!L.seen.includes(i)) L.seen.push(i); scr.update(); scr.scrollToFret(c.shape[0][1]); scr.strum(c.shape); },
-        coach(L) {
-          if (this.done(L)) return ['good', 'Three major (G, C, D), three minor (Am, Bm, Em), and one odd one: F♯. The next step looks at it.'];
-          if (L.sel == null) return ['todo', 'Tap each note to see its chord.'];
-          const c = DIA[L.sel], a = sharp(c.t[0]), b = sharp(c.t[1]), z = sharp(c.t[2]), left = 7 - L.seen.length ? ` ${cap(NUMW[7 - L.seen.length])} to go.` : '';
-          if (c.q === 'dim') return ['todo', `${a} to ${b} is a small gap, so it looks minor. But ${b} to ${z} is small too. Hold that thought.${left}`];
-          return ['todo', c.q === 'maj' ? `${a} to ${b} is a big gap, ${b} to ${z} a small one: major.${left}` : `${a} to ${b} is a small gap, ${b} to ${z} a big one: minor. That small first gap is the lowered 3 from Minor Chords.${left}`];
-        },
-        tap() { return null; },
-      },
-      {
-        t: 'Where minor comes from', head: 'How minor got into a major scale', noSel: true,
-        banjo: { text: 'On your 3rd string, play A, B, C (frets 2, 4, 5). Hear the small last step? That half step makes A to C only 3 frets.', strum: false, replay: [[3, 2], [3, 4], [3, 5]] },
-        why: 'Why three minor chords? Most G major neighbors are 2 frets apart, but B–C and F♯–G are just 1 fret (a half step). A gap that takes in one of those comes out a fret short.',
-        init(L) { L.s = null; L.f = null; L.sel = null; L.seen = []; },
-        done: (L: LState) => [1, 2, 5].every(i => L.seen.includes(i)),
-        top(L, scr) {
-          return <View><DChips>{DIA.map(d => <DChip key={d.i} q={L.seen.includes(d.i) ? d.q : null} on={L.sel === d.i} onPress={() => scr.x(String(d.i))} title={d.q === 'dim' ? sharp(d.t[0]) + '?' : d.name} />)}</DChips>
             {L.sel != null && <CountLine c={DIA[L.sel]} hs />}</View>;
         },
         marks: (L: LState) => (L.sel != null ? diaDots(DIA[L.sel]) : []),
         x(L, v, scr) { const i = +v, c = DIA[i]; L.sel = i; if (!L.seen.includes(i)) L.seen.push(i); scr.update(); scr.scrollToFret(c.shape[0][1]); scr.strum(c.shape); },
         coach(L) {
-          if (this.done(L) && (L.sel == null || DIA[L.sel].q === 'min')) return ['good', 'G major has two tight pairs: B–C and F♯–G. A chord whose first gap takes one in comes out minor.'];
-          if (L.sel == null) return ['todo', 'Tap Am to see which steps sit between its 1 and its 3.'];
-          const c = DIA[L.sel], a = sharp(c.t[0]), b = sharp(c.t[1]), st = [0, 1].map(k => (STEPS[(c.i + k) % 7] === 2 ? 'whole' : 'half')), left = [1, 2, 5].filter(i => !L.seen.includes(i)).map(i => DIA[i].name);
-          const more = left.length ? ` Try ${orList(left)}.` : '';
-          if (c.q === 'maj') return ['todo', `${a} to ${b}: 2 + 2 = 4 frets. No tight pair in the way, so the first gap is big: major.${more}`];
-          if (c.q === 'min') return ['todo', `${a} to ${b} takes in the ${st[0] === 'half' ? `${a}–${sharp(GSC[(c.i + 1) % 7])}` : `${sharp(GSC[(c.i + 1) % 7])}–${b}`} tight pair: 2 + 1 = 3 frets. Small first gap: minor.${more}`];
-          return ['todo', `${a} to ${b} takes in F♯–G, and ${b} to ${sharp(c.t[2])} takes in B–C. Both gaps come out small. More on that next.${more}`];
+          if (this.done(L)) return ['good', 'Three major (G, C, D), three minor (Am, Bm, Em), and one odd one: F♯. The minor ones each take in a tight pair. The next step looks at F♯.'];
+          if (L.sel == null) return ['todo', 'Tap each note to see its chord.'];
+          const c = DIA[L.sel], a = sharp(c.t[0]), b = sharp(c.t[1]), z = sharp(c.t[2]), left = 7 - L.seen.length ? ` ${cap(NUMW[7 - L.seen.length])} to go.` : '';
+          if (c.q === 'dim') return ['todo', `${a} to ${b} is a small gap, so it looks minor. But ${b} to ${z} is small too. Hold that thought.${left}`];
+          return ['todo', c.q === 'maj' ? `${a} to ${b} is a big gap, ${b} to ${z} a small one: major.${left}` : `${a} to ${b} takes in the ${c.i === 5 ? 'F♯–G' : 'B–C'} tight pair: a small gap. ${b} to ${z} is big. Small then big: minor.${left}`];
         },
         tap() { return null; },
       },
