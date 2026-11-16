@@ -1,0 +1,122 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { boardFret, checkBreak, scheduleBreak, type Break, type BreakNote } from './learn/breaks.ts';
+import { pitch } from './learn/music.ts';
+
+const foggy: Break = JSON.parse(readFileSync(new URL('./learn/breaks/foggy-mountain-special.json', import.meta.url), 'utf8'));
+
+// A tiny hand-built break: start beat, string, fret and an optional technique.
+const note = (start: number, string: number, fret: number, more: Partial<BreakNote> = {}): BreakNote => {
+  const midi = pitch(string, boardFret(string, fret)).midi;
+  return { measure: 1, beat: start + 1, start, duration: 0.5, string, fret, midi, note: String(midi), sample: '', ...more };
+};
+const mini = (events: BreakNote[]): Break => ({ title: 't', tempo: 120, timeSignature: [4, 4], lengthBeats: 4, events, warnings: [] });
+
+test('the converted Foggy Mountain break matches open-G banjo pitches', () => {
+  assert.deepEqual(checkBreak(foggy), []);
+  assert.equal(foggy.events.length, 71);
+  const fifth = foggy.events.find(e => e.string === 5)!;
+  assert.equal(fifth.note, 'G4'); // Guitar Pro's export had this string tuned to D
+  assert.equal(boardFret(5, 0), 5);
+});
+
+test('checkBreak catches a wrong pitch, a missing 5th-string fret and a hammer-on from nowhere', () => {
+  const bad = structuredClone(foggy);
+  bad.events[0].midi += 1;
+  bad.events[1] = { ...bad.events[1], string: 5, fret: 3 };
+  assert.equal(checkBreak(bad).length, 2);
+  assert.equal(checkBreak(mini([note(0, 3, 2, { legato: 'hammer' })])).length, 1);
+});
+
+test('timing follows the tempo, and a note rings until its string is picked again', () => {
+  const { voices, cues } = scheduleBreak(foggy, 120);
+  assert.equal(voices[1].at, 0.25); // second eighth note at 120 bpm
+  assert.equal(voices[0].ring, 0.25); // string 1 is picked again on the next eighth
+  assert.equal(cues.length, 71);
+  assert.equal(scheduleBreak(foggy, 60).voices[1].at, 0.5);
+});
+
+test('a bend pushes the pitch up, and a tied release lets it back down', () => {
+  const { voices } = scheduleBreak(foggy, 120);
+  assert.deepEqual(voices[2].pitch, [{ t: 0, cents: 0 }, { t: 0.08, cents: 50, glide: true }]);
+  const released = voices.find(v => v.pitch.length === 4)!;
+  assert.deepEqual(released.pitch.slice(2), [{ t: 0.25, cents: 50 }, { t: 0.33, cents: 0, glide: true }]);
+});
+
+test('hammer-ons and pull-offs change the ringing string instead of picking again', () => {
+  // 3rd string: open, hammer to 2, pull back to open, then picked again.
+  const { voices, cues } = scheduleBreak(mini([note(0, 3, 0), note(0.5, 3, 2, { legato: 'hammer' }), note(1, 3, 0, { legato: 'pull' }), note(1.5, 3, 0)]), 120);
+  assert.equal(voices.length, 2);
+  assert.deepEqual(voices[0].pitch, [{ t: 0.25, cents: 200 }, { t: 0.5, cents: 0 }]);
+  assert.equal(voices[0].ring, 0.75); // until the next pick on the 3rd string
+  assert.deepEqual(cues.map(c => c.at), [0, 0.25, 0.5, 0.75]);
+});
+
+test('a slide glides into the arriving note, and a grace note comes just before its beat', () => {
+  // The Scruggs 2-to-3 slide on the 3rd string, as a grace note into beat 2.
+  const { voices, cues } = scheduleBreak(mini([note(1, 3, 2, { grace: true, duration: 0 }), note(1, 3, 3, { legato: 'slide' })]), 120);
+  assert.equal(voices.length, 1);
+  assert.equal(voices[0].at, 0.4375); // a 32nd note before beat 2
+  assert.deepEqual(voices[0].pitch, [{ t: 0, cents: 0 }, { t: 0.0625, cents: 100, glide: true }]);
+  assert.deepEqual(cues.map(c => c.at), [0.4375, 0.5]);
+});
+
+// The real Guitar Pro 8 export of each technique (scripts/musicxml-to-break.py on a hand-made test file).
+const techniques: Break = JSON.parse(readFileSync(new URL('./learn/breaks/technique-test.json', import.meta.url), 'utf8'));
+
+test('Guitar Pro slides, hammer-ons and pinches convert to the right techniques', () => {
+  assert.deepEqual(checkBreak(techniques), []);
+  assert.deepEqual(techniques.warnings, []); // the 5th string is tuned to g in this file
+  const tag = techniques.events.map(e => `${e.string}/${e.fret}${e.legato ? ' ' + e.legato : ''}${e.shift ? ' shift' : ''}`);
+  assert.deepEqual(tag, ['1/2', '1/3 slide', '2/2', '2/3 shift', '3/2', '3/3 hammer', '1/0', '4/2', '4/3 hammer', '2/2', '2/3']);
+  // Bar 2 beat 2: the open 1st string is picked together with the 3rd-string hammer-on.
+  const pinch = techniques.events.filter(e => e.measure === 2 && e.beat === 2);
+  assert.deepEqual(pinch.map(e => [e.string, e.legato ?? 'picked']), [[3, 'hammer'], [1, 'picked']]);
+});
+
+test('a legato slide glides without a pick; a shift slide glides and then picks', () => {
+  const { voices } = scheduleBreak(techniques, 120);
+  const s1 = voices.filter(v => v.string === 1), s2 = voices.filter(v => v.string === 2);
+  assert.deepEqual(s1[0].pitch, [{ t: 0.4, cents: 0 }, { t: 0.5, cents: 100, glide: true }]); // 1st string 2 → 3, one pick
+  assert.equal(s2[0].pitch.at(-1)!.cents, 100); // 2nd string glides 2 → 3 ...
+  assert.equal(s2[1].at, 1.5); // ... and the 3 is picked again
+  assert.deepEqual(s2[2].pitch.at(-1), { t: 0.08, cents: 200, glide: true }); // the full bend in bar 3
+});
+
+// A full Guitar Pro tune: two tracks, repeats, and the transcriber's own slide and slur choices.
+// Bars 1-4 (the part that opens with the grace-note slide) repeat, then bars 5-8 (the A part) repeat.
+const cripple: Break = JSON.parse(readFileSync(new URL('./learn/breaks/cripple-creek.json', import.meta.url), 'utf8'));
+
+test('Cripple Creek plays the banjo track with both sections repeated', () => {
+  assert.deepEqual(checkBreak(cripple), []);
+  assert.deepEqual(cripple.skippedTracks, ['Rhythm Guitar']);
+  assert.equal(cripple.lengthBeats, 63); // 8 written bars, each part played twice, less the beat cut from bar 4's first pass
+  const bar1 = cripple.events.filter(e => e.measure === 1);
+  assert.equal(bar1.filter(e => !e.pass).length, bar1.filter(e => e.pass === 2).length);
+  assert.equal(cripple.events.find(e => e.measure === 1 && e.pass === 2)!.start, 15); // right after bar 4's beat 3
+  assert.equal(cripple.events.find(e => e.measure === 5)!.start, 31); // the A part starts after both passes of bars 1-4
+});
+
+test('Cripple Creek slurs and slides are read the way they are played', () => {
+  const at = (m: number, beat: number, s: number) => cripple.events.find(e => e.measure === m && e.beat === beat && e.string === s && !e.pass)!;
+  assert.equal(at(3, 3.25, 3).legato, 'pull'); // written as a hammer-on, but 2 to 0 is a pull-off
+  assert.equal(at(7, 3.25, 3).legato, 'pull'); // a "slide" to the open string
+  assert.equal(at(4, 1.5, 4).legato, 'hammer');
+  // The transcriber marked the 2-3 slides as shift slides; converted with --legato-slides they play as one pick, as Scruggs does.
+  assert.equal((cripple as Break & { legatoSlides?: boolean }).legatoSlides, true);
+  assert.equal(at(5, 1.25, 3).legato, 'slide');
+  assert.equal(cripple.events.some(e => e.shift), false);
+  const grace = cripple.events.filter(e => e.measure === 1 && e.beat === 1 && !e.pass);
+  assert.deepEqual(grace.map(e => [e.fret, e.grace ?? false, e.legato ?? '']), [[2, true, ''], [5, false, 'slide']]);
+});
+
+test('Cripple Creek: bar 4 ends with the pinch only on the way into the A part', () => {
+  // First pass: the 3rd string on beat 3 is the last note, and bar 1 comes straight after it with no gap.
+  const lastFirst = cripple.events.filter(e => e.measure === 4 && !e.pass).at(-1)!;
+  assert.equal(lastFirst.start + lastFirst.duration, cripple.events.find(e => e.measure === 1 && e.pass === 2 && !e.grace)!.start);
+  const end = (pass?: number) => cripple.events.filter(e => e.measure === 4 && e.pass === pass && e.beat === 4).map(e => e.string);
+  assert.deepEqual(end(undefined), []); // first time through: no pinch, straight back to bar 1
+  assert.deepEqual(end(2), [5, 1]); // second time: open 5th + 1st, then the A part
+  assert.equal(cripple.edits?.length, 1);
+});
