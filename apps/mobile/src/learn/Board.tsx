@@ -5,7 +5,7 @@ import { C } from './theme';
 import { MAX_FRET, NECK_L, NAMES, pitch, sharp, flat, alias } from './music';
 import { onSound } from './audio';
 
-export type Mark = { s: number; f: number; label?: string; fill?: string; text?: string; target?: boolean; ghost?: boolean; r?: number; ring?: boolean; pulse?: boolean };
+export type Mark = { s: number; f: number; label?: string; fill?: string; text?: string; target?: boolean; ghost?: boolean; r?: number; ring?: boolean; pulse?: boolean; faded?: boolean }; // faded: a supporting note, drawn see-through until it sounds
 // Tab marks, drawn the way Guitar Pro does: a slur arc (no new pick) and/or a slide line between two notes on one
 // string, labelled H, P or sl.; or, with `bend`, a curved arrow up from a single note labelled full, ½ or ¼.
 export type Arc = { s: number; from: number; to: number; label: string; name: string; slur?: boolean; slide?: boolean; bend?: boolean };
@@ -86,7 +86,7 @@ export const Board = forwardRef<BoardHandle, { marks: Mark[]; arcs?: Arc[]; hl?:
               if (m.ghost) return <Circle key={`g${i}`} cx={x} cy={yy} r={5.5} fill={m.fill} opacity={0.55} />;
               const on = isLit(m), r = rad(m.s, m.f, (m.r || 13) + (on ? 3 : 0)), fs = Math.min((m.label || '').length > 2 ? 10 : 13, r);
               // A sounding note swaps to a white center with its own color as the outline and label.
-              return <G key={`d${i}`}>
+              return <G key={`d${i}`} opacity={m.faded && !on ? 0.45 : 1}>
                 <Circle cx={x} cy={yy} r={r + 2} fill={on ? m.fill : C.white} />
                 <Circle cx={x} cy={yy} r={on ? r - 1.5 : r} fill={on ? C.white : m.fill} />
                 {!!m.label && <SvgText x={x} y={yy + fs * 0.35} fontSize={fs} fontWeight="800" textAnchor="middle" fill={on ? m.fill : m.text || C.white}>{m.label}</SvgText>}

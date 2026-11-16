@@ -44,16 +44,16 @@ export function ScalesScreen({ nav }: { nav: Nav }) {
     return () => clearTimeout(id);
   }, [root, type, backing]);
   // Notes the scale lowers keep a faded dot where the major scale has them.
-  const chordMode = backing === 'chord', at = (n: Note) => shown.some(m => m.s === n.s && m.f === n.f);
+  const chordMode = backing === 'chord';
   const marks: Mark[] = [
     ...b.notes.flatMap((n, i) => (n.altered ? [{ s: b.string, f: b.frets[i] + 1, fill: C.grey, ghost: true }] : [])),
+    // Backing notes sit under the scale: the drone as soft sage dots, the current chord as faded green dots labelled
+    // with note names (so they aren't confused with the scale's numbers). Where one lands on a scale note, the scale dot shows.
+    ...shown.filter(n => !(n.s === b.string && b.frets.includes(n.f))).map(n => (chordMode ? { s: n.s, f: n.f, label: n.name, fill: C.forest, text: C.white, faded: true } : { s: n.s, f: n.f, label: n.deg, fill: C.sage, text: C.ink, r: 11 })),
     ...[...b.notes, b.notes[0]].map((n, i) => ({
       s: b.string, f: b.frets[i], label: n.label,
       fill: n.label === '1' ? C.rust : n.altered ? C.mustard : C.navy, text: n.altered ? C.ink : C.white,
-    })).filter(m => !(chordMode && at({ s: m.s, f: m.f, deg: '', name: '' }))),
-    // Drone notes are soft sage dots; the current chord is solid forest green, on top, labelled with note names
-    // (so its notes aren't confused with the scale's numbers).
-    ...shown.filter(n => chordMode || !(n.s === b.string && b.frets.includes(n.f))).map(n => (chordMode ? { s: n.s, f: n.f, label: n.name, fill: C.forest, text: C.white } : { s: n.s, f: n.f, label: n.deg, fill: C.sage, text: C.ink, r: 11 })),
+    })),
   ];
   const strum = (tr: Triad | null) => { if (tr) void strumNotes(triadNotes(tr).map(n => pitch(n.s, n.f).midi), 40); };
   const pickChord = (k: number) => { seqCancel(); setCi(k); const z = triadNotes(triads[k]); if (z.length) board.current?.scrollToFret(centre(z)); strum(triads[k]); };
@@ -86,7 +86,7 @@ export function ScalesScreen({ nav }: { nav: Nav }) {
 
       <Seg label="Backing" items={BACKINGS} on={backing} onPick={k => setBacking(k as Backing)} style={{ marginTop: 10 }} />
       {chordMode ? <>
-        <Text style={x.hint}>Every note of the scale has its own chord. Green dots show it on the top three strings. Tap one to hear it.</Text>
+        <Text style={x.hint}>Every note of the scale has its own chord. Faded green dots show it on the top three strings. Tap one to hear it.</Text>
         <View style={[x.grid, { marginTop: 8 }]}>{triads.map((tr, k) => tr && <Press key={k} selected={k === ci} onPress={() => pickChord(k)} label={`${tr.name} chord`} style={[x.chord, k === ci && x.chordOn]}>
           <Text style={[x.chordText, k === ci && { color: C.white }]}>{tr.name}</Text><Text style={[x.chordNum, k === ci && { color: C.white }]}>{b.notes[k].label}</Text></Press>)}</View>
       </> : <Text style={x.hint}>{backing === 'none' ? "Scales sound plain on their own. A drone or chord underneath brings out each one's mood." : `Pale dots are the drone: ${sp}'s root and 5th, played every few notes.`}</Text>}
