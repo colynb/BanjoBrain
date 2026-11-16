@@ -95,6 +95,90 @@ def playback_order(measures):
     return order
 
 
+def make_event(number, play, onset, start, duration, string, fret, warnings):
+    """One note onset in the app's break format, or None if the banjo has no such fret.
+    onset is quarter notes into the bar (for the beat label); start is quarter notes from the top of the break."""
+    try:
+        midi = banjo_midi(string, fret)
+    except ValueError as e:
+        warnings.append(f'Bar {number}: {e}')
+        return None
+    sample = f'{FLATS[midi % 12]}{midi // 12 - 1}.mp3'
+    if not (SAMPLE_DIR / sample).exists():
+        warnings.append(f'Bar {number}: no banjo sample for {label(midi)} ({sample}).')
+    return {
+        'measure': int(number),
+        **({'pass': play} if play > 1 else {}),
+        'beat': round(onset + 1, 4),
+        'start': round(start, 4),
+        'duration': duration,
+        'string': string,
+        'fret': fret,
+        'midi': midi,
+        'note': label(midi),
+        'sample': f'assets/audio/banjo/{sample}',
+    }
+
+
+def settle_legato(event, events, warnings):
+    """Check a hammer-on, pull-off or slide against the note it comes from on the same string."""
+    number, string, fret = event['measure'], event['string'], event['fret']
+    prev = next((p for p in reversed(events) if p['string'] == string), None)
+    if prev is None:
+        for flag in ('legato', 'shift'):
+            if flag in event:
+                name = 'shift slide' if flag == 'shift' else event['legato']
+                warnings.append(f'Bar {number}: {name} on string {string} has no earlier note on that string to come from.')
+                del event[flag]
+        return
+    up = 'hammer' if event['midi'] > prev['midi'] else 'pull'
+    # Guitar Pro writes every slur between two frets as a hammer-on; the frets say which way it went.
+    if event.get('legato') in ('hammer', 'pull'):
+        event['legato'] = up
+    # A slide can't start or land on an open string; the transcriber almost always meant a hammer-on or pull-off.
+    if (event.get('legato') == 'slide' or event.get('shift')) and 0 in (fret, prev['fret']):
+        warnings.append(f'Bar {number}: slide on string {string} from fret {prev["fret"]} to {fret} touches an open '
+                        f'string, which can\'t be slid; playing it as a {"hammer-on" if up == "hammer" else "pull-off"}.')
+        event.pop('shift', None)
+        event['legato'] = up
+
+
+def finish(events, warnings, tempo, time_signature, length, title, source, legato_slides=False, skipped=()):
+    """Add millisecond timings, sort, and wrap the events in the break file format."""
+    warnings = list(dict.fromkeys(warnings))  # a repeated bar would otherwise warn once per pass
+    tempo = tempo or 120
+    ms = 60000 / tempo
+    for e in events:
+        e['startMs'] = round(e['start'] * ms)
+        e['durationMs'] = round(e['duration'] * ms)
+    events.sort(key=lambda e: (e['start'], not e.get('grace'), -e['string']))
+    return {
+        'title': title,
+        'source': source,
+        'tempo': tempo,
+        'timeSignature': list(time_signature),
+        'lengthBeats': length,
+        'timing': 'start, duration and releaseAt are in quarter-note beats; startMs/durationMs use the tempo.',
+        'events': events,
+        'warnings': warnings,
+        **({'legatoSlides': True} if legato_slides else {}),  # made with --legato-slides; regenerate the same way
+        **({'skippedTracks': list(skipped)} if skipped else {}),
+    }
+
+
+def report(data, out):
+    text = json.dumps(data, indent=1)
+    if out:
+        Path(out).write_text(text + '\n')
+    else:
+        print(text)
+    if data.get('skippedTracks'):
+        print('Using the banjo track; skipped:', ', '.join(data['skippedTracks']), file=sys.stderr)
+    for w in data['warnings']:
+        print('warning:', w, file=sys.stderr)
+    print(f"{len(data['events'])} notes over {data['lengthBeats']:g} beats at {data['tempo']:g} bpm", file=sys.stderr)
+
+
 def convert(path, title=None, legato_slides=False):
     root = ET.parse(path).getroot()
     part, others = banjo_part(root)
@@ -166,30 +250,14 @@ def convert(path, title=None, legato_slides=False):
                     if 'start' not in tie_types:
                         del open_ties[key]
                     continue
-                try:
-                    midi = banjo_midi(string, fret)
-                except ValueError as e:
-                    warnings.append(f'Bar {number}: {e}')
+                event = make_event(number, plays[number], onset / divisions * beat_type / 4, measure_start + onset / divisions,
+                                   dur / divisions, string, fret, warnings)
+                if event is None:
                     continue
-                written = xml_midi(el)
+                midi, written = event['midi'], xml_midi(el)
                 if written is not None and written != midi:
                     warnings.append(f'Bar {number}: string {string} fret {fret} is {label(midi)} on a gDGBD banjo, '
                                     f'but Guitar Pro wrote {label(written)}. Check the track tuning.')
-                sample = f'{FLATS[midi % 12]}{midi // 12 - 1}.mp3'
-                if not (SAMPLE_DIR / sample).exists():
-                    warnings.append(f'Bar {number}: no banjo sample for {label(midi)} ({sample}).')
-                event = {
-                    'measure': int(number),
-                    **({'pass': plays[number]} if plays[number] > 1 else {}),
-                    'beat': round(onset / divisions * beat_type / 4 + 1, 4),
-                    'start': round(measure_start + onset / divisions, 4),
-                    'duration': dur / divisions,
-                    'string': string,
-                    'fret': fret,
-                    'midi': midi,
-                    'note': label(midi),
-                    'sample': f'assets/audio/banjo/{sample}',
-                }
                 bend = el.find('notations/technical/bend')
                 if bend is not None:
                     # MusicXML bend-alter is in semitones; 0.5 is a quarter-tone "choke".
@@ -208,48 +276,15 @@ def convert(path, title=None, legato_slides=False):
                         event['legato'] = 'slide'
                     else:
                         event['shift'] = True
-                prev = next((p for p in reversed(events) if p['string'] == string), None)
-                if prev is None:
-                    for flag in ('legato', 'shift'):
-                        if flag in event:
-                            name = 'shift slide' if flag == 'shift' else event['legato']
-                            warnings.append(f'Bar {number}: {name} on string {string} has no earlier note on that string to come from.')
-                            del event[flag]
-                else:
-                    up = 'hammer' if midi > prev['midi'] else 'pull'
-                    # Guitar Pro writes every slur between two frets as <hammer-on>; the frets say which way it went.
-                    if event.get('legato') in ('hammer', 'pull'):
-                        event['legato'] = up
-                    # A slide can't start or land on an open string; the transcriber almost always meant a hammer-on or pull-off.
-                    if (event.get('legato') == 'slide' or event.get('shift')) and 0 in (fret, prev['fret']):
-                        warnings.append(f'Bar {number}: slide on string {string} from fret {prev["fret"]} to {fret} touches an open '
-                                        f'string, which can\'t be slid; playing it as a {"hammer-on" if up == "hammer" else "pull-off"}.')
-                        event.pop('shift', None)
-                        event['legato'] = up
+                settle_legato(event, events, warnings)
                 events.append(event)
                 if 'start' in tie_types:
                     open_ties[key] = event
         measure_start += beats * 4 / beat_type
 
-    warnings = list(dict.fromkeys(warnings))  # a repeated bar would otherwise warn once per pass
-    tempo = tempo or 120
-    ms = 60000 / tempo
-    for e in events:
-        e['startMs'] = round(e['start'] * ms)
-        e['durationMs'] = round(e['duration'] * ms)
-    events.sort(key=lambda e: (e['start'], not e.get('grace'), -e['string']))
-    return {
-        'title': title or root.findtext('work/work-title') or root.findtext('movement-title') or Path(path).stem,
-        'source': Path(path).name,
-        'tempo': tempo,
-        'timeSignature': [beats, beat_type],
-        'lengthBeats': measure_start,
-        'timing': 'start, duration and releaseAt are in quarter-note beats; startMs/durationMs use the tempo.',
-        'events': events,
-        'warnings': warnings,
-        **({'legatoSlides': True} if legato_slides else {}),  # made with --legato-slides; regenerate the same way
-        **({'skippedTracks': [names.get(p.get('id'), p.get('id')) for p in others]} if others else {}),
-    }
+    return finish(events, warnings, tempo, (beats, beat_type), measure_start,
+                  title or root.findtext('work/work-title') or root.findtext('movement-title') or Path(path).stem,
+                  Path(path).name, legato_slides, [names.get(p.get('id'), p.get('id')) for p in others])
 
 
 def main():
@@ -260,17 +295,7 @@ def main():
     ap.add_argument('--legato-slides', action='store_true',
                     help='play every slide without a new pick, even ones the tab marks as shift slides (no slur)')
     args = ap.parse_args()
-    data = convert(args.xml, args.title, args.legato_slides)
-    text = json.dumps(data, indent=1)
-    if args.out:
-        Path(args.out).write_text(text + '\n')
-    else:
-        print(text)
-    if data.get('skippedTracks'):
-        print('Using the banjo track; skipped:', ', '.join(data['skippedTracks']), file=sys.stderr)
-    for w in data['warnings']:
-        print('warning:', w, file=sys.stderr)
-    print(f"{len(data['events'])} notes over {data['lengthBeats']:g} beats at {data['tempo']:g} bpm", file=sys.stderr)
+    report(convert(args.xml, args.title, args.legato_slides), args.out)
 
 
 if __name__ == '__main__':

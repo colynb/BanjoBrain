@@ -5,3 +5,7 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Python tools for scripts/ (PyGuitarPro)
+.venv/
+__pycache__/

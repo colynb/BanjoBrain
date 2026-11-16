@@ -57,9 +57,18 @@ test('a slide glides into the arriving note, and a grace note comes just before 
   // The Scruggs 2-to-3 slide on the 3rd string, as a grace note into beat 2.
   const { voices, cues } = scheduleBreak(mini([note(1, 3, 2, { grace: true, duration: 0 }), note(1, 3, 3, { legato: 'slide' })]), 120);
   assert.equal(voices.length, 1);
-  assert.equal(voices[0].at, 0.4375); // a 32nd note before beat 2
-  assert.deepEqual(voices[0].pitch, [{ t: 0, cents: 0 }, { t: 0.0625, cents: 100, glide: true }]);
-  assert.deepEqual(cues.map(c => c.at), [0.4375, 0.5]);
+  const r = (x: number) => Math.round(x * 1000) / 1000;
+  assert.equal(r(voices[0].at), 0.36); // 0.14 s before beat 2, whatever the tempo
+  // Fret 2 rings briefly, then glides up to fret 3 over 0.1 s, arriving on the beat.
+  assert.deepEqual(voices[0].pitch.map(p => ({ ...p, t: r(p.t) })), [{ t: 0.04, cents: 0 }, { t: 0.14, cents: 100, glide: true }]);
+  assert.deepEqual(cues.map(c => r(c.at)), [0.36, 0.5]);
+});
+
+test('a grace slide on the very first beat starts the break a little later instead of losing the slide', () => {
+  const { voices, cues } = scheduleBreak(mini([note(0, 1, 2, { grace: true, duration: 0 }), note(0, 1, 5, { legato: 'slide' }), note(1, 5, 0)]), 120);
+  const r = (x: number) => Math.round(x * 1000) / 1000;
+  assert.deepEqual(cues.map(c => r(c.at)), [0, 0.14, 0.64]);
+  assert.deepEqual(voices[0].pitch.map(p => ({ ...p, t: r(p.t) })), [{ t: 0.04, cents: 0 }, { t: 0.14, cents: 300, glide: true }]);
 });
 
 // The real Guitar Pro 8 export of each technique (scripts/musicxml-to-break.py on a hand-made test file).
@@ -91,11 +100,11 @@ const cripple: Break = JSON.parse(readFileSync(new URL('./learn/breaks/cripple-c
 test('Cripple Creek plays the banjo track with both sections repeated', () => {
   assert.deepEqual(checkBreak(cripple), []);
   assert.deepEqual(cripple.skippedTracks, ['Rhythm Guitar']);
-  assert.equal(cripple.lengthBeats, 63); // 8 written bars, each part played twice, less the beat cut from bar 4's first pass
+  assert.equal(cripple.lengthBeats, 64); // 8 written bars, each part played twice
   const bar1 = cripple.events.filter(e => e.measure === 1);
   assert.equal(bar1.filter(e => !e.pass).length, bar1.filter(e => e.pass === 2).length);
-  assert.equal(cripple.events.find(e => e.measure === 1 && e.pass === 2)!.start, 15); // right after bar 4's beat 3
-  assert.equal(cripple.events.find(e => e.measure === 5)!.start, 31); // the A part starts after both passes of bars 1-4
+  assert.equal(cripple.events.find(e => e.measure === 1 && e.pass === 2)!.start, 16); // after the first pass of bars 1-4
+  assert.equal(cripple.events.find(e => e.measure === 5)!.start, 32); // the A part starts after both passes of bars 1-4
 });
 
 test('Cripple Creek slurs and slides are read the way they are played', () => {
@@ -111,12 +120,15 @@ test('Cripple Creek slurs and slides are read the way they are played', () => {
   assert.deepEqual(grace.map(e => [e.fret, e.grace ?? false, e.legato ?? '']), [[2, true, ''], [5, false, 'slide']]);
 });
 
-test('Cripple Creek: bar 4 ends with the pinch only on the way into the A part', () => {
-  // First pass: the 3rd string on beat 3 is the last note, and bar 1 comes straight after it with no gap.
-  const lastFirst = cripple.events.filter(e => e.measure === 4 && !e.pass).at(-1)!;
-  assert.equal(lastFirst.start + lastFirst.duration, cripple.events.find(e => e.measure === 1 && e.pass === 2 && !e.grace)!.start);
+test('Cripple Creek is exactly what Guitar Pro wrote: bar 4 ends with the pinch both times', () => {
   const end = (pass?: number) => cripple.events.filter(e => e.measure === 4 && e.pass === pass && e.beat === 4).map(e => e.string);
-  assert.deepEqual(end(undefined), []); // first time through: no pinch, straight back to bar 1
-  assert.deepEqual(end(2), [5, 1]); // second time: open 5th + 1st, then the A part
-  assert.equal(cripple.edits?.length, 1);
+  assert.deepEqual(end(undefined), [5, 1]);
+  assert.deepEqual(end(2), [5, 1]);
+});
+
+test('two strings picked together on the same note are not one recording doubled', () => {
+  const n = (string: number, fret: number, midi: number) => ({ measure: 1, beat: 1, start: 0, duration: 1, string, fret, midi, note: '', sample: '' });
+  const b: Break = { title: 't', tempo: 120, timeSignature: [4, 4], lengthBeats: 1, warnings: [], events: [n(5, 0, 67), n(1, 5, 67), n(2, 0, 59)] };
+  const { voices } = scheduleBreak(b, 120);
+  assert.deepEqual(voices.map(v => [v.string, v.at, v.pitch]), [[5, 0, []], [1, 0.008, [{ t: 0, cents: 6 }]], [2, 0, []]]);
 });

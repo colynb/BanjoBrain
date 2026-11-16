@@ -9,7 +9,7 @@ import { playBreak, stopBreak } from './audio';
 import { boardFret, checkBreak, scheduleBreak, type Break, type BreakNote } from './breaks';
 import { sharp } from './music';
 
-const BREAKS: Break[] = [require('./breaks/foggy-mountain-special.json'), require('./breaks/technique-test.json'), require('./breaks/cripple-creek.json')];
+const BREAKS: Break[] = [require('./breaks/foggy-mountain-special.json'), require('./breaks/technique-test.json'), require('./breaks/cripple-creek.json'), require('./breaks/wagon-wheel.json')];
 const LEGATO_NAME = { hammer: 'hammer-on', pull: 'pull-off', slide: 'legato slide' } as const;
 // Tab symbol, slur arc (no new pick), slide line.
 const ARC = { hammer: ['H', true, false], pull: ['P', true, false], slide: ['sl.', true, true] } as const;
@@ -24,9 +24,15 @@ export function BreakPlayer({ nav }: { nav: Nav }) {
     return () => { clearTimeout(t); stopBreak(); };
   }, [b]);
   const stop = () => { stopBreak(); setPlaying(false); setCur(-1); };
+  // Loop is read when the break ends, so it can be switched on or off mid-play.
+  const [loop, setLoop] = useState(false), loopRef = useRef(false);
+  const toggleLoop = () => { loopRef.current = !loopRef.current; setLoop(loopRef.current); };
   const start = () => {
     setPlaying(true); setCur(-1);
-    void playBreak(scheduleBreak(b, bpm), i => { setCur(i); board.current?.scrollToFret(boardFret(b.events[i].string, b.events[i].fret)); }, () => { setPlaying(false); setCur(-1); });
+    void playBreak(scheduleBreak(b, bpm), i => { setCur(i); board.current?.scrollToFret(boardFret(b.events[i].string, b.events[i].fret)); }, () => {
+      if (loopRef.current) return start();
+      setPlaying(false); setCur(-1);
+    });
   };
   const pickTempo = (t: number) => { if (playing) stop(); setBpm(t); };
   const pickBreak = (k: number) => { stop(); setWhich(k); setBpm(BREAKS[k].tempo); };
@@ -66,7 +72,7 @@ export function BreakPlayer({ nav }: { nav: Nav }) {
     <Header bg={C.navy} onBack={nav.pop} center={<NavLabel>Break player · test</NavLabel>} />
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32, gap: 12 }}>
       <Display>{b.title}</Display>
-      <Board ref={board} marks={marks} arcs={arcs} onTap={() => {}} />
+      <Board ref={board} marks={marks} arcs={arcs} />
       <Text accessibilityLiveRegion="polite" style={x.where}>{where}</Text>
       <Text style={x.note}>H hammer-on · P pull-off · sl. slide · arrow = bend. A curved slur means the note isn't picked again.</Text>
       <View style={x.row}>
@@ -76,11 +82,16 @@ export function BreakPlayer({ nav }: { nav: Nav }) {
       </View>
       <View style={x.row}>
         <Text style={x.lbl}>Tempo</Text>
-        {[60, 90, b.tempo].map(t => <Press key={t} selected={bpm === t} onPress={() => pickTempo(t)} style={[x.chip, bpm === t && x.chipOn]}>
+        {[...new Set([60, 90, b.tempo, 180])].sort((p, q) => p - q).map(t => <Press key={t} selected={bpm === t} onPress={() => pickTempo(t)} style={[x.chip, bpm === t && x.chipOn]}>
           <Text style={{ fontWeight: '700', fontSize: 13, color: bpm === t ? C.white : C.ink }}>{t}{t === b.tempo ? ' (full)' : ''}</Text></Press>)}
       </View>
+      <View style={x.row}>
+        <Text style={x.lbl}>Loop</Text>
+        <Press selected={loop} onPress={toggleLoop} label="Loop the break" style={[x.chip, loop && x.chipOn]}>
+          <Text style={{ fontWeight: '700', fontSize: 13, color: loop ? C.white : C.ink }}>{loop ? 'On' : 'Off'}</Text></Press>
+      </View>
       {[...problems, ...b.warnings].map(w => <Text key={w} style={x.warn}>{w}</Text>)}
-      <Text style={x.note}>Test material from Guitar Pro, converted by scripts/musicxml-to-break.py. Not lesson content.</Text>
+      <Text style={x.note}>Test material from Guitar Pro, converted by the scripts in scripts/. Not lesson content.</Text>
     </ScrollView>
     <Bar><Btn kind="primary" play={!playing} title={playing ? 'Stop' : 'Play break'} disabled={problems.length > 0} onPress={playing ? stop : start} /></Bar>
   </View>;

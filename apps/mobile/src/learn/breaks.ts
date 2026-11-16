@@ -12,7 +12,7 @@ export type BreakNote = {
   legato?: Legato; // sounded by the left hand: the string keeps ringing from the note before it, no new pick
   shift?: boolean; // shift slide: the note before glides up or down to this one, then this one is picked
 };
-export type Break = { title: string; tempo: number; timeSignature: number[]; lengthBeats: number; events: BreakNote[]; warnings: string[]; skippedTracks?: string[]; edits?: string[] }; // edits: hand changes made after conversion
+export type Break = { title: string; tempo: number; timeSignature: number[]; lengthBeats: number; events: BreakNote[]; warnings: string[]; skippedTracks?: string[] };
 
 // One picked string, in seconds from the start of the break. Hammer-ons, pull-offs, slides and bends
 // change its pitch while it rings: `pitch` lists detune targets (cents above `midi`), `glide` ramps into one.
@@ -43,14 +43,25 @@ const RING_MAX = 1.6; // seconds a note may ring before it fades
 const BEND_TIME = 0.08; // seconds to push a bend up or let it back down
 const SLIDE_TIME = 0.1; // longest a slide takes to arrive
 const GRACE = 0.125; // beats a grace note comes before its main note (a 32nd note)
+// A grace note that slides into its main note needs time to be heard and then travel, whatever the tempo:
+// it sounds this many seconds early, rings briefly, then glides for SLIDE_TIME.
+const SLIDE_LEAD = 0.14;
+// Two strings picked at once on the same note (the open 5th and the 1st at fret 5) would play one recording twice in
+// perfect step, doubling its level into a harsh peak. Real strings never line up exactly, so the second one sounds a
+// touch later and a few cents sharp.
+const UNISON_GAP = 0.008, UNISON_CENTS = 6;
 
 // A banjo string stops ringing when it is picked again, so each voice rings until the next pick on its string.
 export function scheduleBreak(b: Break, bpm: number): Schedule {
-  const sec = 60 / bpm, end = b.lengthBeats * sec;
-  const when = (e: BreakNote) => Math.max(0, (e.grace ? e.start - GRACE : e.start) * sec);
+  const sec = 60 / bpm;
+  const slidesIn = (i: number) => { const e = b.events[i]; return b.events.slice(i + 1).find(n => n.string === e.string)?.legato === 'slide'; };
+  const raw = (e: BreakNote, i: number) => e.start * sec - (!e.grace ? 0 : slidesIn(i) ? SLIDE_LEAD : GRACE * sec);
+  // A grace note on the very first beat would land before the start, so the whole break starts that much later.
+  const lead = Math.max(0, ...b.events.map((e, i) => -raw(e, i)));
+  const when = (e: BreakNote, i: number) => raw(e, i) + lead, end = b.lengthBeats * sec + lead;
   const voices: Voice[] = [], cues: Cue[] = [], ringing: Record<number, { v: Voice; cents: number; at: number }> = {};
   b.events.forEach((e, i) => {
-    const at = when(e), held = ringing[e.string];
+    const at = when(e, i), held = ringing[e.string];
     cues.push({ i, at });
     // Glide the ringing string to this note's pitch, arriving as this note sounds.
     const glide = () => {
@@ -63,8 +74,9 @@ export function scheduleBreak(b: Break, bpm: number): Schedule {
       else { const cents = (e.midi - held.v.midi) * 100; held.v.pitch.push({ t: at - held.v.at, cents }); held.cents = cents; held.at = at; }
     } else {
       if (e.shift && held) glide();
-      const v: Voice = { at, ring: 0, midi: e.midi, string: e.string, pitch: [] };
-      voices.push(v); ringing[e.string] = { v, cents: 0, at };
+      const twin = voices.some(o => o.midi === e.midi && Math.abs(o.at - at) < 0.001);
+      const v: Voice = { at: twin ? at + UNISON_GAP : at, ring: 0, midi: e.midi, string: e.string, pitch: twin ? [{ t: 0, cents: UNISON_CENTS }] : [] };
+      voices.push(v); ringing[e.string] = { v, cents: twin ? UNISON_CENTS : 0, at };
     }
     if (e.bend?.semitones) {
       const r = ringing[e.string], t = at - r.v.at, up = Math.min(BEND_TIME, Math.max(e.duration * sec, 0.05) / 2), top = r.cents + Math.round(e.bend.semitones * 100);
