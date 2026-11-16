@@ -77,7 +77,7 @@ export function ScalesScreen({ nav }: { nav: Nav }) {
     <Header bg={C.mustard} onBack={nav.pop} center={<NavLabel>Scale explorer</NavLabel>} />
     <ScrollView style={{ flex: 1 }} contentContainerStyle={l.body} showsVerticalScrollIndicator={false}>
       <Display style={{ marginHorizontal: 2, marginTop: 8, marginBottom: 6 }}>Same 12 notes, different moods</Display>
-      <View style={{ marginTop: 4 }}><Board ref={board} marks={marks} mute5 onTap={(s, f) => { if (s !== 5) void play('banjo', pitch(s, f).midi); }} /></View>
+      <View style={{ marginTop: 4 }}><Board ref={board} marks={marks} /></View>
       <Text style={x.hint}>{`${cap(ord(b.string))} string, ${b.frets[0] ? `fret ${b.frets[0]}` : 'open'} up to fret ${b.frets[b.frets.length - 1]}.`}{b.changed.length ? ' Faded dots are where major has the note.' : ''}</Text>
       <View style={x.row}>
         <Btn small play playKey={`sc-${name}`} title={name} onPress={() => void run(b, t)} />

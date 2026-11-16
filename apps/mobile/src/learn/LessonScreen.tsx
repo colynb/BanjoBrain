@@ -59,11 +59,11 @@ export function LessonScreen({ id, nav }: { id: string; nav: Nav }) {
 
   const fret = (s: number, f: number) => {
     if (!st) return;
-    if (s === 5 && !C_.use5) { L.msg = C_.muted5 || null; force(); return; }
+    // The board plays every tap. Outside lessons that use the 5th string, a tap there just explains, without counting.
+    if (s === 5 && !C_.use5) { seqCancel(); L.msg = C_.on5 || null; force(); return; }
     seqCancel();
     const was = st.done(L);
     L.msg = st.tap(L, s, f); L.s = s; L.f = f;
-    void play('banjo', pitch(s, f).midi);
     st.afterTap?.(L, scr);
     if (!was && st.done(L)) st.onDone?.(L, scr);
     setTapKey(k => k + 1); force();
@@ -143,7 +143,7 @@ export function LessonScreen({ id, nav }: { id: string; nav: Nav }) {
       <Rich text={st.why} style={l.why} />
       {st.top?.(L, scr)}
       <Coach kind={kind} text={text} hint={!!base[2] && !L.hint && !done} onHint={hint} stepKey={`${id}:${L.step}`} />
-      <View style={{ marginTop: 10 }}><Board ref={board} marks={marks} hl={st.hl ? st.hl(L) : L.s} mute5={!C_.use5} neckL={st.neckL} onTap={fret} tapKey={tapKey} /></View>
+      <View style={{ marginTop: 10 }}><Board ref={board} marks={marks} hl={st.hl ? st.hl(L) : L.s} neckL={st.neckL} onTap={fret} tapKey={tapKey} /></View>
       {st.caption && <Rich text={st.caption(L)} style={l.caption} />}
       {pianoEl}
       {st.extra?.(L, scr)}

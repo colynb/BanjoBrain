@@ -9,7 +9,6 @@ import { ScaleStrip } from './widgets';
 import { showInfo } from './sheets';
 import { BAR, play, seqCancel, seqCurrent, seqNext, strumNotes, wait } from './audio';
 import { CHANGES, ROOTS, midis, recipes, type Change, type Note, type ShapeId } from './recipes';
-import { pitch } from './music';
 import { l } from './LessonScreen';
 
 // Chord tones keep the colors the lessons use: 1 rust, 3 mustard, 5 forest, ♭7 navy.
@@ -43,7 +42,7 @@ export function RecipesScreen({ nav }: { nav: Nav }) {
     <Header bg={C.rust} onBack={nav.pop} center={<NavLabel>Chord recipes</NavLabel>} />
     <ScrollView style={{ flex: 1 }} contentContainerStyle={l.body} showsVerticalScrollIndicator={false}>
       <Display style={{ marginHorizontal: 2, marginTop: 8, marginBottom: 6 }}>One rule, new chord</Display>
-      <View style={{ marginTop: 4 }}><Board ref={board} marks={marks} arcs={arcs} mute5 onTap={(s, f) => { if (s !== 5) void play('banjo', pitch(s, f).midi); }} /></View>
+      <View style={{ marginTop: 4 }}><Board ref={board} marks={marks} arcs={arcs} /></View>
       <Text style={x.hint}>{view === 'maj' ? `Showing ${sp} major.` : `Showing ${r.name}. Faded dots are where the moved notes started.`}</Text>
       <View style={x.row}>
         <Btn small play playKey={`rc-maj-${sp}`} title={sp} onPress={() => playChord('maj')} />

@@ -32,7 +32,7 @@ export type Step = Record<string, any> & {
 };
 export type Lesson = {
   state: string; chapter: string; minutes: number; use5?: boolean; explore?: string; exploreSub?: string; why: string; outcomes: string[];
-  recap: [string, string][]; bridge: string; muted5?: string; songs?: { label: string; list: { info: string; title: string; sub: string }[] }; steps: Step[];
+  recap: [string, string][]; bridge: string; on5?: /* what a 5th-string tap says when the lesson works on the long strings */ string; songs?: { label: string; list: { info: string; title: string; sub: string }[] }; steps: Step[];
 };
 
 // Gives step methods a typed `this` and L, while builders pass extra fields through.

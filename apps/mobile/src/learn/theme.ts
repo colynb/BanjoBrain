@@ -1,7 +1,9 @@
 export const C = {
   cream: '#F6EEDF', card: '#FFFBF3', ink: '#1C3A40', ink2: '#56676A', body: '#34494D', forest: '#3F6B4C', rust: '#BC4728', rustd: '#8E3519',
   mustard: '#E5B04A', navy: '#2E4A5E', sky: '#D6E3E3', sage: '#E2EADB', line: '#E6DBC6', wood: '#DCA866', woodline: '#8A5A2C', fret: '#7B4F27',
-  inlay: '#F5E8CC', grey: '#9A9585', faint: '#8A8577', goodBg: '#E3EDE0', goodLine: '#BFD3BA', white: '#FFFFFF',
+  inlay: '#B9C6D0', grey: '#9A9585', faint: '#8A8577', goodBg: '#E3EDE0', goodLine: '#BFD3BA', white: '#FFFFFF',
+  // Fretboard (slate board, light frets and strings)
+  boardTop: '#374555', boardMid: '#2D3744', boardBottom: '#242C36', fretHi: '#F3F6FB', fretLo: '#AAB7C8', string: '#C8D5E8', boardInk: '#E7EDF7',
 };
 export const DISPLAY = 'Caprasimo';
 export const DEGC = [C.rust, C.mustard, C.forest]; // chord tones 1, 3, 5

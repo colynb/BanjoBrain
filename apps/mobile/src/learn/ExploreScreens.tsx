@@ -55,7 +55,8 @@ function StyleBar({ onPick }: { onPick: () => void }) {
   const [on, setOn] = useState(S.playStyle || 'strum');
   return <View style={x.pstyle}><Text style={x.psL}>Play as</Text>{PSTYLES.map(([k, n]) => <Press key={k} selected={on === k} onPress={() => { S.playStyle = k; setOn(k); saveLearn(); onPick(); }} style={[x.pchip, on === k && { backgroundColor: C.ink, borderColor: C.ink }]}><Text style={{ fontWeight: '700', fontSize: 15, color: on === k ? C.white : C.ink }}>{n}</Text></Press>)}</View>;
 }
-const muteToast = () => toast('The 5th string is muted on this page');
+// Chord builders work on the four long strings: a 5th-string tap still plays, but isn't added to the chord.
+const longOnly = () => { toast('Chords here are built on the four long strings'); };
 
 // ---------- Find any note ----------
 export function NotesX({ nav }: { nav: Nav }) {
@@ -70,7 +71,7 @@ export function NotesX({ nav }: { nav: Nav }) {
   } else [kind, text] = N.reveal ? ['todo', `${alias(N.note)} lives in ${ls.length} places${ls.some(p => p.s === 5) ? ', including the 5th string' : ''}. Tap any of them to hear it.`] : ['todo', `Hidden. Tap where you think ${alias(N.note)} is.`];
   const pick = (n: string) => { N.note = n; N.tap = null; force(); const lo = locs().sort((a, b) => a.f - b.f)[0]; if (lo) { void play('banjo', pitch(lo.s, lo.f).midi); if (N.reveal) board.current?.scrollToFret(lo.f); } };
   return <Shell id="notes" nav={nav} head="Find any note" why="Pick a note below to see everywhere it lives. Tap the neck to hear any note.">
-    <Board ref={board} marks={marks} onTap={(s, f) => { N.tap = { s, f }; void play('banjo', pitch(s, f).midi); setTk(k => k + 1); force(); }} tapKey={tk} />
+    <Board ref={board} marks={marks} onTap={(s, f) => { N.tap = { s, f }; setTk(k => k + 1); force(); }} tapKey={tk} />
     <View style={x.pickhead}><Text style={x.sect}>Pick a note</Text><Press onPress={() => { N.reveal = !N.reveal; N.tap = null; force(); }} selected={N.reveal} style={[x.toggle, N.reveal && x.toggleOn]}><Text style={{ fontWeight: '700', fontSize: 14.5, color: N.reveal ? C.white : C.ink }}>Show all</Text></Press></View>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 14 }} style={{ marginHorizontal: -14 }}>
       {['A', 'A#', 'B', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#'].map(n => <Press key={n} onPress={() => pick(n)} selected={N.note === n} label={alias(n)} style={[x.nb, N.note === n && { backgroundColor: C.navy, borderColor: C.navy }]}>
@@ -89,25 +90,24 @@ export function ScalesX({ nav }: { nav: Nav }) {
   const names = () => [...MAJOR[Sc.root], Sc.root].map(n => spell(Sc.root, n));
   useEffect(() => { Object.assign(Sc, { p: 1, cur: -1, tap: null, msg: null }); force(); }, []);
   const fr = frets(), S3 = str(), nm = names(), p = Sc.p ?? 8, lab = (i: number) => (i >= p ? '?' : Sc.labels === 'num' ? String(i % 7 + 1) : nm[i]);
-  const hit = (i: number) => { if (i >= (Sc.p ?? 8)) return; Sc.cur = i; Sc.tap = null; const f = frets()[i]; setTk(k => k + 1); force(); board.current?.scrollToFret(f); void play('banjo', pitch(str(), f).midi); };
+  const hit = (i: number, sound = true) => { if (i >= (Sc.p ?? 8)) return; Sc.cur = i; Sc.tap = null; const f = frets()[i]; setTk(k => k + 1); force(); board.current?.scrollToFret(f); if (sound) void play('banjo', pitch(str(), f).midi); }; // a fretboard tap has already sounded
   const playAll = async () => { const t = seqNext(); for (let i = 0; i < 8; i++) { if (t !== seqCurrent()) return; hit(i); await wait(NOTE_GAP); } };
   const setRoot = (r: string) => { seqCancel(); Object.assign(Sc, { root: r, cur: -1, tap: null, p: 1, msg: null }); force(); setTimeout(() => board.current?.scrollFretToLeft(frets()[0]), 50); void play('banjo', pitch(str(), frets()[0]).midi); };
   const fret = (s: number, f: number) => {
     if (p < 8) {
-      if (s === 5) return muteToast(); Sc.tap = null;
+      Sc.tap = null;
       if (s === S3 && f === fr[p]) {
-        Sc.p++; Sc.msg = null; hit(p);
+        Sc.p++; Sc.msg = null; hit(p, false);
         if (Sc.p === 8) { cheer(`That's ${Sc.root} major!`); const t = seqCurrent(); setTimeout(() => { if (t === seqCurrent()) void playAll(); }, 700); }
         return;
       }
-      if (s === S3 && fr.slice(0, p).includes(f)) return hit(fr.indexOf(f));
-      void play('banjo', pitch(s, f).midi); const wv = STEPS[p - 1] === 2;
+      if (s === S3 && fr.slice(0, p).includes(f)) return hit(fr.indexOf(f), false);
+      const wv = STEPS[p - 1] === 2;
       Sc.msg = s === S3 ? `That's ${alias(pitch(s, f).name)}. From ${nm[p - 1]}, the recipe needs a ${wv ? 'whole step: skip a fret' : 'half step: the very next fret'}.` : `Build ${Sc.root} major on the ${ord(S3)} string.`;
       return force();
     }
-    if (s === S3 && fr.includes(f)) return hit(fr.indexOf(f));
-    if (s === 5) return muteToast();
-    Sc.tap = { s, f }; Sc.cur = -1; setTk(k => k + 1); force(); void play('banjo', pitch(s, f).midi);
+    if (s === S3 && fr.includes(f)) return hit(fr.indexOf(f), false);
+    Sc.tap = { s, f }; Sc.cur = -1; setTk(k => k + 1); force();
   };
   const marks: Mark[] = fr.slice(0, p).map((f, i) => ({ s: S3, f, label: lab(i), fill: i % 7 === 0 ? C.rust : C.forest, r: Sc.cur === i ? 16 : 13, ring: Sc.cur === i }));
   if (Sc.tap && !(Sc.tap.s === S3 && fr.includes(Sc.tap.f))) marks.push({ ...Sc.tap, label: sharp(pitch(Sc.tap.s, Sc.tap.f).name), fill: C.ink, ring: true });
@@ -124,7 +124,7 @@ export function ScalesX({ nav }: { nav: Nav }) {
     <View style={x.pickhead}><Text style={x.sect}>Start on</Text><Press onPress={() => { Sc.labels = Sc.labels === 'num' ? 'name' : 'num'; force(); }} selected={Sc.labels === 'name'} style={[x.toggle, Sc.labels === 'name' && x.toggleOn]}><Text style={{ fontWeight: '700', fontSize: 14.5, color: Sc.labels === 'name' ? C.white : C.ink }}>Note names</Text></Press></View>
     <View style={{ flexDirection: 'row', gap: 8, marginTop: 4, marginBottom: 4 }}>{['G', 'C', 'D'].map(rootBtn)}<View style={{ width: 6 }} />{['A', 'B', 'E', 'F'].map(rootBtn)}</View>
     <Coach kind={kind} text={text} stepKey={`scalesX:${Sc.root}`} />
-    <View style={{ marginTop: 10 }}><Board ref={board} marks={marks} hl={S3} mute5 onTap={fret} tapKey={tk} /></View>
+    <View style={{ marginTop: 10 }}><Board ref={board} marks={marks} hl={S3} onTap={fret} tapKey={tk} /></View>
     <Piano openMidi={rm} sel={sel != null && sel >= rm && sel <= rm + 12 ? sel : null} onKey={m => { const f = m - TUNING[S3].midi; if (f >= 0 && f <= MAX_FRET) fret(S3, f); }} />
     <RecipeBar fr={fr} labels={lab} cur={Sc.cur} onNote={hit} />
     <Btn small play title={`Play ${Sc.root} major`} disabled={p < 8} style={{ marginTop: 10, flex: 0 }} onPress={() => void playAll()} />
@@ -150,8 +150,8 @@ export function ChordsX({ nav }: { nav: Nav }) {
   };
   const { l: lst, names, ch, shape, where } = inf(M.pick), isMaj = ch?.q === 'maj';
   const fret = (s: number, f: number) => {
-    if (s === 5) return muteToast();
-    if (M.pick[s] === f) delete M.pick[s]; else M.pick[s] = f; void play('banjo', pitch(s, f).midi);
+    if (s === 5) return longOnly();
+    if (M.pick[s] === f) delete M.pick[s]; else M.pick[s] = f;
     const r = inf(M.pick);
     if (r.ch && r.ch.q === 'maj' && r.key !== M.last) { M.last = r.key; M.pop++; cheer(`That's ${r.ch.label}!`); const item = `${r.ch.label}${r.shape ? ` (${r.shape})` : ''}`; if (!M.made.includes(item)) M.made.push(item); setTimeout(() => playChord(r.l), 350); }
     bump(); force();
@@ -165,7 +165,7 @@ export function ChordsX({ nav }: { nav: Nav }) {
   else text = ch?.q === 'min' ? `That's ${ch.label}, a minor chord. Look for a major chord.` : ch?.q === 'dim' ? `That's ${ch.label}. Look for a major chord.` : 'Not a major chord yet. Move a note and listen.';
   return <Shell id="chords" nav={nav} head="Any major chord, anywhere" why="Build a major chord anywhere on the neck. We'll name it and tell you which shape your hand is making.">
     <Picky text={say} pop={M.pop} />
-    <Board ref={board} marks={lst.map(([s, f]) => dot(s, f, sharp(pitch(s, f).name)))} mute5 onTap={fret} tapKey={tk} />
+    <Board ref={board} marks={lst.map(([s, f]) => dot(s, f, sharp(pitch(s, f).name)))} onTap={fret} tapKey={tk} />
     {!!lst.length && <Row><Btn small play={lst.length >= 3} title={isMaj ? ch!.label : 'Play it'} disabled={lst.length < 3} onPress={() => playChord(lst)} /><Btn small title="Start over" onPress={() => { M.pick = {}; M.last = null; force(); }} /></Row>}
     {isMaj && <ScaleLink rootN={ch!.t[0]} sp0={ch!.sp[0]} q="maj" label={ch!.label} />}
     {!!M.made.length && <Muted>Chords you've made: {M.made.join(', ')}</Muted>}
@@ -183,9 +183,9 @@ export function MinorX({ nav }: { nav: Nav }) {
   if (M.ph === 2) { const other = M.alt ? M.pick : M.maj; for (const [s, f] of listPick(other)) if (shown[s] !== f) marks.push({ s, f, fill: C.mustard, ghost: true }); }
   for (const [s, f] of listPick(shown)) marks.push(dot(s, f, sharp(pitch(s, f).name)));
   const fret = (s: number, f: number) => {
-    if (s === 5) return muteToast(); M.alt = false;
+    if (s === 5) return longOnly(); M.alt = false;
     if (M.ph === 2) { M.pick = {}; M.ph = 0; }
-    if (M.pick[s] === f) delete M.pick[s]; else M.pick[s] = f; void play('banjo', pitch(s, f).midi);
+    if (M.pick[s] === f) delete M.pick[s]; else M.pick[s] = f;
     const r = info(M.pick);
     if (r.ch && r.ch.q === 'maj' && (M.ph === 0 || r.ch.t[0] !== M.rootN)) { M.ph = 1; M.maj = { ...M.pick }; M.majName = r.ch.label; M.rootN = r.ch.t[0]; M.pop++; cheer(`That's ${r.ch.label}!`); setTimeout(() => playChord(r.l), 350); }
     else if (M.ph === 1 && r.ch && r.ch.q === 'min' && r.ch.t[0] === M.rootN) { M.ph = 2; M.minLabel = r.ch.label; M.pop++; M.done.push(r.ch.label); cheer(`Nice, that's ${r.ch.label}!`); setTimeout(() => playChord(r.l), 350); }
@@ -200,7 +200,7 @@ export function MinorX({ nav }: { nav: Nav }) {
   else text = ch?.q === 'maj' && ch.t[0] === M.rootN ? `That's still ${M.majName}. Which note turns it minor, and which way does it move?` : ch?.q === 'min' ? `That's ${ch.label}, but we're after ${minName()}. Move one note of your ${M.majName}.` : `Not quite. Move one note of your ${M.majName} to make ${minName()}.`;
   return <Shell id="minor" nav={nav} head="Any major, then its minor" why="Build any major chord, anywhere on the neck. Once it's recognized, turn it into its minor.">
     <Picky text={say} pop={M.pop} />
-    <Board ref={board} marks={marks} mute5 onTap={fret} tapKey={tk} />
+    <Board ref={board} marks={marks} onTap={fret} tapKey={tk} />
     {M.ph > 0 && <><Row><Btn small play title={M.majName} onPress={() => { if (M.ph === 2) { M.alt = true; force(); } playChord(listPick(M.maj)); }} />
       <Btn small play title={M.ph === 2 ? M.minLabel : minName()} disabled={M.ph !== 2} onPress={() => { M.alt = false; force(); playChord(listPick(M.pick)); }} /></Row>
       <ScaleLink rootN={M.rootN} sp0={M.majName.split(' ')[0]} q={M.ph === 2 ? 'min' : 'maj'} label={M.ph === 2 ? M.minLabel : M.majName} /></>}
@@ -241,9 +241,9 @@ export function SeventhX({ nav }: { nav: Nav }) {
   if (M.view) for (const [s, f] of (M.view === 'res' || M.view === 'four' ? listPick(M.sev) : lst)) if (!shown.some(q => q[0] === s && q[1] === f)) marks.push({ s, f, fill: C.navy, ghost: true });
   for (const [s, f] of shown) marks.push(dot(s, f, sharp(pitch(s, f).name), M.view === 'res' ? C.forest : M.view === 'four' ? C.mustard : P && M.view !== 'maj' && pitch(s, f).name === P.b7 ? C.rust : C.navy));
   const fret = (s: number, f: number) => {
-    if (s === 5) return muteToast(); M.view = null;
+    if (s === 5) return longOnly(); M.view = null;
     if (M.ph === 2) { M.pick = {}; M.ph = 0; }
-    if (M.pick[s] === f) delete M.pick[s]; else M.pick[s] = f; void play('banjo', pitch(s, f).midi);
+    if (M.pick[s] === f) delete M.pick[s]; else M.pick[s] = f;
     const r = info(M.pick);
     if (r.ch && r.ch.q === 'maj' && (M.ph === 0 || r.ch.t[0] !== M.rootN)) { M.ph = 1; M.maj = { ...M.pick }; M.majName = r.ch.label; M.rootN = r.ch.t[0]; M.pop++; cheer(`That's ${r.ch.label}!`); setTimeout(() => playChord(r.l), 350); }
     else if (M.ph === 1 && isSev(r.names)) { const Pp = parts(); M.ph = 2; M.sev = { ...M.pick }; M.pop++; if (!M.done.includes(Pp.sev)) M.done.push(Pp.sev); cheer(`Nice, that's ${Pp.sev}!`); setTimeout(() => playChord(r.l), 350); }
@@ -268,7 +268,7 @@ export function SeventhX({ nav }: { nav: Nav }) {
   return <Shell id="seventh" nav={nav} head="Any major, then its 7" why="Build any major chord, anywhere on the neck. Then add its ♭7 and hear where it wants to go.">
     <Picky text={say} pop={M.pop} />
     <Coach kind={kind} text={text} stepKey="seventhX" />
-    <View style={{ marginTop: 10 }}><Board ref={board} marks={marks} mute5 onTap={fret} tapKey={tk} /></View>
+    <View style={{ marginTop: 10 }}><Board ref={board} marks={marks} onTap={fret} tapKey={tk} /></View>
     {M.ph > 0 && <><Row><Btn small play title={M.majName.replace(' major', '')} onPress={() => { M.view = M.ph === 2 ? 'maj' : null; force(); playChord(listPick(M.maj)); }} />
       <Btn small play title={P!.sev} disabled={M.ph !== 2} onPress={() => { M.view = null; force(); playChord(listPick(M.sev)); }} /></Row>
       <Row style={{ marginTop: 8 }}><Btn small play title={`${P!.four} → ${P!.sev} → ${P!.tgt}`} disabled={M.ph !== 2} onPress={() => void res()} /></Row>

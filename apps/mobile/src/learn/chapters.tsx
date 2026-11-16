@@ -49,7 +49,7 @@ export const LESSONS: Record<string, Lesson> = {
       ['One fret = one key', 'Each fret raises the note by exactly one piano key, black or white.'],
       ['E–F and B–C', 'No black key sits between them, so they\'re just one fret apart.']],
     bridge: 'Next you\'ll use “one fret = one key” to find any note on any string.',
-    muted5: 'That\'s the short 5th string. It starts at fret 5, so we\'ll leave it for later.',
+    on5: 'That\'s the short 5th string, tuned to high G. It starts at fret 5, so this page compares the four long strings with the piano.',
     steps: [
       {
         t: 'Meet your strings', head: 'Meet your four long strings', banjo: { text: 'Pluck your four long strings open, from the 4th to the 1st. Do they sound like D, G, B, D?', strum: true, replay: [[4, 0], [3, 0], [2, 0], [1, 0]] }, piano: true,
@@ -201,7 +201,7 @@ export const LESSONS: Record<string, Lesson> = {
       ['W–W–H–W–W–W–H', 'The major scale recipe. Start it on any note.'],
       ['Numbers 1 to 7', 'Each scale note gets a number, counting from the root.']],
     bridge: 'Next you\'ll take notes 1, 3 and 5 from a scale and turn them into a chord.',
-    muted5: 'That\'s the short 5th string. We\'ll keep this scale on the 3rd string.',
+    on5: 'That\'s the short 5th string, tuned to high G. This scale stays on the 3rd string.',
     steps: [
       {
         t: 'What\'s a scale?', head: 'What\'s a scale?', piano: true, pianoS: 3, hl: () => 3,
@@ -266,7 +266,7 @@ export const LESSONS: Record<string, Lesson> = {
       ['Shapes are choices', 'Any mix of 1, 3 and 5 is the chord. Players pick shapes by sound and fit, so the same few shapes show up everywhere.'],
       ['Three shapes up the neck', 'Banjo players name chords by shape: F shape, D shape and barre. G climbs the neck through them: open, F shape at 5, D shape at 9, barre at 12.']],
     bridge: 'Move one note of a major chord down a fret and the whole mood changes.',
-    muted5: 'That\'s the short 5th string. It stays muted while we build chords on the long strings.',
+    on5: 'That\'s the short 5th string, tuned to high G. These chords are built on the four long strings.',
     steps: [
       {
         t: 'Pick 1, 3 and 5', head: 'A chord is 1, 3 and 5 together', banjo: { text: 'Play G, B and D on your banjo, anywhere you like, one after another. Hear how they belong together?', strum: true, replay: [[3, 0], [2, 0], [1, 0]] }, noSel: true,
@@ -342,7 +342,7 @@ export const LESSONS: Record<string, Lesson> = {
       ['1 and 5 stay put', 'Only one note changes. The root and the 5 are the same in major and minor.'],
       ['Count from the chord\'s own root', 'The ♭3 of E minor comes from E major\'s 3 (G♯ → G), not from G. Each chord uses its own scale.']],
     bridge: 'Add one note to a major chord and it starts to pull. Next: D7, the chord that leads to G.',
-    muted5: 'That\'s the short 5th string. It stays muted while we build chords on the long strings.',
+    on5: 'That\'s the short 5th string, tuned to high G. These chords are built on the four long strings.',
     steps: [
       {
         t: 'Lower the 3', head: 'One fret changes the mood', noSel: true,
@@ -401,7 +401,7 @@ export const LESSONS: Record<string, Lesson> = {
       ['Pivot on the C', 'From C to D7, your 2nd-string finger stays on fret 1. Only one new finger goes down.'],
       ['Barre plus pinky', 'On any barre chord, a pinky three frets up on the 4th or 1st string makes it a 7th chord.']],
     bridge: 'Next: why G, C and D7 fit together, using the G major scale you already know.',
-    muted5: 'That\'s the short 5th string. It stays muted while we work on chords.',
+    on5: 'That\'s the short 5th string, tuned to high G. These chords are built on the four long strings.',
     steps: [
       {
         t: 'Add the ♭7', head: 'One note adds a pull', noSel: true,
@@ -578,7 +578,7 @@ export const LESSONS: Record<string, Lesson> = {
       ['One diminished', 'F♯, A, C: two small gaps. It\'s D7 without the D.'],
       ['D7 lives here', 'Take one more every-other note above D and you get C. D, F♯, A, C is D7, the chord that pulls back to G.']],
     bridge: '',
-    muted5: 'That\'s the short 5th string. It stays muted while we work on chords.',
+    on5: 'That\'s the short 5th string, tuned to high G. These chords are built on the four long strings.',
     steps: [
       {
         t: 'Stack the scale', head: 'Build chords from the scale', noSel: true,
