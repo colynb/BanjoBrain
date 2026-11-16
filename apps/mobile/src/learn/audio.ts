@@ -70,7 +70,8 @@ export async function play(kind: Kind, midi: number) {
   } catch { /* A missing sound never blocks the lesson. */ }
 }
 export const STRUM_GAP = 45;
-export async function strumNotes(midis: number[], gap = STRUM_GAP, kind: Kind = 'banjo') {
+// light: false keeps backing notes (drones, accompaniment) from lighting dots on the fretboard.
+export async function strumNotes(midis: number[], gap = STRUM_GAP, kind: Kind = 'banjo', light = true) {
   mark();
   try {
     const c = context(), bufs = await Promise.all(midis.map(m => loadSample(kind, m))), master = out(0.6), t0 = c.currentTime + 0.03;
@@ -81,7 +82,7 @@ export async function strumNotes(midis: number[], gap = STRUM_GAP, kind: Kind = 
     });
     // Keep the pulse alive across a long roll, and light each note as it sounds.
     for (let i = 1; i < midis.length; i++) setTimeout(mark, i * gap);
-    midis.forEach((m, i) => setTimeout(() => announce(m), 30 + i * gap));
+    if (light) midis.forEach((m, i) => setTimeout(() => announce(m), 30 + i * gap));
   } catch { /* ignore */ }
 }
 

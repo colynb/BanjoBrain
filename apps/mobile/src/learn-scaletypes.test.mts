@@ -34,3 +34,30 @@ test('every scale climbs one string, an octave in all, with each fret the right 
     assert.ok(b.notes.every(n => !/𝄫|𝄪/.test(n.name)), `${sp} ${t.name} uses plain names`);
   }
 });
+
+import { scaleTriads } from './learn/scaletypes.ts';
+const triads = (id: string, root = 'G', sp = 'G') => { const t = SCALE_TYPES.find(x => x.id === id)!, b = buildScale(root, sp, t); return scaleTriads(root, sp, t, b.frets, b.string); };
+
+test('G major triads sit on the top three strings in the lessons\' usual spots', () => {
+  const l = triads('major');
+  assert.deepEqual(l.map(t => t!.name), ['G', 'Am', 'Bm', 'C', 'D', 'Em', 'F♯dim']);
+  assert.deepEqual(l.map(t => t!.frets.join('-')), ['0-0-0', '2-1-2', '4-3-4', '5-5-5', '7-7-7', '9-8-9', '11-10-10']);
+});
+
+test('every triad voicing has exactly its three notes, one per string, within one hand position', () => {
+  for (const [rootN, sp] of ROOTS) for (const t of SCALE_TYPES) {
+    const b = buildScale(rootN, sp, t);
+    for (const tr of scaleTriads(rootN, sp, t, b.frets, b.string)) {
+      if (!tr) { assert.equal(t.id, 'blues'); continue; }
+      assert.equal(tr.frets.length, 3, `${sp} ${t.name}: ${tr.name} has a voicing`);
+      const pcs = tr.frets.map((f, j) => PC(pitch([3, 2, 1][j], f).name)), want = tr.tones.map(x => (PC(rootN) + x.off) % 12);
+      assert.deepEqual([...new Set(pcs)].sort(), [...new Set(want)].sort(), `${sp} ${t.name}: ${tr.name}`);
+    }
+  }
+});
+
+test('pentatonic and blues borrow their parent scale\'s chords', () => {
+  assert.deepEqual(triads('majpent').map(t => t!.name), ['G', 'Am', 'Bm', 'D', 'Em']);
+  assert.deepEqual(triads('minor').map(t => t!.name), ['Gm', 'Adim', 'B♭', 'Cm', 'Dm', 'E♭', 'F']);
+  assert.deepEqual(triads('blues').map(t => t?.name ?? '-'), ['Gm', 'B♭', 'Cm', '-', 'Dm', 'F']); // the ♭5 is a passing note
+});
