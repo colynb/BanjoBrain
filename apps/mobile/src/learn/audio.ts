@@ -2,13 +2,14 @@
 // Ported from the prototype's Web Audio code; react-native-audio-api mirrors that API natively.
 import { AppState, Platform } from 'react-native';
 import { Asset } from 'expo-asset';
-import { AudioContext, AudioManager, type AudioBuffer, type AudioBufferSourceNode, type GainNode } from 'react-native-audio-api';
-import type { Schedule } from './breaks';
+import { AudioContext, AudioManager, type AudioBuffer, type AudioBufferSourceNode, type AudioNode, type GainNode } from 'react-native-audio-api';
+import type { Schedule, Voice } from './breaks';
 import { banjoSamples } from '../banjo-samples';
 import { pianoSamples } from '../piano-samples';
+import { guitarSamples } from '../guitar-samples';
 import { NAMES } from './music';
 
-export type Kind = 'banjo' | 'piano';
+export type Kind = 'banjo' | 'piano' | 'guitar';
 let ctx: AudioContext | null = null;
 let sessionReady = false;
 const buffers: Record<string, Promise<AudioBuffer> | undefined> = {};
@@ -30,7 +31,7 @@ AppState.addEventListener('change', s => { if (s !== 'active') { stopBacking(); 
 function sampleFor(kind: Kind, midi: number) {
   const up = kind === 'piano' && midi > 74, src = up ? midi - 12 : midi;
   const label = `${NAMES[src % 12]}${Math.floor(src / 12) - 1}`;
-  return { key: `${kind}:${label}`, module: (kind === 'piano' ? pianoSamples : banjoSamples)[label], rate: up ? 2 : 1 };
+  return { key: `${kind}:${label}`, module: (kind === 'piano' ? pianoSamples : kind === 'guitar' ? guitarSamples : banjoSamples)[label], rate: up ? 2 : 1 };
 }
 export function loadSample(kind: Kind, midi: number) {
   const { key, module } = sampleFor(kind, midi);
@@ -51,6 +52,11 @@ const listeners = new Set<SoundListener>();
 export function onSound(l: SoundListener) { listeners.add(l); return () => { listeners.delete(l); }; }
 const announce = (midi: number) => listeners.forEach(l => l(midi));
 
+// Every node left connected costs the audio thread work on each cycle, even when silent, so finished notes and
+// spent volume stages are disconnected. Without this they pile up over a session until the audio crackles.
+const unplug = (...nodes: AudioNode[]) => nodes.forEach(n => { try { n.disconnect(); } catch { /* already gone */ } });
+const whenDone = (src: AudioBufferSourceNode, ...nodes: AudioNode[]) => { src.onEnded = () => unplug(src, ...nodes); };
+
 function out(gain: number) {
   // No compressor node here, so the master runs lower than the prototype's to leave headroom for strums.
   const c = context(), master = c.createGain();
@@ -59,14 +65,14 @@ function out(gain: number) {
 }
 // The piano samples were recorded about 9 dB quieter than the banjo (peaks near -21 dB vs -2 to -7 dB),
 // so each instrument gets its own level to make a tapped key as loud as a tapped string.
-const LEVEL: Record<Kind, number> = { banjo: 0.75, piano: 2.1 };
+const LEVEL: Record<Kind, number> = { banjo: 0.75, piano: 2.1, guitar: 0.75 };
 export async function play(kind: Kind, midi: number) {
   mark();
   try {
     const c = context(), buf = await loadSample(kind, midi), { rate } = sampleFor(kind, midi);
     const src = c.createBufferSource(), g = c.createGain();
     src.buffer = buf; src.playbackRate.value = rate; g.gain.value = LEVEL[kind];
-    src.connect(g); g.connect(c.destination); src.start(c.currentTime + 0.005); announce(midi);
+    src.connect(g); g.connect(c.destination); whenDone(src, g); src.start(c.currentTime + 0.005); announce(midi);
   } catch { /* A missing sound never blocks the lesson. */ }
 }
 export const STRUM_GAP = 45;
@@ -75,10 +81,13 @@ export async function strumNotes(midis: number[], gap = STRUM_GAP, kind: Kind = 
   mark();
   try {
     const c = context(), bufs = await Promise.all(midis.map(m => loadSample(kind, m))), master = out(0.6), t0 = c.currentTime + 0.03;
+    let left = bufs.length;
     bufs.forEach((b, i) => {
       const src = c.createBufferSource(), g = c.createGain();
       src.buffer = b; src.playbackRate.value = sampleFor(kind, midis[i]).rate; g.gain.value = (1 - i * 0.05) * LEVEL[kind] / LEVEL.banjo;
-      src.connect(g); g.connect(master); src.start(t0 + i * gap / 1000);
+      src.connect(g); g.connect(master);
+      src.onEnded = () => { unplug(src, g); if (--left === 0) unplug(master); };
+      src.start(t0 + i * gap / 1000);
     });
     // Keep the pulse alive across a long roll, and light each note as it sounds.
     for (let i = 1; i < midis.length; i++) setTimeout(mark, i * gap);
@@ -103,12 +112,14 @@ export function downUp(midis: number[]) {
 
 // Boom-chick backing: each chord gets one bar (bass root, short strum, bass 5, strum), scheduled ahead on the audio clock.
 export type Bar = { root: number; fifth: number; chick: number[]; roll?: number[] };
-type Backing = { timer: ReturnType<typeof setInterval>; timers: ReturnType<typeof setTimeout>[] };
+type Backing = { timer: ReturnType<typeof setInterval>; timers: ReturnType<typeof setTimeout>[]; master?: GainNode };
 let backing: Backing | null = null;
 export const backingOn = () => !!backing;
 export function stopBacking() {
   if (!backing) return;
-  clearInterval(backing.timer); backing.timers.forEach(clearTimeout); backing = null;
+  clearInterval(backing.timer); backing.timers.forEach(clearTimeout);
+  const m = backing.master; if (m) setTimeout(() => unplug(m), 800); // after the last notes ring out
+  backing = null;
 }
 export async function startBacking(bars: Bar[], bpm: number, onBar: (bar: number) => void, alive: () => boolean) {
   stopBacking();
@@ -121,11 +132,11 @@ export async function startBacking(bars: Bar[], bpm: number, onBar: (bar: number
     const { buf, rate } = bufs[m], src = c.createBufferSource(), g = c.createGain();
     src.buffer = buf; src.playbackRate.value = rate;
     g.gain.setValueAtTime(gain, t); g.gain.setTargetAtTime(0, t + dur, 0.04);
-    src.connect(g); g.connect(master); src.start(t); src.stop(t + dur + 0.4);
+    src.connect(g); g.connect(master); whenDone(src, g); src.start(t); src.stop(t + dur + 0.4);
   };
   const beat = 60 / bpm, me: Backing = { timer: 0 as unknown as ReturnType<typeof setInterval>, timers: [] };
   let next = c.currentTime + 0.1, n = 0;
-  backing = me;
+  backing = me; me.master = master;
   me.timer = setInterval(() => {
     if (backing !== me) return;
     if (!alive()) { stopBacking(); return; }
@@ -141,44 +152,53 @@ export async function startBacking(bars: Bar[], bpm: number, onBar: (bar: number
   }, 25);
 }
 
-// Lead breaks (test player): every note is scheduled up front on the audio clock, so timing never drifts.
+// Lead breaks (test player): every note is timed on the audio clock, so timing never drifts.
 // A note fades when its string is picked again; bends, hammer-ons, pull-offs and slides move its pitch with detune.
+// Notes are built about a second before they sound, not all up front: every waiting node costs the audio thread
+// work on each cycle, and a whole break's worth at once overloads it (crackling, then silence). Finished notes are
+// disconnected so the graph stays small.
+const LOOKAHEAD = 1.0;
 type BreakRun = { stop: () => void };
 let breakRun: BreakRun | null = null;
 export const breakOn = () => !!breakRun;
 export function stopBreak() { const r = breakRun; breakRun = null; r?.stop(); }
 export async function playBreak({ voices, cues }: Schedule, onNote: (i: number) => void, onDone: () => void) {
   stopBreak();
-  const c = context(), sources: AudioBufferSourceNode[] = [], timers: ReturnType<typeof setTimeout>[] = [];
-  let master: GainNode | null = null;
+  const c = context(), live = new Set<AudioBufferSourceNode>(), timers: ReturnType<typeof setTimeout>[] = [];
+  let master: GainNode | null = null, pump: ReturnType<typeof setInterval> | null = null;
   const me: BreakRun = {
     stop: () => {
-      timers.forEach(clearTimeout);
-      if (master) { master.gain.setTargetAtTime(0, c.currentTime, 0.03); }
-      sources.forEach(s => { try { s.stop(c.currentTime + 0.15); } catch { /* already stopped */ } });
+      timers.forEach(clearTimeout); if (pump) clearInterval(pump);
+      if (master) { const m = master; m.gain.setTargetAtTime(0, c.currentTime, 0.03); setTimeout(() => unplug(m), 400); }
+      live.forEach(s => { try { s.stop(c.currentTime + 0.15); } catch { /* already stopped */ } });
     },
   };
   breakRun = me;
-  const bufs: Record<number, { buf: AudioBuffer; rate: number }> = {};
+  const bufs: Record<string, { buf: AudioBuffer; rate: number }> = {}, kindOf = (v: Voice): Kind => v.kind ?? 'banjo', id = (v: Voice) => `${kindOf(v)}:${v.midi}`;
   try {
-    await Promise.all([...new Set(voices.map(v => v.midi))].map(async m => { bufs[m] = { buf: await loadSample('banjo', m), rate: sampleFor('banjo', m).rate }; }));
+    await Promise.all([...new Map(voices.map(v => [id(v), v])).values()].map(async v => { bufs[id(v)] = { buf: await loadSample(kindOf(v), v.midi), rate: sampleFor(kindOf(v), v.midi).rate }; }));
   } catch { if (breakRun === me) { breakRun = null; onDone(); } return; }
   if (breakRun !== me) return;
-  master = out(0.9);
-  const t0 = c.currentTime + 0.12;
-  for (const v of voices) {
-    const { buf, rate } = bufs[v.midi], src = c.createBufferSource(), g = c.createGain(), t = t0 + v.at;
+  const out1 = out(0.9); master = out1;
+  const t0 = c.currentTime + 0.12, queue = [...voices].sort((a, b) => a.at - b.at);
+  const play1 = (v: Voice) => {
+    const { buf, rate } = bufs[id(v)], src = c.createBufferSource(), g = c.createGain(), t = t0 + v.at;
     src.buffer = buf; src.playbackRate.value = rate;
     src.detune.setValueAtTime(0, t);
     for (const p of v.pitch) {
       if (p.glide) src.detune.linearRampToValueAtTime(p.cents, t + p.t);
       else src.detune.setValueAtTime(p.cents, t + p.t);
     }
-    g.gain.setValueAtTime(0.9, t); g.gain.setTargetAtTime(0, t + v.ring, 0.03);
-    src.connect(g); g.connect(master); src.start(t); src.stop(t + v.ring + 0.3);
-    sources.push(src);
-  }
+    g.gain.setValueAtTime(v.kind === 'guitar' ? 0.5 : 0.9, t); g.gain.setTargetAtTime(0, t + v.ring, 0.03); // guitar backing sits under the banjo
+    src.connect(g); g.connect(out1);
+    src.onEnded = () => { live.delete(src); unplug(src, g); };
+    src.start(t); src.stop(t + v.ring + 0.3);
+    live.add(src);
+  };
+  let next = 0;
+  const fill = () => { if (breakRun !== me) return; while (next < queue.length && t0 + queue[next].at < c.currentTime + LOOKAHEAD) play1(queue[next++]); };
+  fill(); pump = setInterval(fill, 100);
   for (const q of cues) timers.push(setTimeout(() => { if (breakRun === me) { mark(); onNote(q.i); } }, Math.max(0, (t0 + q.at - c.currentTime) * 1000)));
   const last = voices.reduce((a, v) => Math.max(a, v.at + v.ring), 0);
-  timers.push(setTimeout(() => { if (breakRun === me) { breakRun = null; onDone(); } }, (t0 - c.currentTime + last) * 1000));
+  timers.push(setTimeout(() => { if (pump) clearInterval(pump); setTimeout(() => unplug(out1), 500); if (breakRun === me) { breakRun = null; onDone(); } }, (t0 - c.currentTime + last) * 1000));
 }

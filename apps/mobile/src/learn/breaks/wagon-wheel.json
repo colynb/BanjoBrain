@@ -1942,5 +1942,7 @@
    "durationMs": 500
   }
  ],
- "warnings": []
+ "warnings": [
+  "Track has a capo at fret 2; pitches are worked out as tabbed, without it."
+ ]
 }

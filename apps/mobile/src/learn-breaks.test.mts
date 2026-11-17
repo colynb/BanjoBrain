@@ -132,3 +132,28 @@ test('two strings picked together on the same note are not one recording doubled
   const { voices } = scheduleBreak(b, 120);
   assert.deepEqual(voices.map(v => [v.string, v.at, v.pitch]), [[5, 0, []], [1, 0.008, [{ t: 0, cents: 6 }]], [2, 0, []]]);
 });
+
+// Guitar backing (test recordings): the Wagon Wheel guitar part repeats under the banjo lead at the lead's tempo.
+const wwLead: Break = JSON.parse(readFileSync(new URL('./learn/breaks/wagon-wheel.json', import.meta.url), 'utf8'));
+const wwGuitar: Break = JSON.parse(readFileSync(new URL('./learn/breaks/wagon-wheel-guitar.json', import.meta.url), 'utf8'));
+
+test('the Wagon Wheel guitar backing is a clean standard-tuned guitar part', () => {
+  assert.equal(wwGuitar.instrument, 'guitar');
+  assert.deepEqual(checkBreak(wwGuitar), []);
+  const first = wwGuitar.events[0];
+  assert.deepEqual([first.string, first.fret, first.note], [6, 3, 'G2']); // the bass note of the opening G
+});
+
+test('backing repeats to fill the lead, plays at its tempo, and never lights the board', () => {
+  const sec = 60 / 100, alone = scheduleBreak(wwLead, 100), both = scheduleBreak(wwLead, 100, wwGuitar);
+  assert.deepEqual(both.cues, alone.cues);
+  const gtr = both.voices.filter(v => v.kind === 'guitar');
+  assert.equal(both.voices.length - gtr.length, alone.voices.length);
+  // 68 beats of lead over a 32-beat part: two full passes, then the first 4 beats again.
+  assert.equal(gtr.length, 2 * wwGuitar.events.length + wwGuitar.events.filter(e => e.start < 4).length);
+  // The guitar's first beat lines up with the lead's first beat, and each pass starts 32 beats later.
+  const beat1 = alone.cues.find(c => wwLead.events[c.i].start === 0 && !wwLead.events[c.i].grace)!.at;
+  const bass = gtr.filter(v => v.midi === 43 && v.string === 6).map(v => v.at);
+  assert.equal(bass[0], beat1);
+  assert.ok(bass.some(t => Math.abs(t - (beat1 + 32 * sec)) < 1e-9));
+});

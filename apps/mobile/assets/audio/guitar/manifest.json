@@ -1,0 +1,365 @@
+{
+  "provenance": "TEST ONLY, not for release. FS Seagull Steel String Acoustic Guitar (FlameStudios, 2008, Gary Campion), GPL-3.0-or-later, downloaded from guitoro.com 2026-11-16 (medium-loudness layer). To be replaced by owned recordings before release. Made by scripts/import-guitar-test-samples.py.",
+  "samples": [
+    {
+      "note": "E2",
+      "midi": 40,
+      "file": "E2.mp3",
+      "source": "n40-mf.5e3394.ogg",
+      "sha256": "df49b73ccf93908f7c627abde9555dd986d0155015eeac205bc769d48cbd11ec",
+      "bytes": 48945
+    },
+    {
+      "note": "F2",
+      "midi": 41,
+      "file": "F2.mp3",
+      "source": "n41-mf.e2608f.ogg",
+      "sha256": "132c9e3cc1603a22a620c234da510c06fc881ad2ce1c5c5f009e9dd210061af4",
+      "bytes": 48945
+    },
+    {
+      "note": "F#2",
+      "midi": 42,
+      "file": "Gb2.mp3",
+      "source": "n42-mf.8ba106.ogg",
+      "sha256": "3c7238b46237a302ecacf49e9ef4b591096916375953e67bd36795e4380be4d5",
+      "bytes": 48945
+    },
+    {
+      "note": "G2",
+      "midi": 43,
+      "file": "G2.mp3",
+      "source": "n43-mf.f08f3d.ogg",
+      "sha256": "0a9d66113ca642cfa81fa72cb5f53728cfcba5124a8f4905d4b9c2c2d958dfc9",
+      "bytes": 48945
+    },
+    {
+      "note": "G#2",
+      "midi": 44,
+      "file": "Ab2.mp3",
+      "source": "n44-mf.540caa.ogg",
+      "sha256": "a9e5240bca016ad95f8f21926114593e189f35e23d75ad9699bde0b5f36ccc81",
+      "bytes": 48945
+    },
+    {
+      "note": "A2",
+      "midi": 45,
+      "file": "A2.mp3",
+      "source": "n45-mf.45fa78.ogg",
+      "sha256": "0c0a84ab6a4bec433e3ed0df5ec163274915d89e972406b07b108b1f8e4af79b",
+      "bytes": 48945
+    },
+    {
+      "note": "A#2",
+      "midi": 46,
+      "file": "Bb2.mp3",
+      "source": "n46-mf.af21dc.ogg",
+      "sha256": "98cf156171ccaccaf49a2c9e677ceeaa284247f25ecb3244579131efeadec868",
+      "bytes": 48945
+    },
+    {
+      "note": "B2",
+      "midi": 47,
+      "file": "B2.mp3",
+      "source": "n47-mf.407276.ogg",
+      "sha256": "90b72b285bb6a7a6e3c249a047616781fdb672f7ad2f1de568862e026aa2e892",
+      "bytes": 48945
+    },
+    {
+      "note": "C3",
+      "midi": 48,
+      "file": "C3.mp3",
+      "source": "n48-mf.faa69c.ogg",
+      "sha256": "7817b08d27ffb4118aeecf0571da8c3cd1c6551828c0ea78debfde18ac8f7794",
+      "bytes": 48945
+    },
+    {
+      "note": "C#3",
+      "midi": 49,
+      "file": "Db3.mp3",
+      "source": "n49-mf.08ddba.ogg",
+      "sha256": "333c8762766a13ebc001370dc03ad6a132dc5585b93f557e36dd75e141822b84",
+      "bytes": 48945
+    },
+    {
+      "note": "D3",
+      "midi": 50,
+      "file": "D3.mp3",
+      "source": "n50-mf.836b24.ogg",
+      "sha256": "2e633f835d82a36494532fc266b178fbf09b998a7576aa04d0abc94824acb01b",
+      "bytes": 48945
+    },
+    {
+      "note": "D#3",
+      "midi": 51,
+      "file": "Eb3.mp3",
+      "source": "n51-mf.2fef7f.ogg",
+      "sha256": "034008b0b82cddbbf39ef82b24a43a8a6e0d809649dde6fec09128949c1e9aab",
+      "bytes": 48945
+    },
+    {
+      "note": "E3",
+      "midi": 52,
+      "file": "E3.mp3",
+      "source": "n52-mf.34dba1.ogg",
+      "sha256": "2df28ebbecfc6b3e8c812ee1ab565d8da70f184c6872e8a669b6f088cc4150fb",
+      "bytes": 48945
+    },
+    {
+      "note": "F3",
+      "midi": 53,
+      "file": "F3.mp3",
+      "source": "n53-mf.6ccb09.ogg",
+      "sha256": "9f020714e7ce3929c5331bafccf4a630af7f5a2a0e4b7a5093557a15542c6ce4",
+      "bytes": 48945
+    },
+    {
+      "note": "F#3",
+      "midi": 54,
+      "file": "Gb3.mp3",
+      "source": "n54-mf.b677a1.ogg",
+      "sha256": "4e245d6b3f0287c092d2e7e27e1ea2faab7e792367cf175abaf2e942e4317e37",
+      "bytes": 48945
+    },
+    {
+      "note": "G3",
+      "midi": 55,
+      "file": "G3.mp3",
+      "source": "n55-mf.e39229.ogg",
+      "sha256": "72a9bb94a279987af7c66629073104d1d77cd8293ef4f4eb74dc3d6e0b5b20ac",
+      "bytes": 48945
+    },
+    {
+      "note": "G#3",
+      "midi": 56,
+      "file": "Ab3.mp3",
+      "source": "n56-mf.e65d0e.ogg",
+      "sha256": "cf8b8d955aaa55a7024ea2e5e8971191215d043cc1c22608cca9390e416749ab",
+      "bytes": 48945
+    },
+    {
+      "note": "A3",
+      "midi": 57,
+      "file": "A3.mp3",
+      "source": "n57-mf.565a27.ogg",
+      "sha256": "fe202aa21c1f2185c6b0506e8cf57f9bdb81a1dc136a9afc8b41c31249627aa8",
+      "bytes": 48945
+    },
+    {
+      "note": "A#3",
+      "midi": 58,
+      "file": "Bb3.mp3",
+      "source": "n58-mf.9ed288.ogg",
+      "sha256": "c87e2085440b911626c3e69e5bdce47cc2543ace2ad0ad09fbd7360ceac6f131",
+      "bytes": 48945
+    },
+    {
+      "note": "B3",
+      "midi": 59,
+      "file": "B3.mp3",
+      "source": "n59-mf.37b13d.ogg",
+      "sha256": "9a1cee5f79391ff51f6481d94a271a3670fe41b033c78816d45c40d1739bcdd2",
+      "bytes": 48945
+    },
+    {
+      "note": "C4",
+      "midi": 60,
+      "file": "C4.mp3",
+      "source": "n60-mf.fd2c63.ogg",
+      "sha256": "44d50772fff92a3f56ee9174023a8fa58f8f21e4d1027b13fa6b745f00eaba9b",
+      "bytes": 48945
+    },
+    {
+      "note": "C#4",
+      "midi": 61,
+      "file": "Db4.mp3",
+      "source": "n61-mf.5112d3.ogg",
+      "sha256": "cdc3c53df220bf4174881c4078aa939922064faf2feffc25738b5fff87b53781",
+      "bytes": 48945
+    },
+    {
+      "note": "D4",
+      "midi": 62,
+      "file": "D4.mp3",
+      "source": "n62-mf.756979.ogg",
+      "sha256": "99f001f27634e91cdf15c009bab3ff7ad7c8f912db01f94413792cd6d5978cc4",
+      "bytes": 48945
+    },
+    {
+      "note": "D#4",
+      "midi": 63,
+      "file": "Eb4.mp3",
+      "source": "n63-mf.c9ec75.ogg",
+      "sha256": "e0daeb150f8281597f1d2c560212f23002ba7a61414ff569b5ab16a90db6d19f",
+      "bytes": 48945
+    },
+    {
+      "note": "E4",
+      "midi": 64,
+      "file": "E4.mp3",
+      "source": "n64-mf.1e4011.ogg",
+      "sha256": "17529bb9a4c6cee284fe278a0cc07ccaa99c5bac13567995ba1071bf0eb8c9ea",
+      "bytes": 48945
+    },
+    {
+      "note": "F4",
+      "midi": 65,
+      "file": "F4.mp3",
+      "source": "n65-mf.12aa13.ogg",
+      "sha256": "87701120e819031dcf34b146bd48eb089c11e6025054f511beed60c4702e7903",
+      "bytes": 48945
+    },
+    {
+      "note": "F#4",
+      "midi": 66,
+      "file": "Gb4.mp3",
+      "source": "n66-mf.1ba0d7.ogg",
+      "sha256": "a4706f038327246861e5cd98a226e9676e0baa10fb85ced9b7e6ead9677e8226",
+      "bytes": 48945
+    },
+    {
+      "note": "G4",
+      "midi": 67,
+      "file": "G4.mp3",
+      "source": "n67-mf.e1877d.ogg",
+      "sha256": "b1e9014cecd1959f95489d5b41cb9b704f2ef73657ed84759329acede0d350e0",
+      "bytes": 48945
+    },
+    {
+      "note": "G#4",
+      "midi": 68,
+      "file": "Ab4.mp3",
+      "source": "n68-mf.1d1c96.ogg",
+      "sha256": "4e88a4224e84e1eb2c186d960c56afebcea1a621c87eafb92d1209309780235b",
+      "bytes": 48945
+    },
+    {
+      "note": "A4",
+      "midi": 69,
+      "file": "A4.mp3",
+      "source": "n69-mf.95de62.ogg",
+      "sha256": "1b698928a819bef3157c606135431cf93f35d63285dd0f10cefb41b7b25e9808",
+      "bytes": 48945
+    },
+    {
+      "note": "A#4",
+      "midi": 70,
+      "file": "Bb4.mp3",
+      "source": "n70-mf.3c08f2.ogg",
+      "sha256": "52ce6bcdf110206f1c33a18b14f2f83a7ea43b423cff4db389dc3550c1214405",
+      "bytes": 48945
+    },
+    {
+      "note": "B4",
+      "midi": 71,
+      "file": "B4.mp3",
+      "source": "n71-mf.d23ef7.ogg",
+      "sha256": "d4d0cf7e2d0b8b8e4ebb59390c02a0adba9b9fa6c8eba6bf540844316d20cd76",
+      "bytes": 48945
+    },
+    {
+      "note": "C5",
+      "midi": 72,
+      "file": "C5.mp3",
+      "source": "n72-mf.d65904.ogg",
+      "sha256": "ee0bd5d47c24bdb742ed223886a353f3e5ddaf92afea0b20d265af69c65c0bab",
+      "bytes": 45601
+    },
+    {
+      "note": "C#5",
+      "midi": 73,
+      "file": "Db5.mp3",
+      "source": "n73-mf.2972d9.ogg",
+      "sha256": "4509841dcf87dfeaeb750aa72857e47b660df7fc2420eeb88f6dff0c9ba65d15",
+      "bytes": 48945
+    },
+    {
+      "note": "D5",
+      "midi": 74,
+      "file": "D5.mp3",
+      "source": "n74-mf.e55059.ogg",
+      "sha256": "0f874161c894b483f79f7145054f4144f03b9ec3b061e774298169e56702b9e1",
+      "bytes": 48945
+    },
+    {
+      "note": "D#5",
+      "midi": 75,
+      "file": "Eb5.mp3",
+      "source": "n75-mf.f0bf2d.ogg",
+      "sha256": "4787b33466268a7c3ba0f163e5dd134ee1d70734ef9042e404bbc8e9922f2e64",
+      "bytes": 48945
+    },
+    {
+      "note": "E5",
+      "midi": 76,
+      "file": "E5.mp3",
+      "source": "n76-mf.0f9775.ogg",
+      "sha256": "655db4ef10ec034f2e15cdde74d138620df78c3d0e2e5cbdda41550f9c3580b1",
+      "bytes": 48945
+    },
+    {
+      "note": "F5",
+      "midi": 77,
+      "file": "F5.mp3",
+      "source": "n77-mf.e7a5c9.ogg",
+      "sha256": "376cd7e2e172caf1ac84cae725a6f8a4013bbff49616356580f3f67bc96695fd",
+      "bytes": 48945
+    },
+    {
+      "note": "F#5",
+      "midi": 78,
+      "file": "Gb5.mp3",
+      "source": "n78-mf.decae8.ogg",
+      "sha256": "d0b4e1773c05c4da2d46165e4ef8cd4b1c240e7d40fb5561ca21c6028d051d0d",
+      "bytes": 48945
+    },
+    {
+      "note": "G5",
+      "midi": 79,
+      "file": "G5.mp3",
+      "source": "n79-mf.882a5c.ogg",
+      "sha256": "13f4776c1698c2df83d9e99f72275e481442e929a20ccdfe5f36b891fb457a48",
+      "bytes": 48945
+    },
+    {
+      "note": "G#5",
+      "midi": 80,
+      "file": "Ab5.mp3",
+      "source": "n80-mf.8279c6.ogg",
+      "sha256": "77298d1c74aad0d6c5144415c077bea5c370b32d6de288c7d2b9945ae65ee020",
+      "bytes": 48945
+    },
+    {
+      "note": "A5",
+      "midi": 81,
+      "file": "A5.mp3",
+      "source": "n81-mf.6a678e.ogg",
+      "sha256": "085e74a643e3c0dc1e130799f177ec72794d449c62d714e4d3a565feece72fd8",
+      "bytes": 48945
+    },
+    {
+      "note": "A#5",
+      "midi": 82,
+      "file": "Bb5.mp3",
+      "source": "n82-mf.e1b2e0.ogg",
+      "sha256": "d7d3b49a4b290776fab0cadaa6818c5b5896c26ec7f84ed4d6eb765808e4f7c4",
+      "bytes": 48945
+    },
+    {
+      "note": "B5",
+      "midi": 83,
+      "file": "B5.mp3",
+      "source": "n83-mf.cdbabe.ogg",
+      "sha256": "db33bcd5f832aaa638eddb0d213a3e9be004dfd15ab7d08bc62474c88c38e2f5",
+      "bytes": 48945
+    },
+    {
+      "note": "C6",
+      "midi": 84,
+      "file": "C6.mp3",
+      "source": "n84-mf.986e2e.ogg",
+      "sha256": "8577a50cb0f300ee0a0acd71ca06597c5045adc68ae0eca445166a2d6c80b95d",
+      "bytes": 34316
+    }
+  ]
+}

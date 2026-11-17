@@ -173,7 +173,7 @@ def report(data, out):
     else:
         print(text)
     if data.get('skippedTracks'):
-        print('Using the banjo track; skipped:', ', '.join(data['skippedTracks']), file=sys.stderr)
+        print(f"Using the {data.get('instrument', 'banjo')} track; skipped:", ', '.join(data['skippedTracks']), file=sys.stderr)
     for w in data['warnings']:
         print('warning:', w, file=sys.stderr)
     print(f"{len(data['events'])} notes over {data['lengthBeats']:g} beats at {data['tempo']:g} bpm", file=sys.stderr)

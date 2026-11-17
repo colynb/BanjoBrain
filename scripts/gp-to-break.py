@@ -2,7 +2,11 @@
 """Turn a Guitar Pro file of a banjo break (.gp from Guitar Pro 7/8, or .gp3/.gp4/.gp5) into a timed note list for the app.
 
 Usage:
-  .venv/bin/python -I scripts/gp-to-break.py <break.gp|.gp5> [-o break.json] [--legato-slides]
+  .venv/bin/python -I scripts/gp-to-break.py <break.gp|.gp5> [-o break.json] [--legato-slides] [--track NAME|NUMBER]
+
+By default the first five-string track (the banjo) is used, or else the first six-string one. --track picks another
+track by name or number. A six-string track is read as a guitar in standard tuning (EADGBE) and played with the
+app's guitar notes; its output has "instrument": "guitar".
 
 Needs PyGuitarPro for .gp3-.gp5 (`python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements.txt`).
 .gp files are a zip holding the score as XML (Content/score.gpif) and need nothing extra.
@@ -51,12 +55,43 @@ def bend_from(points, held):
     return out
 
 
+# Guitar tracks: standard tuning, string 1 the high E. Notes play from the app's guitar set (test recordings for now).
+GUITAR = {1: 64, 2: 59, 3: 55, 4: 50, 5: 45, 6: 40}
+GUITAR_DIR = mx.REPO / 'apps/mobile/assets/audio/guitar'
+
+
+def guitar_event(number, play, onset, start, duration, string, fret, warnings):
+    if string not in GUITAR or not 0 <= fret <= 24:
+        warnings.append(f'Bar {number}: no guitar string {string} fret {fret}.')
+        return None
+    midi = GUITAR[string] + fret
+    sample = f'{mx.FLATS[midi % 12]}{midi // 12 - 1}.mp3'
+    if not (GUITAR_DIR / sample).exists():
+        warnings.append(f'Bar {number}: no guitar sample for {mx.label(midi)} ({sample}).')
+    return {'measure': int(number), **({'pass': play} if play > 1 else {}), 'beat': round(onset + 1, 4), 'start': round(start, 4),
+            'duration': duration, 'string': string, 'fret': fret, 'midi': midi, 'note': mx.label(midi), 'sample': f'assets/audio/guitar/{sample}'}
+
+
+def pick_track(tracks, strings, name, want):
+    """The track asked for (by name or 1-based number), else the first five-string, else the first six-string one."""
+    if want:
+        hit = [t for i, t in enumerate(tracks) if want == str(i + 1) or want.lower() in (name(t) or '').lower()]
+        if not hit:
+            raise SystemExit(f'No track matches {want!r}. Tracks: {[name(t) for t in tracks]}')
+        return hit[0]
+    for n in (5, 6):
+        t = next((t for t in tracks if strings(t) == n), None)
+        if t is not None:
+            return t
+    raise SystemExit('No five- or six-string track found.')
+
+
 # ---------- Guitar Pro 7/8 (.gp) ----------
 NOTE_VALUE = {'Whole': 4, 'Half': 2, 'Quarter': 1, 'Eighth': 0.5, '16th': 0.25, '32nd': 0.125, '64th': 0.0625, '128th': 0.03125}
 SLIDE_SHIFT, SLIDE_LEGATO, SLIDE_NOWHERE = 1, 2, 4 | 8 | 16 | 32  # GPIF slide flags; 4-32 slide out of or into nowhere
 
 
-def read_gp(path):
+def read_gp(path, want=None):
     with zipfile.ZipFile(path) as z:
         root = ET.fromstring(z.read('Content/score.gpif'))
     by_id = lambda tag: {e.get('id'): e for e in (root.find(tag) if root.find(tag) is not None else [])}
@@ -66,9 +101,7 @@ def read_gp(path):
 
     tracks = list(root.find('Tracks'))
     pitches = lambda t: [int(x) for x in (t.findtext(".//Property[@name='Tuning']/Pitches") or '').split()]
-    track = next((t for t in tracks if len(pitches(t)) == 5), None)
-    if track is None:
-        raise SystemExit('No five-string track found.')
+    track = pick_track(tracks, lambda t: len(pitches(t)), lambda t: (t.findtext('Name') or '').strip(), want)
     ti, tp = tracks.index(track), pitches(track)
     lines = len(tp)  # GPIF numbers strings from the lowest line of the tab: index 0 is the banjo's 5th string
     unsupported = set()
@@ -151,13 +184,12 @@ def read_gp(path):
 
 
 # ---------- Guitar Pro 3-5 (.gp3, .gp4, .gp5) ----------
-def read_gp5(path):
+def read_gp5(path, want=None):
     import guitarpro as gp
     QUARTER, SLIDE, GRACE = gp.Duration.quarterTime, gp.SlideType, gp.GraceEffectTransition
     song = gp.parse(str(path))
-    track = next((t for t in song.tracks if len(t.strings) == 5 and not t.isPercussionTrack), None)
-    if track is None:
-        raise SystemExit('No five-string track found.')
+    pitched = [t for t in song.tracks if not t.isPercussionTrack]
+    track = pick_track(pitched, lambda t: len(t.strings), lambda t: t.name, want)
     unsupported = set()
 
     def bend_of(n, held):
@@ -198,7 +230,7 @@ def read_gp5(path):
         ts = h.timeSignature
         bars.append(NS(number=h.number, time=(ts.numerator, ts.denominator.value), beats=beats, tempos=tempos,
                        isRepeatOpen=h.isRepeatOpen, repeatClose=h.repeatClose, repeatAlternative=h.repeatAlternative))
-    return NS(title=song.title, tempo=song.tempo, capo=0, bars=bars, unsupported=unsupported,
+    return NS(title=song.title, tempo=song.tempo, capo=getattr(track, 'offset', 0), bars=bars, unsupported=unsupported,
               tuning={s.number: s.value for s in track.strings},
               skipped=[o.name or f'Track {o.number}' for o in song.tracks if o is not track])
 
@@ -231,18 +263,23 @@ def playback_order(bars):
     return order
 
 
-def convert(path, title=None, legato_slides=False):
+def convert(path, title=None, legato_slides=False, want=None):
     path = Path(path)
     ext = path.suffix.lower()
     if ext == '.gp':
-        song = read_gp(path)
+        song = read_gp(path, want)
     elif ext in ('.gp3', '.gp4', '.gp5'):
-        song = read_gp5(path)
+        song = read_gp5(path, want)
     else:
         raise SystemExit(f'Can\'t read {ext} files. Use .gp (Guitar Pro 7/8) or .gp3-.gp5; save .gpx files as .gp first.')
 
     warnings = []
-    if song.tuning != mx.OPEN:
+    guitar = len(song.tuning) == 6
+    make = guitar_event if guitar else mx.make_event
+    if guitar and song.tuning != GUITAR:
+        warnings.append(f'Track tuning is {[mx.label(song.tuning[n]) for n in sorted(song.tuning)]}, not standard EADGBE; '
+                        'pitches are worked out as if it were standard.')
+    elif not guitar and song.tuning != mx.OPEN:
         warnings.append(f'Track tuning is {[mx.label(song.tuning[n]) for n in sorted(song.tuning)]}, not gDGBD; '
                         'pitches are worked out as if it were standard open G.')
     if song.capo:
@@ -274,7 +311,7 @@ def convert(path, title=None, legato_slides=False):
                 if n.dead:
                     song.unsupported.add('dead (muted) notes')
                     continue
-                event = mx.make_event(number, plays[number], onset * bar.time[1] / 4, start + onset, dur, s, n.fret, warnings)
+                event = make(number, plays[number], onset * bar.time[1] / 4, start + onset, dur, s, n.fret, warnings)
                 if event is None:
                     continue
                 if n.grace:
@@ -298,8 +335,9 @@ def convert(path, title=None, legato_slides=False):
 
     for name in sorted(song.unsupported):
         warnings.append(f'File uses {name}, which this script does not play yet.')
-    return mx.finish(events, warnings, song.tempo, song.bars[-1].time, start,
-                     title or song.title or path.stem, path.name, legato_slides, song.skipped)
+    out = mx.finish(events, warnings, song.tempo, song.bars[-1].time, start,
+                    title or song.title or path.stem, path.name, legato_slides, song.skipped)
+    return {'instrument': 'guitar', **out} if guitar else out
 
 
 def main():
@@ -307,10 +345,11 @@ def main():
     ap.add_argument('file')
     ap.add_argument('-o', '--out')
     ap.add_argument('--title', help='name to show when the file has no title')
+    ap.add_argument('--track', help='track name (or part of it) or 1-based number, when the file has several')
     ap.add_argument('--legato-slides', action='store_true',
                     help='play every slide without a new pick, even ones the tab marks as shift slides')
     args = ap.parse_args()
-    mx.report(convert(args.file, args.title, args.legato_slides), args.out)
+    mx.report(convert(args.file, args.title, args.legato_slides, args.track), args.out)
 
 
 if __name__ == '__main__':

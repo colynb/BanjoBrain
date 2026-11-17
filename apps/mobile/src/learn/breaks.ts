@@ -12,26 +12,34 @@ export type BreakNote = {
   legato?: Legato; // sounded by the left hand: the string keeps ringing from the note before it, no new pick
   shift?: boolean; // shift slide: the note before glides up or down to this one, then this one is picked
 };
-export type Break = { title: string; tempo: number; timeSignature: number[]; lengthBeats: number; events: BreakNote[]; warnings: string[]; skippedTracks?: string[] };
+export type Break = { instrument?: 'banjo' | 'guitar'; title: string; tempo: number; timeSignature: number[]; lengthBeats: number; events: BreakNote[]; warnings: string[]; skippedTracks?: string[] };
 
 // One picked string, in seconds from the start of the break. Hammer-ons, pull-offs, slides and bends
 // change its pitch while it rings: `pitch` lists detune targets (cents above `midi`), `glide` ramps into one.
 export type PitchPoint = { t: number; cents: number; glide?: boolean };
-export type Voice = { at: number; ring: number; midi: number; string: number; pitch: PitchPoint[] };
+export type Voice = { at: number; ring: number; midi: number; string: number; pitch: PitchPoint[]; kind?: 'guitar' }; // no kind: banjo
 export type Cue = { i: number; at: number }; // when to light up event i
 export type Schedule = { voices: Voice[]; cues: Cue[] };
 
 // Guitar Pro writes the open 5th string as fret 0; the app's neck calls that spot fret 5.
 export const boardFret = (s: number, f: number) => (s === 5 && f === 0 ? 5 : f);
 
+// Guitar breaks (backing parts) are in standard tuning; string 1 is the high E.
+const GUITAR: Record<number, number> = { 1: 64, 2: 59, 3: 55, 4: 50, 5: 45, 6: 40 };
+
 // Problems that would make the break sound or show wrong. Empty means it is safe to play.
 export function checkBreak(b: Break): string[] {
   const out: string[] = [];
   b.events.forEach((e, i) => {
     const where = `bar ${e.measure} beat ${e.beat}`;
-    if (!(e.string >= 1 && e.string <= 5)) { out.push(`${where}: no string ${e.string}`); return; }
-    if (e.string === 5 && e.fret > 0 && e.fret <= 5) { out.push(`${where}: the 5th string has no fret ${e.fret}`); return; }
-    if (pitch(e.string, boardFret(e.string, e.fret)).midi !== e.midi) out.push(`${where}: string ${e.string} fret ${e.fret} is not ${e.note}`);
+    if (b.instrument === 'guitar') {
+      if (!GUITAR[e.string]) { out.push(`${where}: no guitar string ${e.string}`); return; }
+      if (GUITAR[e.string] + e.fret !== e.midi) out.push(`${where}: guitar string ${e.string} fret ${e.fret} is not ${e.note}`);
+    } else {
+      if (!(e.string >= 1 && e.string <= 5)) { out.push(`${where}: no string ${e.string}`); return; }
+      if (e.string === 5 && e.fret > 0 && e.fret <= 5) { out.push(`${where}: the 5th string has no fret ${e.fret}`); return; }
+      if (pitch(e.string, boardFret(e.string, e.fret)).midi !== e.midi) out.push(`${where}: string ${e.string} fret ${e.fret} is not ${e.note}`);
+    }
     if (i && e.start < b.events[i - 1].start) out.push(`${where}: notes are out of order`);
     if (e.start + e.duration > b.lengthBeats) out.push(`${where}: runs past the end`);
     if (e.legato && !b.events.slice(0, i).some(p => p.string === e.string)) out.push(`${where}: ${e.legato} has no earlier note on string ${e.string}`);
@@ -52,7 +60,8 @@ const SLIDE_LEAD = 0.14;
 const UNISON_GAP = 0.008, UNISON_CENTS = 6;
 
 // A banjo string stops ringing when it is picked again, so each voice rings until the next pick on its string.
-export function scheduleBreak(b: Break, bpm: number): Schedule {
+// `backing` (a guitar part) plays along at the same tempo, repeated to fill the break; it only sounds, with no cues.
+export function scheduleBreak(b: Break, bpm: number, backing?: Break): Schedule {
   const sec = 60 / bpm;
   const slidesIn = (i: number) => { const e = b.events[i]; return b.events.slice(i + 1).find(n => n.string === e.string)?.legato === 'slide'; };
   const raw = (e: BreakNote, i: number) => e.start * sec - (!e.grace ? 0 : slidesIn(i) ? SLIDE_LEAD : GRACE * sec);
@@ -75,7 +84,7 @@ export function scheduleBreak(b: Break, bpm: number): Schedule {
     } else {
       if (e.shift && held) glide();
       const twin = voices.some(o => o.midi === e.midi && Math.abs(o.at - at) < 0.001);
-      const v: Voice = { at: twin ? at + UNISON_GAP : at, ring: 0, midi: e.midi, string: e.string, pitch: twin ? [{ t: 0, cents: UNISON_CENTS }] : [] };
+      const v: Voice = { at: twin ? at + UNISON_GAP : at, ring: 0, midi: e.midi, string: e.string, pitch: twin ? [{ t: 0, cents: UNISON_CENTS }] : [], ...(b.instrument === 'guitar' ? { kind: 'guitar' as const } : {}) };
       voices.push(v); ringing[e.string] = { v, cents: twin ? UNISON_CENTS : 0, at };
     }
     if (e.bend?.semitones) {
@@ -91,5 +100,11 @@ export function scheduleBreak(b: Break, bpm: number): Schedule {
     const next = voices.slice(k + 1).find(n => n.string === v.string && n.at > v.at);
     v.ring = Math.min(RING_MAX + (v.pitch.at(-1)?.t ?? 0), (next ? next.at : end + RING_MAX) - v.at);
   });
+  if (backing && backing.lengthBeats > 0) {
+    const len = backing.lengthBeats, events = Array.from({ length: Math.ceil(b.lengthBeats / len) }, (_, k) => backing.events.map(e => ({ ...e, start: e.start + k * len })))
+      .flat().filter(e => e.start < b.lengthBeats);
+    const back = scheduleBreak({ ...backing, instrument: 'guitar', events, lengthBeats: b.lengthBeats }, bpm);
+    voices.push(...back.voices.map(v => ({ ...v, at: v.at + lead })));
+  }
   return { voices, cues };
 }

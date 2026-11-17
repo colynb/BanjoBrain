@@ -10,6 +10,8 @@ import { boardFret, checkBreak, scheduleBreak, type Break, type BreakNote } from
 import { sharp } from './music';
 
 const BREAKS: Break[] = [require('./breaks/foggy-mountain-special.json'), require('./breaks/technique-test.json'), require('./breaks/cripple-creek.json'), require('./breaks/wagon-wheel.json')];
+// Backing parts (Guitar Pro guitar tracks) that can play behind a break, by break title.
+const BACKING: Record<string, Break> = { 'Wagon Wheel': require('./breaks/wagon-wheel-guitar.json') };
 const LEGATO_NAME = { hammer: 'hammer-on', pull: 'pull-off', slide: 'legato slide' } as const;
 // Tab symbol, slur arc (no new pick), slide line.
 const ARC = { hammer: ['H', true, false], pull: ['P', true, false], slide: ['sl.', true, true] } as const;
@@ -27,9 +29,11 @@ export function BreakPlayer({ nav }: { nav: Nav }) {
   // Loop is read when the break ends, so it can be switched on or off mid-play.
   const [loop, setLoop] = useState(false), loopRef = useRef(false);
   const toggleLoop = () => { loopRef.current = !loopRef.current; setLoop(loopRef.current); };
+  const backing = BACKING[b.title], [withBacking, setWithBacking] = useState(true);
+  const toggleBacking = () => { if (playing) stop(); setWithBacking(v => !v); };
   const start = () => {
     setPlaying(true); setCur(-1);
-    void playBreak(scheduleBreak(b, bpm), i => { setCur(i); board.current?.scrollToFret(boardFret(b.events[i].string, b.events[i].fret)); }, () => {
+    void playBreak(scheduleBreak(b, bpm, backing && withBacking ? backing : undefined), i => { setCur(i); board.current?.scrollToFret(boardFret(b.events[i].string, b.events[i].fret)); }, () => {
       if (loopRef.current) return start();
       setPlaying(false); setCur(-1);
     });
@@ -90,6 +94,11 @@ export function BreakPlayer({ nav }: { nav: Nav }) {
         <Press selected={loop} onPress={toggleLoop} label="Loop the break" style={[x.chip, loop && x.chipOn]}>
           <Text style={{ fontWeight: '700', fontSize: 13, color: loop ? C.white : C.ink }}>{loop ? 'On' : 'Off'}</Text></Press>
       </View>
+      {backing && <View style={x.row}>
+        <Text style={x.lbl}>Guitar</Text>
+        <Press selected={withBacking} onPress={toggleBacking} label="Guitar backing" style={[x.chip, withBacking && x.chipOn]}>
+          <Text style={{ fontWeight: '700', fontSize: 13, color: withBacking ? C.white : C.ink }}>{withBacking ? 'Backing on' : 'Backing off'}</Text></Press>
+      </View>}
       {[...problems, ...b.warnings].map(w => <Text key={w} style={x.warn}>{w}</Text>)}
       <Text style={x.note}>Test material from Guitar Pro, converted by the scripts in scripts/. Not lesson content.</Text>
     </ScrollView>
