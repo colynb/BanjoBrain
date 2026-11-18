@@ -157,3 +157,15 @@ test('backing repeats to fill the lead, plays at its tempo, and never lights the
   assert.equal(bass[0], beat1);
   assert.ok(bass.some(t => Math.abs(t - (beat1 + 32 * sec)) < 1e-9));
 });
+
+test('Cripple Creek guitar backing comes from the same file and lines up bar for bar', () => {
+  const gtr: Break = JSON.parse(readFileSync(new URL('./learn/breaks/cripple-creek-guitar.json', import.meta.url), 'utf8'));
+  assert.equal(gtr.instrument, 'guitar');
+  assert.deepEqual(checkBreak(gtr), []);
+  assert.equal(gtr.lengthBeats, cripple.lengthBeats); // same repeats, so it plays once with no looping
+  const both = scheduleBreak(cripple, 120, gtr), g = both.voices.filter(v => v.kind === 'guitar');
+  assert.equal(g.length, gtr.events.length);
+  // Silent through bars 1-4 (both passes); the first guitar note is the A part's opening G bass note.
+  assert.equal(Math.min(...gtr.events.map(e => e.start)), 32);
+});
+

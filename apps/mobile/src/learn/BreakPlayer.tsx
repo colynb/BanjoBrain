@@ -11,7 +11,10 @@ import { sharp } from './music';
 
 const BREAKS: Break[] = [require('./breaks/foggy-mountain-special.json'), require('./breaks/technique-test.json'), require('./breaks/cripple-creek.json'), require('./breaks/wagon-wheel.json')];
 // Backing parts (Guitar Pro guitar tracks) that can play behind a break, by break title.
-const BACKING: Record<string, Break> = { 'Wagon Wheel': require('./breaks/wagon-wheel-guitar.json') };
+const BACKING: Record<string, Break> = {
+  'Wagon Wheel': require('./breaks/wagon-wheel-guitar.json'),
+  'Cripple Creek': require('./breaks/cripple-creek-guitar.json'), // the file's own Rhythm Guitar track
+};
 const LEGATO_NAME = { hammer: 'hammer-on', pull: 'pull-off', slide: 'legato slide' } as const;
 // Tab symbol, slur arc (no new pick), slide line.
 const ARC = { hammer: ['H', true, false], pull: ['P', true, false], slide: ['sl.', true, true] } as const;

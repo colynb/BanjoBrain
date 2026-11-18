@@ -1,0 +1,48 @@
+Title: Cripple Creek
+Artist: Earl Scruggs
+Words: Traditional
+Music: Traditional
+Instructions: Arranged by Earl Scruggs
+Tempo = 120
+Rhythm Guitar
+
+Legend
+L - tied note
+x - dead note
+h - hammer on/pull off
+b - bend
+s - slide
+~ - vibrato
+g - ghost note
+> - accentuated note
+t - trill
+M - palm mute
+. - staccato
+P - popping (bass)
+S - slapping (bass)
++ - tapping
+W - wide vibrato
+< - fade in
+w - whammy bar
+= - tremolo picking
+v - brush up
+^ - brush down
+V - pick stroke up
+n - pick stroke down
+
+                                 ^     ^          ^     ^          ^     ^     
+E |----||---|----|----|---|||----3-----3----|-----3-----3----|-----3-----3----|
+B |----||---|----|----|---|||----0-----0----|-----0-----0----|-----0-----0----|
+G |----||o--|----|----|--o|||o---0-----0----|-----0-----0----|-----0-----0----|
+D |----||o--|----|----|--o|||o------0-------|--2-----0-------|--------0-------|
+A |----||---|----|----|---|||---------------|----------------|----------------|
+E |----||---|----|----|---|||-3-------------|----------------|--3-------------|
+
+           ^
+-----------3---|||
+-----------0---|||
+-----------0--o|||
+--------------o|||
+--0------------|||
+-----2--3------|||
+

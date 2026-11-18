@@ -1,0 +1,14 @@
+Acoustic guitar samples, downloaded 2026-11-16 from https://guitoro.com/samples/acoustic-seagull/
+(Guitoro's "Acoustic guitar, Warm" sound; manifest.json lists every file and how Guitoro maps them to notes).
+
+Sources, as stated on https://guitoro.com/credits/ :
+- Notes (n40-n84, three loudness layers p/mf/f) and palm-muted notes (palm-n40-n84), plus pick, dead and release
+  sounds: FS Seagull Steel String Acoustic Guitar with Fender Reverb (FlameStudios, 2008), dry notes, by Gary Campion.
+  License: GPL-3.0-or-later.
+- Finger squeaks (squeak-*): GuitarSet (Taylor steel-string acoustic, 2018), Q. Xi, R. Bittner, J. Pauwels, X. Ye,
+  J. P. Bello. License: CC-BY-4.0 (credit required).
+
+Format: Opus in Ogg, mono, 48 kHz. File names are MIDI note numbers (n52 = E3).
+
+For listening and testing only. GPL-3.0 audio is not cleared for the BanjoBrain store apps; if this guitar is wanted,
+get the original FlameStudios library and check its terms first.
